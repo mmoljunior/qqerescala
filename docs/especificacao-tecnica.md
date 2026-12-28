@@ -174,8 +174,8 @@ A escala publicada muda ao longo do mês ([ADR 001](analises/adr-001-escala-suje
 | --- | --- |
 | Troca entre colegas | Descrita em [Trocas](#trocas) |
 | Remanejamento entre setores | Permitido sem vínculo como exceção registrada: vale para aquele dia e turno, aparece marcada na grade com quem autorizou, e as demais regras continuam valendo. No planejamento comum a R1 segue bloqueando. Autoriza o gestor do setor que recebe, direto; o gestor de origem vê o registro, e o app avisa se a origem ficar abaixo da cobertura |
-| Falta | A decidir: como registrar, quem registra e o efeito nas horas |
-| Lançamento retroativo | A decidir: o ciclo mensal só permite alterar de hoje em diante, o que impede lançar uma falta de ontem |
+| Falta | Lançada pelo gestor ou substituto, sem motivo de saúde; o turno planejado continua visível, marcado como falta, não conta como hora trabalhada e entra no resumo do mês |
+| Lançamento retroativo | A falta pode ser lançada em dia passado enquanto o mês não estiver fechado |
 | Permuta | A decidir: se é o mesmo que troca |
 
 ## Trocas
@@ -229,7 +229,7 @@ No celular, a grade vira duas visões: **por dia** (lista de quem está em cada 
 3. O gestor cria a escala do mês em rascunho.
 4. Preenche por cópia, padrão, sugestão ou à mão, e resolve erros e avisos.
 5. Publica: a escala vira a versão 1, fica visível aos funcionários e ao link de leitura.
-6. Ajustes depois da publicação geram nova versão e entrada no histórico. Pela proposta inicial valem só de hoje em diante; isso está em revisão pelo [ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md).
+6. Ajustes depois da publicação geram nova versão e entrada no histórico, e valem de hoje em diante. A falta é a exceção: pode ser lançada em dia passado do mês aberto.
 7. No fim do mês, o administrador fecha a escala: nada mais pode ser alterado.
 
 Um funcionário sem alocação em nenhum dia do mês aparece em destaque na grade, para não ficar esquecido.
@@ -329,6 +329,7 @@ Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 de
 | Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
 | Sessão | Gravada no D1 |
 | Remanejamento para setor sem vínculo | Exceção registrada, sem mudar o cadastro |
+| Falta | Lançada pela gestão, inclusive em dia passado do mês aberto; não conta como hora trabalhada |
 | Gestão temporária | Delegação com prazo: o gestor ou o administrador define substituto, setores e datas; o substituto pode ser um funcionário comum, o acesso expira sozinho e cada ação fica no nome dele, em substituição ao titular |
 | Quem autoriza o remanejamento | Gestor do setor que recebe, sem aprovação prévia |
 
@@ -338,7 +339,7 @@ A proposta de partida vale até o usuário decidir de outro modo.
 
 | Decisão | Proposta de partida |
 | --- | --- |
-| Falta, lançamento retroativo e permuta | Decidir no desenho da escala |
+| Permuta | Decidir no desenho da escala |
 | Limite de horas por dia de cada regime | Definido no cadastro |
 | Troca só entre pessoas da mesma função | Sim, como no protótipo |
 | Troca entre dias diferentes | Não na v1 |
