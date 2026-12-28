@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- Decisão: dois turnos no mesmo dia são permitidos; a R5 vale só entre dias diferentes e o regime passa a ter limite de horas por dia.
 - Decisão: a v1 inclui tudo o que está no protótipo, com trocas e férias. `docs/pendencias.md` atualizado com a decisão e com lacunas entre especificação, protótipo e checklist.
 - `docs/checklist/seguranca.md`: checklist de segurança no modelo do qqercolecao (14 ataques, 20 boas práticas e riscos próprios do qqerescala), com status planejado, pois ainda não há código.
 - Estrutura inicial do repositório: `README.md`, `CLAUDE.md` (convenções no padrão qqer) e `.gitignore`.

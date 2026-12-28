@@ -14,7 +14,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Regras da escala
 
-- **R5 (descanso mínimo) × dois turnos no mesmo dia:** como escrita, bloquearia M seguido de T no mesmo dia. Proposta: R5 vale só entre dias diferentes, com um limite de horas por dia.
+- **R5 e dois turnos no mesmo dia (decidido em 2026-12-28):** é permitido; a R5 vale só entre dias diferentes e cada regime ganha um limite de horas por dia. Falta levar para a especificação e definir o limite de cada regime.
 - Pessoa em dois setores no mesmo dia.
 - Meta dos plantões 12x36.
 - Tolerância de carga mensal (R8).
