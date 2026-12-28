@@ -13,6 +13,8 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/checklist/seguranca.md](docs/checklist/seguranca.md) | Checklist de segurança: 14 ataques e 20 boas práticas, com o status planejado do projeto |
 | [docs/analises/adr-001-escala-sujeita-a-excecoes.md](docs/analises/adr-001-escala-sujeita-a-excecoes.md) | Premissa básica: a escala mensal é um plano sujeito a exceções frequentes |
 | [docs/analises/base.md](docs/analises/base.md) | Desenho da primeira parte da v1: monorepo, login, perfis e cadastros |
+| [docs/checklist/performance.md](docs/checklist/performance.md) | Checklist de performance: metas, grade 60×31, API, D1 e os 31 pedidos |
+| [docs/checklist/ux.md](docs/checklist/ux.md) | Checklist de UX: as 20 leis, adaptadas a funcionário e gestão |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 | [CLAUDE.md](CLAUDE.md) | Convenções de código, design e fluxo de trabalho |
@@ -62,7 +64,7 @@ qqerescala/
 ├── docs/
 │   ├── especificacao-tecnica.docx
 │   ├── pendencias.md
-│   ├── checklist/     # checklist de segurança
+│   ├── checklist/     # checklists de segurança, performance e UX
 │   └── prototipo/     # fonte do protótipo de telas
 ├── CHANGELOG.md
 ├── CLAUDE.md

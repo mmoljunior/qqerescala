@@ -47,3 +47,9 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 3. Pacote `packages/regras` com R1 a R10 e testes.
 4. Migrations do D1 (organização, setores, turnos, regimes, funcionários, vínculos, indisponibilidades, escalas, alocações).
 5. API de login por matrícula e leitura da escala; depois a tela Minha escala.
+
+## Checklists
+
+- Confirmar as metas de performance (LCP, bundle, grade 60×31, p95 da API) na primeira medição real; hoje são propostas.
+- Os checklists de UX e performance ainda não têm item marcado: não há código nem telas implementadas.
+- A pasta se chama `docs/checklist` (singular), igual ao qqerolimpiada; renomear para `docs/checklists` só se o padrão qqer mudar.

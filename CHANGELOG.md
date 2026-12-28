@@ -18,6 +18,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Decisão: a mesma pessoa pode atuar em dois setores no mesmo dia, desde que vinculada aos dois.
 - Decisão: dois turnos no mesmo dia são permitidos; a R5 vale só entre dias diferentes e o regime passa a ter limite de horas por dia.
 - Decisão: a v1 inclui tudo o que está no protótipo, com trocas e férias. `docs/pendencias.md` atualizado com a decisão e com lacunas entre especificação, protótipo e checklist.
+- `docs/checklist/performance.md` e `docs/checklist/ux.md`: checklists de performance (metas, grade 60×31, API, D1, 31 pedidos) e de UX (20 leis) no modelo do qqerolimpiada e do qqerponto; `seguranca.md` ganhou Ataque, Verificar e Defesa nos itens 1.6, 1.10 e 1.12.
 - `docs/checklist/seguranca.md`: checklist de segurança no modelo do qqercolecao (14 ataques, 20 boas práticas e riscos próprios do qqerescala), com status planejado, pois ainda não há código.
 - Estrutura inicial do repositório: `README.md`, `CLAUDE.md` (convenções no padrão qqer) e `.gitignore`.
 - Pasta `docs/` com a especificação técnica inicial (`especificacao-tecnica.docx`), a fonte do protótipo de telas (`prototipo/`, 15 telas, incluindo o controle de férias) e `pendencias.md`.
