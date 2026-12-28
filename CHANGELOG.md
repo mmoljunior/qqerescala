@@ -8,6 +8,10 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Monorepo e pacote `packages/regras` com validação de entrada, duração de turno e matrícula.
+
 ### Documentação
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.
 - A especificação técnica passou de `.docx` para Markdown (`docs/especificacao-tecnica.md`, diagramas em `docs/imagens/`), sem mudança de conteúdo.

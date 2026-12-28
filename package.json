@@ -1,0 +1,17 @@
+{
+  "name": "qqerescala",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "criar-admin": "node packages/db/scripts/criar-admin.ts",
+    "dev:web": "npm run start -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "deploy": "npm run build && wrangler deploy"
+  }
+}
