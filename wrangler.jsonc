@@ -1,0 +1,19 @@
+{
+  "name": "qqerescala",
+  "main": "apps/api/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "apps/web/dist/web/browser",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qqerescala",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "packages/db/migrations"
+    }
+  ]
+}

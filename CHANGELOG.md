@@ -11,6 +11,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ### Adicionado
 
 - Monorepo e pacote `packages/regras` com validação de entrada, duração de turno e matrícula.
+- API com login por matrícula e senha, sessão no D1, limite de tentativas e troca de senha.
 
 ### Documentação
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.

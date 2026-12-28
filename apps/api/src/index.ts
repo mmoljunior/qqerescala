@@ -1,0 +1,26 @@
+import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { HTTPException } from 'hono/http-exception';
+import { secureHeaders } from 'hono/secure-headers';
+import { auth } from './auth.ts';
+import type { AppContext } from './env.ts';
+import { onError } from './errors.ts';
+
+const app = new Hono<AppContext>().basePath('/api');
+
+app.use(secureHeaders({ strictTransportSecurity: 'max-age=31536000; includeSubDomains' }));
+app.use(bodyLimit({ maxSize: 16 * 1024 }));
+app.use(async (c, next) => {
+  // Junto do SameSite=Strict, impede que um formulário de outro site grave dados.
+  const writes = c.req.method === 'POST' || c.req.method === 'PUT';
+  const json = c.req.header('Content-Type')?.startsWith('application/json');
+  if (writes && !json) throw new HTTPException(415, { message: 'Envie os dados em JSON.' });
+  await next();
+  c.header('Cache-Control', 'no-store');
+});
+
+app.route('/auth', auth);
+app.notFound((c) => c.json({ erro: 'Rota não encontrada.' }, 404));
+app.onError(onError);
+
+export default app;
