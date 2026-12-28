@@ -5,6 +5,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { auth } from './auth.ts';
 import type { AppContext } from './env.ts';
 import { onError } from './errors.ts';
+import { funcionarios } from './funcionarios.ts';
 import { regimes, setores, turnos } from './recursos.ts';
 
 const app = new Hono<AppContext>().basePath('/api');
@@ -21,6 +22,7 @@ app.use(async (c, next) => {
 });
 
 app.route('/auth', auth);
+app.route('/funcionarios', funcionarios);
 app.route('/setores', setores);
 app.route('/turnos', turnos);
 app.route('/regimes', regimes);
