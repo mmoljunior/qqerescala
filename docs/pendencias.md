@@ -18,6 +18,11 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Limite de fins de semana para o perfil `alternado`.
 - Feriado conta como fim de semana?
 
+## Segurança
+
+- Escolher o algoritmo de hash de senha adequado ao Workers e definir a recuperação de senha (ver [checklist](checklist/seguranca.md), item 10 e seção 3).
+- Definir retenção e exclusão de dados de funcionário desligado (LGPD) e se toda troca exige aprovação da gestão.
+
 ## Produto
 
 - Porte-alvo: 5 a 60 funcionários e até 8 setores.

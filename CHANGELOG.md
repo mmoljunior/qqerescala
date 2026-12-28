@@ -9,5 +9,6 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- `docs/checklist/seguranca.md`: checklist de segurança no modelo do qqercolecao (14 ataques, 20 boas práticas e riscos próprios do qqerescala), com status planejado, pois ainda não há código.
 - Estrutura inicial do repositório: `README.md`, `CLAUDE.md` (convenções no padrão qqer) e `.gitignore`.
 - Pasta `docs/` com a especificação técnica inicial (`especificacao-tecnica.docx`), a fonte do protótipo de telas (`prototipo/`, 15 telas, incluindo o controle de férias) e `pendencias.md`.
