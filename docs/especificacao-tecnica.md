@@ -176,19 +176,19 @@ A escala publicada muda ao longo do mês ([ADR 001](analises/adr-001-escala-suje
 | Remanejamento entre setores | Permitido sem vínculo como exceção registrada: vale para aquele dia e turno, aparece marcada na grade com quem autorizou, e as demais regras continuam valendo. No planejamento comum a R1 segue bloqueando. Autoriza o gestor do setor que recebe, direto; o gestor de origem vê o registro, e o app avisa se a origem ficar abaixo da cobertura |
 | Falta | Lançada pelo gestor ou substituto, sem motivo de saúde; o turno planejado continua visível, marcado como falta, não conta como hora trabalhada e entra no resumo do mês |
 | Lançamento retroativo | A falta pode ser lançada em dia passado enquanto o mês não estiver fechado |
-| Permuta | A decidir: se é o mesmo que troca |
+| Permuta | Troca de turnos entre dias diferentes; segue o fluxo de [Trocas](#trocas) |
 
 ## Trocas
 
 **(proposta)** Regras tiradas do protótipo.
 
 1. O funcionário escolhe um turno seu e um colega. O app lista os colegas com quem a troca é compatível e diz por que os demais não são.
-2. A troca é compatível quando: os dois têm a mesma função; os turnos são diferentes; o setor está entre os vínculos dos dois; nenhuma regra de erro (R1 a R6) passa a ser violada; a cobertura do setor se mantém; e as horas do mês de cada um continuam na meta.
+2. A troca é compatível quando: os dois têm a mesma função; não são o mesmo turno no mesmo dia; o setor está entre os vínculos dos dois; nenhuma regra de erro (R1 a R6) passa a ser violada; a cobertura do setor se mantém; e as horas do mês de cada um continuam na meta.
 3. O colega aceita ou recusa. Aceita, o pedido vai para a gestão.
 4. A gestão vê a verificação das regras e a cobertura antes e depois, e aprova ou recusa.
 5. Aprovada, as duas alocações mudam juntas, na mesma gravação, e entram no histórico. A verificação é refeita nesse momento.
 
-O motivo é opcional e não deve informar dado de saúde. O protótipo mostra trocas entre turnos do mesmo dia; troca entre dias diferentes está a decidir.
+O motivo é opcional e não deve informar dado de saúde. Chama-se **troca** quando os dois turnos são no mesmo dia e **permuta** quando são em dias diferentes (um assume o dia do outro). As duas seguem este fluxo. O protótipo só mostra a troca no mesmo dia.
 
 ## Férias
 
@@ -329,6 +329,7 @@ Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 de
 | Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
 | Sessão | Gravada no D1 |
 | Remanejamento para setor sem vínculo | Exceção registrada, sem mudar o cadastro |
+| Troca e permuta | Troca no mesmo dia, permuta entre dias diferentes, no mesmo fluxo |
 | Falta | Lançada pela gestão, inclusive em dia passado do mês aberto; não conta como hora trabalhada |
 | Gestão temporária | Delegação com prazo: o gestor ou o administrador define substituto, setores e datas; o substituto pode ser um funcionário comum, o acesso expira sozinho e cada ação fica no nome dele, em substituição ao titular |
 | Quem autoriza o remanejamento | Gestor do setor que recebe, sem aprovação prévia |
@@ -339,10 +340,8 @@ A proposta de partida vale até o usuário decidir de outro modo.
 
 | Decisão | Proposta de partida |
 | --- | --- |
-| Permuta | Decidir no desenho da escala |
 | Limite de horas por dia de cada regime | Definido no cadastro |
 | Troca só entre pessoas da mesma função | Sim, como no protótipo |
-| Troca entre dias diferentes | Não na v1 |
 | Regras de férias (dias, prazo, fracionamento mínimo) | 30 dias, 12 meses e 5 dias |
 | R11 avisa ou bloqueia | Avisa |
 | Porte-alvo da v1 | 5 a 60 funcionários e até 8 setores |

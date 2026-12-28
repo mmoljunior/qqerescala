@@ -4,14 +4,13 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Regras a confirmar (marcadas como proposta na [especificação](especificacao-tecnica.md))
 
-- **Trocas:** só entre pessoas da mesma função; só entre turnos do mesmo dia; toda troca passa pela gestão.
+- **Trocas:** só entre pessoas da mesma função; toda troca passa pela gestão.
 - **Férias:** 30 dias por período, 12 meses para gozar, períodos de 5 dias ou mais.
 - **R11:** limite de férias simultâneas por setor; a proposta é avisar, não bloquear.
 - **Modelo e API de trocas e férias:** tabelas e rotas propostas, a fechar no desenho de cada parte.
 
 ## Exceções da semana ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md))
 
-- Definir se permuta e troca são a mesma coisa.
 
 ## Regras da escala
 
