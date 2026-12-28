@@ -19,6 +19,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Telas de cadastro de funcionários, setores, turnos e regimes.
 
 ### Documentação
+- `docs/arquitetura.md` criado; README, CLAUDE.md, checklist de segurança e pendências atualizados com a base.
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.
 - A especificação técnica passou de `.docx` para Markdown (`docs/especificacao-tecnica.md`, diagramas em `docs/imagens/`), sem mudança de conteúdo.
 - `docs/analises/base.md`: como a base se relaciona com o ADR 001.

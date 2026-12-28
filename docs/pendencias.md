@@ -41,13 +41,23 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Quem publica a escala (apenas a gestora ou também substituta).
 - Nome e identidade visual definitivos: o protótipo usa identidade provisória, sem logo.
 
+## Base (pendências da primeira parte)
+
+- Medir o tempo de CPU do PBKDF2 no plano da Cloudflare antes do primeiro deploy.
+- MFA para a gestão, Turnstile e regras de taxa na borda: antes da homologação.
+- O bloqueio por IP com 5 erros pode atingir uma equipe inteira atrás da mesma rede; rever o limite por IP.
+- Conferir em homologação o tempo da primeira violação de restrição do D1 (cerca de 40 s no ambiente local).
+- Criar o banco (`wrangler d1 create qqerescala`) e gravar o `database_id` no `wrangler.jsonc`.
+- Estáticos com nome versionado saem com `max-age=0`: ajustar o cache em `apps/web/public/_headers`.
+- PWA instalável e offline: entram com a tela Minha escala.
+- Telas: no celular o menu ocupa duas linhas e a marca "principal" do setor aparece numa linha separada.
+- Definir o limite de horas por dia de cada regime (campo do cadastro).
+
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
 1. Incluir férias, R11 e trocas na especificação.
-2. Criar o esqueleto do monorepo (`apps/web`, `apps/api`, `packages/db`, `packages/regras`) com `npm run build`, `test` e `typecheck`.
-3. Pacote `packages/regras` com R1 a R10 e testes.
-4. Migrations do D1 (organização, setores, turnos, regimes, funcionários, vínculos, indisponibilidades, escalas, alocações).
-5. API de login por matrícula e leitura da escala; depois a tela Minha escala.
+2. Pacote `packages/regras` com R1 a R10 e testes.
+3. Parte de escala: desenho, migrations, grade, publicação e tela Minha escala.
 
 ## Checklists
 

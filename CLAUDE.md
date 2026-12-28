@@ -34,7 +34,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 - Não criar documentos paralelos nem índices duplicados: alterou arquitetura, API ou regras, atualize a documentação correspondente; mudou o que o usuário vê ou como rodar, atualize o `README.md`.
 - Todo pedido concluído entra no `CHANGELOG.md`, na seção **Não lançado** (Adicionado, Alterado, Corrigido, Documentação), no mesmo commit do pedido. A cada deploy, a seção vira uma versão datada (`## [0.2.0] - AAAA-MM-DD`). Versionamento: funcionalidade nova sobe o *minor*; **fix, correção, ajuste e correlatos sobem o *patch***; `0.x.x` vale até o primeiro deploy em homologação, depois `1.x.x`. Ao criar a versão, alinhar o `version` dos `package.json` (e do `package-lock.json`).
 
-## Comandos (previstos; ainda não há código)
+## Comandos
 
 | Onde | Comando             | Para quê                                  |
 | ---- | ------------------- | ----------------------------------------- |
@@ -44,8 +44,10 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 | raiz | `npm test`          | testes (`vitest`)                         |
 | raiz | `npm run typecheck` | checagem de tipos                         |
 | raiz | `npm run deploy`    | build do web + `wrangler deploy`          |
+| raiz | `npm run db:local`  | aplica as migrations no banco local       |
+| raiz | `npm run criar-admin -- "Nome"` | cria o primeiro administrador |
 
-Quando o código existir, rodar `npm run build`, `npm test` e `npm run typecheck` (na raiz) antes de concluir qualquer mudança. As regras R1 a R10 precisam de teste unitário cada uma.
+Rodar `npm run build`, `npm test` e `npm run typecheck` (na raiz) antes de concluir qualquer mudança. As regras R1 a R10 precisam de teste unitário cada uma.
 
 ## Fluxo de trabalho (padrão a cada tarefa)
 

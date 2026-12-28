@@ -2,7 +2,7 @@
 
 PWA para montar e consultar a **escala mensal diária de funcionários**, organizada por setor, carga horária e regime. A gestão monta a escala (com sugestão automática e validação de regras); o funcionário consulta, pede trocas, folgas e férias. Funciona no celular e no PC; a consulta funciona offline.
 
-> Status: **especificação e protótipo de telas prontos; ainda sem código.** O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
+> Status: **base pronta** (login, perfis e cadastros); a escala vem na próxima etapa. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
 
 ## Documentação
 
@@ -16,6 +16,7 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/checklist/performance.md](docs/checklist/performance.md) | Checklist de performance: metas, grade 60×31, API, D1 e os 31 pedidos |
 | [docs/checklist/ux.md](docs/checklist/ux.md) | Checklist de UX: as 20 leis, adaptadas a funcionário e gestão |
 | [docs/analises/base-plano.md](docs/analises/base-plano.md) | Plano de implementação da base, em 8 tarefas |
+| [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, autenticação, permissões e API |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 | [CLAUDE.md](CLAUDE.md) | Convenções de código, design e fluxo de trabalho |
@@ -60,8 +61,8 @@ Versões navegáveis no Claude: [especificação](https://claude.ai/artifact/VEg
 
 ```
 qqerescala/
-├── apps/              # (a criar) web (PWA) e api (Worker)
-├── packages/          # (a criar) db (migrations) e regras (validação compartilhada)
+├── apps/              # web (PWA) e api (Worker)
+├── packages/          # db (migrations) e regras (validação compartilhada)
 ├── docs/
 │   ├── especificacao-tecnica.md
 │   ├── imagens/       # diagramas da especificação
@@ -75,7 +76,18 @@ qqerescala/
 
 ## Como rodar
 
-Ainda não há código. Esta seção será preenchida quando o esqueleto do monorepo for criado.
+Requer Node 24. Os comandos rodam na raiz.
+
+```bash
+npm install
+npm run db:local                      # cria o banco local
+npm run criar-admin -- "Seu Nome"     # mostra a matrícula e a senha inicial
+npm run build
+npm run dev                           # API e app em http://localhost:8787
+npm run dev:web                       # em outro terminal: front com recarga em http://localhost:4200
+```
+
+Testes e tipos: `npm test` e `npm run typecheck`.
 
 ## Limitações e próximos passos
 
