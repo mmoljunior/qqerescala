@@ -15,9 +15,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 ## Regras da escala
 
 - Definir o limite de horas por dia de cada regime.
-- Tolerância de carga mensal (R8).
-- Limite de fins de semana para o perfil `alternado`.
-- Feriado conta como fim de semana?
 
 ## Segurança
 
@@ -28,7 +25,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 ## Produto
 
 - Porte-alvo: 5 a 60 funcionários e até 8 setores.
-- Quem publica a escala (apenas a gestora ou também substituta).
 - Nome e identidade visual definitivos: o protótipo usa identidade provisória, sem logo.
 
 ## Base (pendências da primeira parte)
@@ -45,7 +41,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 1. Confirmar as regras de trocas e férias.
 2. Pacote `packages/regras` com R1 a R11 e testes.
-3. Parte de escala: desenho, migrations, grade, publicação e tela Minha escala.
+3. Plano e execução da entrega 2.1 do [desenho da escala](analises/escala.md).
 
 ## Checklists
 

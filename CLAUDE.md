@@ -24,7 +24,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 - **Regime:** jornada (4h, 6h, 8h) ou plantão (12x36); define turnos permitidos e meta mensal.
 - **Fim de semana:** por funcionário, `não`, `sim` ou `alternado`.
 - **Vínculo a setor:** principal ou apoio.
-- **Escala do mês:** `rascunho`, `publicada` ou `fechada`. Só publica sem erros (R1 a R6); avisos (R7 a R11) pedem confirmação.
+- **Escala do mês:** cada setor fica em `rascunho` ou `publicada`, e o administrador fecha o mês. Depois de publicada, a alocação não é alterada: uma exceção a encerra e cria a nova ([desenho da escala](docs/analises/escala.md)). Só publica sem erros (R1 a R6); avisos (R7 a R11) pedem confirmação.
 - **Sugestão de preenchimento:** algoritmo guloso determinístico (vagas mais escassas primeiro; desempate por matrícula). Nunca cria violação R1 a R6 e o resultado aparece como prévia antes de aplicar.
 - **Matrícula:** iniciais do nome mais 3 dígitos (ex.: `AS482`); login por matrícula e senha, MFA opcional.
 

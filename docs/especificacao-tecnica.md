@@ -100,7 +100,7 @@ Banco único D1 (SQLite) na v1. O esquema já criado está nas migrations de `pa
 | `indisponibilidades` | id, funcionario_id, tipo (`ferias`/`folga`/`afastamento`/`outro`), data_ini, data_fim, status (`pendente`/`aprovada`/`recusada`), periodo_id (só férias), obs | `obs` não guarda motivo clínico; `afastamento` basta |
 | `feriados` | id, org_id, data, nome | Alimenta meta mensal e tipo de dia |
 | `coberturas` | id, setor_id, turno_id, tipo_dia (`util`/`sabado`/`domingo`/`feriado`), funcao (opcional), minimo | Sem linha = sem exigência |
-| `escalas` | id, org_id, ano_mes, status (`rascunho`/`publicada`/`fechada`), versao, publicada_em, token_leitura | Única por org e mês |
+| `escalas` | id, org_id, ano_mes, fechada_em | Única por org e mês. A situação é por setor, em `escala_setores` (ver [desenho da escala](analises/escala.md)) |
 | `alocacoes` | id, escala_id, funcionario_id, data, turno_id, setor_id, origem (`manual`/`sugerida`), travada | Única por escala + funcionário + data + turno |
 | `historico` | id, org_id, autor_id, entidade, entidade_id, acao, antes, depois (JSON) | Só inclusão. Na escala, registra cada alteração após a publicação |
 | `sessoes` | token_hash, org_id, funcionario_id, expira_em | Sessão revogável, com validade de 30 dias |
@@ -116,7 +116,7 @@ O campo `travada` marca alocações que a sugestão automática não pode mover.
 
 ## Regras da escala
 
-Seis regras são **erros** (a célula fica vermelha e a escala não pode ser publicada) e cinco são **avisos** (a célula fica amarela e a publicação pede confirmação). O administrador pode promover um aviso a erro por organização.
+Seis regras são **erros** (a célula fica vermelha e a escala não pode ser publicada) e cinco são **avisos** (a célula fica amarela e a publicação pede confirmação). O administrador pode promover um aviso a erro por organização. O detalhamento da parte de escala está em [analises/escala.md](analises/escala.md).
 
 | # | Regra | Severidade | Parâmetro |
 | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ A escala publicada muda ao longo do mês ([ADR 001](analises/adr-001-escala-suje
 | Troca entre colegas | Descrita em [Trocas](#trocas) |
 | Remanejamento entre setores | Permitido sem vínculo como exceção registrada: vale para aquele dia e turno, aparece marcada na grade com quem autorizou, e as demais regras continuam valendo. No planejamento comum a R1 segue bloqueando. Autoriza o gestor do setor que recebe, direto; o gestor de origem vê o registro, e o app avisa se a origem ficar abaixo da cobertura |
 | Falta | Lançada pelo gestor ou substituto, sem motivo de saúde; o turno planejado continua visível, marcado como falta, não conta como hora trabalhada e entra no resumo do mês |
-| Lançamento retroativo | A falta pode ser lançada em dia passado enquanto o mês não estiver fechado |
+| Lançamento retroativo | A falta e a cobertura dela podem ser lançadas em dia passado enquanto o mês não estiver fechado |
 | Permuta | Troca de turnos entre dias diferentes; segue o fluxo de [Trocas](#trocas) |
 
 ## Trocas
@@ -228,8 +228,8 @@ No celular, a grade vira duas visões: **por dia** (lista de quem está em cada 
 2. Funcionários registram indisponibilidades até o prazo de pedidos do mês (parâmetro da organização); gestores aprovam.
 3. O gestor cria a escala do mês em rascunho.
 4. Preenche por cópia, padrão, sugestão ou à mão, e resolve erros e avisos.
-5. Publica: a escala vira a versão 1, fica visível aos funcionários e ao link de leitura.
-6. Ajustes depois da publicação geram nova versão e entrada no histórico, e valem de hoje em diante. A falta é a exceção: pode ser lançada em dia passado do mês aberto.
+5. Publica, setor por setor: o setor vira a versão 1 e fica visível aos funcionários e ao link de leitura.
+6. Ajustes depois da publicação geram nova versão e entrada no histórico, e valem de hoje em diante. A falta e a cobertura dela são a exceção: podem ser lançadas em dia passado do mês aberto.
 7. No fim do mês, o administrador fecha a escala: nada mais pode ser alterado.
 
 Um funcionário sem alocação em nenhum dia do mês aparece em destaque na grade, para não ficar esquecido.
@@ -329,6 +329,7 @@ Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 de
 | Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
 | Sessão | Gravada no D1 |
 | Remanejamento para setor sem vínculo | Exceção registrada, sem mudar o cadastro |
+| Publicação | Por setor, pelo gestor, substituto ou administrador; só o administrador fecha o mês |
 | Troca e permuta | Troca no mesmo dia, permuta entre dias diferentes, no mesmo fluxo |
 | Falta | Lançada pela gestão, inclusive em dia passado do mês aberto; não conta como hora trabalhada |
 | Gestão temporária | Delegação com prazo: o gestor ou o administrador define substituto, setores e datas; o substituto pode ser um funcionário comum, o acesso expira sozinho e cada ação fica no nome dele, em substituição ao titular |
@@ -345,8 +346,7 @@ A proposta de partida vale até o usuário decidir de outro modo.
 | Regras de férias (dias, prazo, fracionamento mínimo) | 30 dias, 12 meses e 5 dias |
 | R11 avisa ou bloqueia | Avisa |
 | Porte-alvo da v1 | 5 a 60 funcionários e até 8 setores |
-| Tolerância de carga (R8) e momento do alerta | Faixa em horas por organização; alerta em tempo real, e pendência vira bloqueio de fechamento |
+| Tolerância de carga (R8) | Faixa em horas por organização |
 | Limite padrão de fins de semana para quem é `alternado` | Definido por funcionário; sem padrão global |
 | Feriado trabalhado conta como fim de semana em R6? | Configurável por organização, desligado por padrão |
-| Quem publica a escala | Gestor do setor e administrador |
 | Nome e identidade | qqerescala, logo em monograma no padrão das demais logos do grupo, paleta escolhível nas configurações |
