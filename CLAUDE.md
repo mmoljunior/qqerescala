@@ -1,6 +1,6 @@
 # qqerescala — Padronização do projeto
 
-PWA de escala mensal de funcionários por setor, carga horária e regime (jornada ou plantão). Visão do produto e como rodar estão no [README.md](README.md); a especificação técnica está em [docs/especificacao-tecnica.docx](docs/especificacao-tecnica.docx) e o protótipo de telas em [docs/prototipo/](docs/prototipo/); este arquivo registra as **convenções** a seguir.
+PWA de escala mensal de funcionários por setor, carga horária e regime (jornada ou plantão). Visão do produto e como rodar estão no [README.md](README.md); a especificação técnica está em [docs/especificacao-tecnica.md](docs/especificacao-tecnica.md) e o protótipo de telas em [docs/prototipo/](docs/prototipo/); este arquivo registra as **convenções** a seguir.
 
 ## Independência (regra do grupo qqer)
 
@@ -30,7 +30,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 
 ## Documentação
 
-- `README.md`: visão do produto e como rodar. `docs/especificacao-tecnica.docx`: especificação inicial. Quando existir, `docs/arquitetura.md` será o **único** documento de arquitetura. `docs/analises/`: análises e decisões (um arquivo por tema). `docs/pendencias.md`: pendências e decisões em aberto, **sempre atualizado**. `docs/prototipo/`: fonte do protótipo de telas. `docs/checklist/seguranca.md`: checklist de segurança (14 ataques e 20 boas práticas), a reler ao mudar login, banco, upload ou hospedagem. `docs/checklist/performance.md`: obrigatório em toda mudança de tela, API ou banco; marcar com evidência medida. `docs/checklist/ux.md`: as 20 leis, obrigatório em toda tela nova ou alterada. `CHANGELOG.md`: histórico.
+- `README.md`: visão do produto e como rodar. `docs/especificacao-tecnica.md`: especificação inicial. Quando existir, `docs/arquitetura.md` será o **único** documento de arquitetura. `docs/analises/`: análises e decisões (um arquivo por tema). `docs/pendencias.md`: pendências e decisões em aberto, **sempre atualizado**. `docs/prototipo/`: fonte do protótipo de telas. `docs/checklist/seguranca.md`: checklist de segurança (14 ataques e 20 boas práticas), a reler ao mudar login, banco, upload ou hospedagem. `docs/checklist/performance.md`: obrigatório em toda mudança de tela, API ou banco; marcar com evidência medida. `docs/checklist/ux.md`: as 20 leis, obrigatório em toda tela nova ou alterada. `CHANGELOG.md`: histórico.
 - Não criar documentos paralelos nem índices duplicados: alterou arquitetura, API ou regras, atualize a documentação correspondente; mudou o que o usuário vê ou como rodar, atualize o `README.md`.
 - Todo pedido concluído entra no `CHANGELOG.md`, na seção **Não lançado** (Adicionado, Alterado, Corrigido, Documentação), no mesmo commit do pedido. A cada deploy, a seção vira uma versão datada (`## [0.2.0] - AAAA-MM-DD`). Versionamento: funcionalidade nova sobe o *minor*; **fix, correção, ajuste e correlatos sobem o *patch***; `0.x.x` vale até o primeiro deploy em homologação, depois `1.x.x`. Ao criar a versão, alinhar o `version` dos `package.json` (e do `package-lock.json`).
 

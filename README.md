@@ -8,7 +8,7 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 
 | Documento | Conteúdo |
 | --- | --- |
-| [docs/especificacao-tecnica.docx](docs/especificacao-tecnica.docx) | Especificação técnica inicial: escopo, perfis, modelo de dados, regras R1 a R10, geração da escala, telas, arquitetura, API, roadmap e decisões em aberto. Ainda não traz férias (veja as pendências) |
+| [docs/especificacao-tecnica.md](docs/especificacao-tecnica.md) | Especificação técnica inicial: escopo, perfis, modelo de dados, regras R1 a R10, geração da escala, telas, arquitetura, API, roadmap e decisões em aberto. Ainda não traz férias (veja as pendências) |
 | [docs/prototipo/](docs/prototipo/) | Fonte do protótipo de telas (15 telas, identidade visual provisória) |
 | [docs/checklist/seguranca.md](docs/checklist/seguranca.md) | Checklist de segurança: 14 ataques e 20 boas práticas, com o status planejado do projeto |
 | [docs/analises/adr-001-escala-sujeita-a-excecoes.md](docs/analises/adr-001-escala-sujeita-a-excecoes.md) | Premissa básica: a escala mensal é um plano sujeito a exceções frequentes |
@@ -62,7 +62,8 @@ qqerescala/
 ├── apps/              # (a criar) web (PWA) e api (Worker)
 ├── packages/          # (a criar) db (migrations) e regras (validação compartilhada)
 ├── docs/
-│   ├── especificacao-tecnica.docx
+│   ├── especificacao-tecnica.md
+│   ├── imagens/       # diagramas da especificação
 │   ├── pendencias.md
 │   ├── checklist/     # checklists de segurança, performance e UX
 │   └── prototipo/     # fonte do protótipo de telas

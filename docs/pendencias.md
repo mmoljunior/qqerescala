@@ -11,6 +11,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - **Perfis (decidido em 2026-12-28):** a base tem administrador, gestor de setor e funcionário; o leitor por link entra na parte de escala. Falta ajustar o checklist de segurança, que fala em dois perfis.
 - **Modelo de dados incompleto:** faltam sessões, tentativas de login, trocas, férias, períodos aquisitivos e o campo de troca obrigatória da senha inicial. Várias tabelas não listam `org_id`, que é exigido em todas.
 - **Front e hospedagem (decidido em 2026-12-28):** Angular 21 servido pelo mesmo Worker (Workers Assets). Falta corrigir a especificação, que cita Cloudflare Pages.
+- **Diagramas da especificação:** são imagens (`docs/imagens/`) sem fonte editável; o de arquitetura mostra Pages e o de roadmap deixa as trocas para depois da v1. Refazer ao atualizar o texto.
 
 ## Exceções da semana ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md))
 

@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- A especificação técnica passou de `.docx` para Markdown (`docs/especificacao-tecnica.md`, diagramas em `docs/imagens/`), sem mudança de conteúdo.
 - `docs/analises/base.md`: como a base se relaciona com o ADR 001.
 - ADR 001: a escala mensal é um plano sujeito a exceções frequentes. Premissa citada no `CLAUDE.md`, pontos em aberto em `docs/pendencias.md`.
 - `docs/analises/base.md`: desenho da primeira parte da v1 (monorepo, login, perfis e cadastros).

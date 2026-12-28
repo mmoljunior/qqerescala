@@ -1,6 +1,6 @@
 # Checklist de segurança
 
-Lista de verificação com **14 ataques comuns** e **20 boas práticas**, no modelo do qqercolecao, cruzada com o desenho atual do **qqerescala**. Complementa a [especificação técnica](../especificacao-tecnica.docx) e as [convenções](../../CLAUDE.md).
+Lista de verificação com **14 ataques comuns** e **20 boas práticas**, no modelo do qqercolecao, cruzada com o desenho atual do **qqerescala**. Complementa a [especificação técnica](../especificacao-tecnica.md) e as [convenções](../../CLAUDE.md).
 
 > **Como foi preenchido:** o projeto **ainda não tem código**. Os status vêm da especificação, do protótipo e do `CLAUDE.md`, e dizem o que está decidido ou ainda falta implementar. Nada aqui foi testado. Ao criar o Worker, repassar cada item, trocar o status por **OK** só depois de verificar e marcar a caixa. Reler o checklist ao mudar a arquitetura (login, banco, upload, hospedagem).
 
