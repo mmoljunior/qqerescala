@@ -58,7 +58,9 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - [ ] Teste de cada transição de estado de troca, folga e férias.
 
 ### 1.6 Pagamento fake
-- **Ataque:** marcar algo como pago sem pagar.
+- **Ataque:** marcar algo como pago sem pagar, ou forjar a confirmação de um pagamento.
+- **Verificar:** procurar no código rotas, webhooks ou campos de pagamento; esperar nenhum.
+- **Defesa:** se um dia houver cobrança: token do webhook em tempo constante, idempotência e conferir o valor com o plano (10, 11).
 - **Neste projeto:** **N/A na v1.** Sem pagamentos.
 
 ### 1.7 Cupom 100 vezes (força bruta e repetição)
@@ -83,6 +85,9 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - [ ] Rodar os comandos no build de produção.
 
 ### 1.10 IA ignorar instruções
+- **Ataque:** texto de entrada (ex.: observação de um pedido) que instrui um modelo de linguagem a vazar dados ou agir fora do combinado.
+- **Verificar:** procurar chamadas a modelos de linguagem no código; esperar nenhuma.
+- **Defesa:** se houver IA no futuro: nenhum dado pessoal no prompt, saída tratada como texto não confiável e revisão humana antes de qualquer efeito (6, 14).
 - **Neste projeto:** **N/A na v1.** Sem IA; a sugestão de preenchimento é um algoritmo determinístico.
 
 ### 1.11 Script no usuário (XSS)
@@ -93,6 +98,9 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - [ ] Teste com payload na observação e CSP conferida no navegador.
 
 ### 1.12 Arquivo que não é foto
+- **Ataque:** enviar como imagem ou planilha um arquivo executável, SVG com script ou arquivo gigante.
+- **Verificar:** procurar rotas de upload; esperar nenhuma. Se houver importação ou foto de perfil: enviar arquivo com extensão falsa e acima do limite.
+- **Defesa:** ler o tipo pelos bytes iniciais (nunca pelo `Content-Type`), limitar tamanho, recusar SVG, responder com `nosniff` (16).
 - **Neste projeto:** **N/A na v1.** Sem upload. Se houver importação de planilha ou exportação para o contador, passa a valer.
 
 ### 1.13 `.env` no Git
