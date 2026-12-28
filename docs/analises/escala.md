@@ -36,7 +36,7 @@ Todas as tabelas têm `org_id`, `criado_em` e `atualizado_em`.
 - Um índice único parcial impede duas alocações ativas da mesma pessoa no mesmo dia e turno.
 - **Rascunho:** as alocações são editadas e apagadas livremente, sem exceções.
 - **Publicada:** toda mudança cria uma exceção. Depois de fechado o mês, nada muda.
-- **Desfazer:** a exceção é marcada como cancelada, as alocações que ela criou são encerradas e as anteriores reativadas. Se uma exceção posterior depender dela, a posterior é desfeita primeiro. As linhas continuam no banco, então toda consulta da grade atual também ignora as criadas por exceção cancelada.
+- **Desfazer:** a exceção é marcada como cancelada, as alocações que ela criou são encerradas por ela mesma e as anteriores voltam a ficar ativas (`encerrada_por` vazio), com registro no histórico. Se uma exceção posterior depender dela, a posterior é desfeita primeiro. Assim, o filtro da grade atual continua o mesmo.
 - **Falta:** a alocação encerrada continua visível como falta, fora das horas e da cobertura.
 - **Remanejamento:** só a alocação criada por ele é dispensada da R1.
 
