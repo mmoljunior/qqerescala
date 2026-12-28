@@ -9,9 +9,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - **R11:** limite de férias simultâneas por setor; a proposta é avisar, não bloquear.
 - **Modelo e API de trocas e férias:** tabelas e rotas propostas, a fechar no desenho de cada parte.
 
-## Exceções da semana ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md))
-
-
 ## Regras da escala
 
 - Definir o limite de horas por dia de cada regime.
