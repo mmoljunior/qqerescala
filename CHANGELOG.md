@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- Decisão: a base tem os perfis administrador, gestor de setor e funcionário; o leitor por link entra na parte de escala.
 - Decisão: front em Angular 21 servido pelo mesmo Worker da API. `CLAUDE.md` e `README.md` atualizados.
 - Decisão: a meta mensal do plantão 12x36 é um padrão do regime, com ajuste por funcionário.
 - Decisão: a mesma pessoa pode atuar em dois setores no mesmo dia, desde que vinculada aos dois.
