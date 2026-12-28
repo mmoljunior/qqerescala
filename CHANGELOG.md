@@ -14,6 +14,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - API com login por matrícula e senha, sessão no D1, limite de tentativas e troca de senha.
 - Cadastros de setores, turnos e regimes na API, com histórico e controle de concorrência.
 - Cadastro de funcionários na API, com matrícula automática, senha inicial, vínculos e setores do gestor.
+- Comando `npm run criar-admin` para o primeiro administrador.
 
 ### Documentação
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.
