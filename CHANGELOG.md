@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.
 - A especificação técnica passou de `.docx` para Markdown (`docs/especificacao-tecnica.md`, diagramas em `docs/imagens/`), sem mudança de conteúdo.
 - `docs/analises/base.md`: como a base se relaciona com o ADR 001.
 - ADR 001: a escala mensal é um plano sujeito a exceções frequentes. Premissa citada no `CLAUDE.md`, pontos em aberto em `docs/pendencias.md`.

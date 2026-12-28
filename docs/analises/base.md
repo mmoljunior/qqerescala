@@ -1,6 +1,6 @@
 # Desenho da base
 
-Primeira das cinco partes da v1: monorepo, login, perfis e cadastros. Aprovado em conversa em 2026-12-28; aguarda revisão deste texto antes do plano de implementação.
+Primeira das cinco partes da v1: monorepo, login, perfis e cadastros. Aprovado em conversa em 2026-12-28; plano de implementação em [base-plano.md](base-plano.md).
 
 ## Contexto
 
@@ -75,7 +75,7 @@ Feriados, coberturas, indisponibilidades e a escala entram nas partes seguintes.
 
 O funcionário não acessa os cadastros.
 
-**Erros:** 400 para entrada inválida (mensagem em português junto do campo), 401 sem sessão, 403 sem permissão, 404 para registro de outra organização ou fora do alcance do gestor, 409 quando alguém gravou antes (`atualizado_em`).
+**Erros:** 400 para entrada inválida (mensagem em português junto do campo), 401 sem sessão, 403 sem permissão, 404 para registro de outra organização ou fora do alcance do gestor, 409 quando alguém gravou antes (`atualizado_em`), 429 para login bloqueado.
 
 ## Telas
 
