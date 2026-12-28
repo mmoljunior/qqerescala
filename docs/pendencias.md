@@ -50,7 +50,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Criar o banco (`wrangler d1 create qqerescala`) e gravar o `database_id` no `wrangler.jsonc`.
 - Estáticos com nome versionado saem com `max-age=0`: ajustar o cache em `apps/web/public/_headers`.
 - PWA instalável e offline: entram com a tela Minha escala.
-- Telas: no celular o menu ocupa duas linhas e a marca "principal" do setor aparece numa linha separada.
 - Definir o limite de horas por dia de cada regime (campo do cadastro).
 
 ## Próximos passos sugeridos (do menor para o maior esforço)

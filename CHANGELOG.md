@@ -18,6 +18,9 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - App em Angular com login, troca de senha e navegação por perfil.
 - Telas de cadastro de funcionários, setores, turnos e regimes.
 
+### Corrigido
+- No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
+
 ### Documentação
 - `docs/arquitetura.md` criado; README, CLAUDE.md, checklist de segurança e pendências atualizados com a base.
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.

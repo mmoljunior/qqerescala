@@ -48,7 +48,7 @@
                 <fieldset>
                   <legend>{{ field.label }}</legend>
                   @for (option of options(field); track option.value) {
-                    <div class="row">
+                    <div class="link-row">
                       <label class="row">
                         <input type="checkbox" [checked]="link(field.key, option.value)" (change)="flipLink(field.key, option.value)" />
                         {{ option.label }}

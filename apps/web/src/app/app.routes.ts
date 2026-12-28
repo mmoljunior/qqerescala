@@ -17,6 +17,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/shell').then((m) => m.Shell),
     children: [
       { path: '', canActivate: [guard], loadComponent: () => import('./pages/home').then((m) => m.Home) },
+      {
+        path: 'cadastros',
+        data: { roles: ['admin', 'gestor'] },
+        canActivate: [guard],
+        loadComponent: () => import('./pages/registries').then((m) => m.Registries),
+      },
       cadastro('funcionarios'),
       cadastro('setores'),
       cadastro('turnos'),

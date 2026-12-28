@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Session } from '../core/session';
+import { CADASTROS } from './menu';
 
 @Component({
   selector: 'app-shell',
@@ -10,8 +11,9 @@ import { Session } from '../core/session';
     <header>
       <a routerLink="/">Início</a>
       @if (manages()) {
+        <a class="narrow" routerLink="/cadastros" routerLinkActive="on">Cadastros</a>
         @for (link of links; track link.path) {
-          <a [routerLink]="link.path" routerLinkActive="on">{{ link.label }}</a>
+          <a class="wide" [routerLink]="link.path" routerLinkActive="on">{{ link.label }}</a>
         }
       }
       <a routerLink="/senha">Senha</a>
@@ -24,12 +26,7 @@ export class Shell {
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   readonly manages = computed(() => this.session.me()?.perfil !== 'funcionario');
-  readonly links = [
-    { path: '/cadastros/funcionarios', label: 'Funcionários' },
-    { path: '/cadastros/setores', label: 'Setores' },
-    { path: '/cadastros/turnos', label: 'Turnos' },
-    { path: '/cadastros/regimes', label: 'Regimes' },
-  ];
+  readonly links = CADASTROS;
 
   async leave(): Promise<void> {
     await this.session.logout();
