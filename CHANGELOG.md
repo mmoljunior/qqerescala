@@ -23,6 +23,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Documentação
 - Decidido: remanejamento para setor sem vínculo é uma exceção registrada, autorizada pelo gestor do setor que recebe.
+- Decidido: gestão temporária por delegação com prazo.
 - Especificação revisada com as decisões de 28/12/2026, o ADR 001 e as regras de trocas, férias e R11 (marcadas como proposta); diagramas refeitos em Mermaid, no próprio texto.
 - `docs/arquitetura.md` criado; README, CLAUDE.md, checklist de segurança e pendências atualizados com a base.
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.

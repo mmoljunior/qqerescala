@@ -329,6 +329,7 @@ Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 de
 | Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
 | Sessão | Gravada no D1 |
 | Remanejamento para setor sem vínculo | Exceção registrada, sem mudar o cadastro |
+| Gestão temporária | Delegação com prazo: o gestor ou o administrador define substituto, setores e datas; o substituto pode ser um funcionário comum, o acesso expira sozinho e cada ação fica no nome dele, em substituição ao titular |
 | Quem autoriza o remanejamento | Gestor do setor que recebe, sem aprovação prévia |
 
 ### A decidir

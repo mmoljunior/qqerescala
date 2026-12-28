@@ -14,7 +14,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Falta: como registrar, quem registra e o efeito nas horas do mês. Não há na especificação nem no protótipo.
 - Lançamento retroativo, hoje vedado pela especificação.
 - Definir se permuta e troca são a mesma coisa.
-- Delegação de gestão ou gestão temporária (pedido em 2026-12-28): hoje só o administrador define os setores de um gestor, sem prazo. Desenhar junto com a escala.
 
 ## Regras da escala
 
