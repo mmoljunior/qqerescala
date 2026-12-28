@@ -11,6 +11,7 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/especificacao-tecnica.docx](docs/especificacao-tecnica.docx) | Especificação técnica inicial: escopo, perfis, modelo de dados, regras R1 a R10, geração da escala, telas, arquitetura, API, roadmap e decisões em aberto. Ainda não traz férias (veja as pendências) |
 | [docs/prototipo/](docs/prototipo/) | Fonte do protótipo de telas (15 telas, identidade visual provisória) |
 | [docs/checklist/seguranca.md](docs/checklist/seguranca.md) | Checklist de segurança: 14 ataques e 20 boas práticas, com o status planejado do projeto |
+| [docs/analises/base.md](docs/analises/base.md) | Desenho da primeira parte da v1: monorepo, login, perfis e cadastros |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 | [CLAUDE.md](CLAUDE.md) | Convenções de código, design e fluxo de trabalho |
