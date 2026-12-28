@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- ADR 001: a escala mensal é um plano sujeito a exceções frequentes. Premissa citada no `CLAUDE.md`, pontos em aberto em `docs/pendencias.md`.
 - `docs/analises/base.md`: desenho da primeira parte da v1 (monorepo, login, perfis e cadastros).
 - Decisão: a base tem os perfis administrador, gestor de setor e funcionário; o leitor por link entra na parte de escala.
 - Decisão: front em Angular 21 servido pelo mesmo Worker da API. `CLAUDE.md` e `README.md` atualizados.

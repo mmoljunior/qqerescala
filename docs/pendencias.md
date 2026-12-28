@@ -12,6 +12,14 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - **Modelo de dados incompleto:** faltam sessões, tentativas de login, trocas, férias, períodos aquisitivos e o campo de troca obrigatória da senha inicial. Várias tabelas não listam `org_id`, que é exigido em todas.
 - **Front e hospedagem (decidido em 2026-12-28):** Angular 21 servido pelo mesmo Worker (Workers Assets). Falta corrigir a especificação, que cita Cloudflare Pages.
 
+## Exceções da semana ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md))
+
+- Remanejamento para setor sem vínculo: a R1 bloqueia. Decidir se vira exceção autorizada, aviso ou exige vínculo de apoio.
+- Quem autoriza o remanejamento entre setores de gestores diferentes.
+- Falta: como registrar, quem registra e o efeito nas horas do mês. Não há na especificação nem no protótipo.
+- Lançamento retroativo, hoje vedado pela especificação.
+- Definir se permuta e troca são a mesma coisa.
+
 ## Regras da escala
 
 - **R5 e dois turnos no mesmo dia (decidido em 2026-12-28):** é permitido; a R5 vale só entre dias diferentes e cada regime ganha um limite de horas por dia. Falta levar para a especificação e definir o limite de cada regime.
