@@ -90,21 +90,21 @@ Banco único D1 (SQLite) na v1. O esquema já criado está nas migrations de `pa
 | Tabela | Campos principais | Observações |
 | --- | --- | --- |
 | `organizacoes` | id, nome, fuso, config (JSON com limites padrão) | Uma linha na v1 |
-| `funcionarios` | id, org_id, matricula (única), nome, funcao, regime_id, fim_de_semana (`nao`/`sim`/`alternado`), max_fds_mes, plantoes_mes (opcional), admitido_em, escalavel, perfil (`admin`/`gestor`/`funcionario`), senha_hash, trocar_senha, ativo | Gestor pode ter `escalavel = 0`. `plantoes_mes` substitui o do regime. `admitido_em` define os períodos aquisitivos |
+| `funcionarios` | id, org_id, matricula (única), nome, funcao, regime_id, fim_de_semana (`nao`/`sim`/`alternado`), max_fds_mes, plantoes_mes (opcional), admitido_em, escalavel, perfil (`admin`/`gestor`/`funcionario`), senha_hash, trocar_senha, ativo | Gestor pode ter `escalavel = 0`. `plantoes_mes` substitui o do regime. `admitido_em` (**proposta**, ainda não existe no banco) define os períodos aquisitivos |
 | `setores` | id, org_id, nome, cor, ativo |  |
 | `gestores_setor` | funcionario_id, setor_id | Define o que cada gestor pode editar |
 | `vinculos` | funcionario_id, setor_id, principal | Chave composta; um principal por funcionário |
 | `turnos` | id, org_id, codigo, nome, inicio, fim, duracao_min, cruza_meia_noite, noturno, cor, ativo | `duracao_min` calculada ao salvar |
-| `regimes` | id, org_id, nome, tipo (`jornada`/`plantao`), horas_dia_min, horas_dia_max, plantoes_mes, descanso_min_h, max_dias_seguidos, ativo | Limites nulos = sem restrição |
+| `regimes` | id, org_id, nome, tipo (`jornada`/`plantao`), horas_dia_min, max_dia_min, plantoes_mes, descanso_min_h, max_dias_seguidos, ativo | Limites nulos = sem restrição |
 | `regime_turnos` | regime_id, turno_id | Turnos que o regime pode cumprir |
 | `indisponibilidades` | id, funcionario_id, tipo (`ferias`/`folga`/`afastamento`/`outro`), data_ini, data_fim, status (`pendente`/`aprovada`/`recusada`), periodo_id (só férias), obs | `obs` não guarda motivo clínico; `afastamento` basta |
 | `feriados` | id, org_id, data, nome | Alimenta meta mensal e tipo de dia |
 | `coberturas` | id, setor_id, turno_id, tipo_dia (`util`/`sabado`/`domingo`/`feriado`), funcao (opcional), minimo | Sem linha = sem exigência |
 | `escalas` | id, org_id, ano_mes, status (`rascunho`/`publicada`/`fechada`), versao, publicada_em, token_leitura | Única por org e mês |
 | `alocacoes` | id, escala_id, funcionario_id, data, turno_id, setor_id, origem (`manual`/`sugerida`), travada | Única por escala + funcionário + data + turno |
-| `historico` | id, org_id, escala_id (opcional), autor_id, acao, entidade, antes, depois (JSON), em | Só inclusão. Na escala, registra cada alteração após a publicação |
-| `sessoes` | hash do código, org_id, funcionario_id, expira_em | Sessão revogável, com validade de 30 dias |
-| `tentativas_login` | chave (matrícula ou IP), contagem, janela | 5 erros em 15 minutos bloqueiam |
+| `historico` | id, org_id, autor_id, entidade, entidade_id, acao, antes, depois (JSON) | Só inclusão. Na escala, registra cada alteração após a publicação |
+| `sessoes` | token_hash, org_id, funcionario_id, expira_em | Sessão revogável, com validade de 30 dias |
+| `tentativas_login` | chave (matrícula ou IP), falhas, janela_inicio, bloqueado_ate | 5 erros em 15 minutos bloqueiam |
 | `periodos_aquisitivos` **(proposta)** | id, org_id, funcionario_id, inicio, fim, prazo_gozo, dias_direito | Saldo calculado pelas férias aprovadas do período |
 | `trocas` **(proposta)** | id, org_id, escala_id, solicitante_id, colega_id, alocacao_solicitante, alocacao_colega, motivo, status | Status: `aguarda_colega`, `aguarda_gestao`, `aprovada`, `recusada`, `cancelada` |
 
@@ -124,7 +124,7 @@ Seis regras são **erros** (a célula fica vermelha e a escala não pode ser pub
 | R2 | Funcionário sem indisponibilidade aprovada no dia | Erro | — |
 | R3 | Turno está entre os permitidos do regime | Erro | `regime_turnos` |
 | R4 | Dois turnos do mesmo funcionário não se sobrepõem no tempo, mesmo em setores diferentes | Erro | — |
-| R5 | Descanso mínimo entre turnos de dias diferentes; no mesmo dia, limite de horas trabalhadas | Erro | `regimes.descanso_min_h`, `regimes.horas_dia_max` |
+| R5 | Descanso mínimo entre turnos de dias diferentes; no mesmo dia, limite de horas trabalhadas | Erro | `regimes.descanso_min_h`, `regimes.max_dia_min` |
 | R6 | Fim de semana: quem tem `nao` não trabalha; quem tem `alternado` não passa de `max_fds_mes` | Erro | `funcionarios` |
 | R7 | Dias seguidos de trabalho não passam do máximo | Aviso | `regimes.max_dias_seguidos` |
 | R8 | Carga mensal dentro da meta, com tolerância | Aviso | `config.tolerancia_h` |
