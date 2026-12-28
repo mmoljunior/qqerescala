@@ -10,7 +10,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - **Troca entre funções diferentes:** o protótipo bloqueia (técnico com enfermeira), mas nenhuma regra de R1 a R10 prevê isso.
 - **Perfis:** a especificação tem quatro (administrador, gestor, funcionário e leitor por link); o checklist de segurança fala em dois.
 - **Modelo de dados incompleto:** faltam sessões, tentativas de login, trocas, férias, períodos aquisitivos e o campo de troca obrigatória da senha inicial. Várias tabelas não listam `org_id`, que é exigido em todas.
-- **Hospedagem do front:** a especificação cita Cloudflare Pages; o padrão qqer usa Workers Assets servidos pelo mesmo Worker. Escolher e confirmar o framework (Angular 21).
+- **Front e hospedagem (decidido em 2026-12-28):** Angular 21 servido pelo mesmo Worker (Workers Assets). Falta corrigir a especificação, que cita Cloudflare Pages.
 
 ## Regras da escala
 

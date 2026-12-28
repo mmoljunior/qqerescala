@@ -44,7 +44,7 @@ Versões navegáveis no Claude: [especificação](https://claude.ai/artifact/VEg
 
 | Camada | Tecnologia |
 | --- | --- |
-| Frontend | PWA (padrão qqer: Angular 21, standalone, signals, `OnPush`; a confirmar) |
+| Frontend | PWA em Angular 21 (standalone, signals, `OnPush`), servido pelo próprio Worker |
 | Backend | Cloudflare Worker em TypeScript (Hono) |
 | Dados | D1 (SQLite), um banco na v1; `org_id` em toda tabela |
 | Validação | pacote compartilhado de regras, usado no app e no Worker |

@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- Decisão: front em Angular 21 servido pelo mesmo Worker da API. `CLAUDE.md` e `README.md` atualizados.
 - Decisão: a meta mensal do plantão 12x36 é um padrão do regime, com ajuste por funcionário.
 - Decisão: a mesma pessoa pode atuar em dois setores no mesmo dia, desde que vinculada aos dois.
 - Decisão: dois turnos no mesmo dia são permitidos; a R5 vale só entre dias diferentes e o regime passa a ter limite de horas por dia.

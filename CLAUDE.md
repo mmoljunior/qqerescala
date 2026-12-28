@@ -15,7 +15,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 - **Regras de validação (R1 a R10) vivem só em `packages/regras/`**: o app usa para dar retorno imediato e o Worker usa de novo ao salvar e ao publicar. Não duplicar regra em componente nem em rota.
 - Concorrência por `atualizado_em`: gravação sobre dado mais novo devolve 409.
 - Offline só para consulta na v1; a edição da grade exige conexão.
-- O framework do front segue o padrão qqer (Angular 21, standalone, signals, `OnPush`); confirmação pendente em [docs/pendencias.md](docs/pendencias.md).
+- O front segue o padrão qqer (Angular 21, standalone, signals, `OnPush`) e é servido pelo mesmo Worker da API (Workers Assets), sem Cloudflare Pages.
 
 ## Domínio (resumo)
 
