@@ -6,7 +6,10 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 - **Férias não estão na especificação.** O protótipo tem 4 telas de férias (Minhas férias, Programar férias, Gestão: férias, PC: plano de férias). Falta incluir na especificação: tabelas de férias e períodos aquisitivos, regras de fracionamento e prazo para gozar, e as telas.
 - **Regra R11 (limite de férias simultâneas por setor):** existe como aviso no protótipo, não na especificação. Definir o limite por setor (o protótipo usa 2 na Clínica cirúrgica e 1 nos demais) e se bloqueia ou só avisa.
-- **Trocas de plantão** estão como v2 na especificação, mas o protótipo as trata como foco do dia a dia. Decidir se entram na v1 e ajustar o roadmap.
+- **Escopo da v1 (decidido em 2026-12-28):** a v1 inclui tudo o que está no protótipo, com trocas e controle de férias com períodos aquisitivos. Falta levar para a especificação: escopo, roadmap, modelo de dados, API e telas.
+- **Troca entre funções diferentes:** o protótipo bloqueia (técnico com enfermeira), mas nenhuma regra de R1 a R10 prevê isso.
+- **Perfis:** a especificação tem quatro (administrador, gestor, funcionário e leitor por link); o checklist de segurança fala em dois.
+- **Modelo de dados incompleto:** faltam sessões, tentativas de login, trocas, férias, períodos aquisitivos e o campo de troca obrigatória da senha inicial. Várias tabelas não listam `org_id`, que é exigido em todas.
 - **Hospedagem do front:** a especificação cita Cloudflare Pages; o padrão qqer usa Workers Assets servidos pelo mesmo Worker. Escolher e confirmar o framework (Angular 21).
 
 ## Regras da escala
@@ -31,7 +34,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
-1. Incluir férias e R11 na especificação.
+1. Incluir férias, R11 e trocas na especificação.
 2. Criar o esqueleto do monorepo (`apps/web`, `apps/api`, `packages/db`, `packages/regras`) com `npm run build`, `test` e `typecheck`.
 3. Pacote `packages/regras` com R1 a R10 e testes.
 4. Migrations do D1 (organização, setores, turnos, regimes, funcionários, vínculos, indisponibilidades, escalas, alocações).
