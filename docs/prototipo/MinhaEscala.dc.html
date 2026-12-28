@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha escala</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1D2B24}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.scr{width:390px;height:844px;background:#FAF6EE;display:flex;flex-direction:column;overflow:hidden}
+.hd{background:#1B5E3A;color:#fff;padding:22px 20px 20px;border-radius:0 0 28px 28px;border-bottom:4px solid #C9A13B}
+.bd{flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid #E6DFCF;border-radius:16px;padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.t1{font-size:22px;font-weight:800;margin:0;line-height:1.2}.t2{font-size:16px;font-weight:800;margin:0;line-height:1.25}.sm{font-size:13px;color:#55645B;margin:0;line-height:1.35}.hs{font-size:13px;color:#D5E8DB;margin:0}
+.c{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:8px;font-weight:800;font-size:14px}
+.sM{background:#E4ECF8;color:#1F4FA0}.sT{background:#FBF1D6;color:#7A5C0A}.sO{background:#F1EFEA;color:#55645B}
+.av{width:40px;height:40px;border-radius:50%;background:#EAD3B3;color:#5A3A12;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.nav{display:flex;background:#fff;border-top:1px solid #E6DFCF;padding:6px 8px 12px}
+.nv{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:#55645B}
+.nv.on{color:#1B5E3A}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCEFE3;color:#1B5E3A}
+</style>
+</helmet>
+<div class="scr">
+  <div class="hd">
+    <div class="row"><div class="av" style="width:48px;height:48px;font-size:17px">AS</div>
+      <div style="flex:1"><p class="t1" style="font-size:20px">Olá, Ana</p><p class="hs">Téc. de enfermagem · Clínica cirúrgica</p></div>
+    </div>
+  </div>
+  <div class="bd">
+    <div class="card" style="border:2px solid #1B5E3A;background:#F1F8F3">
+      <div class="row" style="justify-content:space-between"><p class="sm" style="font-weight:800;color:#1B5E3A">HOJE · SEG 14/12</p><span class="tag ok">em andamento</span></div>
+      <div class="row" style="margin-top:8px"><span class="c sM" style="min-width:44px;height:44px;font-size:22px">M</span><div><p class="t2">07:00 às 13:00</p><p class="sm">Clínica cirúrgica · 6h</p></div></div>
+      <p class="sm" style="margin-top:8px">Próximo: <b>amanhã, ter 15/12 · M 07–13</b></p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <button aria-label="Mês anterior" style="width:44px;height:44px;border:0;background:#F1EFEA;border-radius:12px;font-size:20px;font-weight:800;color:#1B5E3A">‹</button>
+        <p class="t2">Dezembro 2026</p>
+        <button aria-label="Próximo mês" style="width:44px;height:44px;border:0;background:#F1EFEA;border-radius:12px;font-size:20px;font-weight:800;color:#1B5E3A">›</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:800;color:#55645B;margin-bottom:4px"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+          <div style="{{d.cell}}"><span style="font-size:12px;font-weight:700;color:#55645B">{{d.n}}</span>
+            <sc-if value="{{d.t}}" hint-placeholder-val="{{ true }}"><span class="c {{d.cc}}" style="min-width:26px;height:22px;font-size:13px;{{d.op}}">{{d.t}}</span></sc-if>
+            <sc-if value="{{d.hol}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;color:#7A5C0A">feriado</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div class="row" style="margin-top:10px;gap:12px;flex-wrap:wrap"><span class="row" style="gap:6px"><span class="c sM" style="min-width:24px;height:22px;font-size:12px">M</span><span class="sm">07–13</span></span><span class="row" style="gap:6px"><span class="c sT" style="min-width:24px;height:22px;font-size:12px">T</span><span class="sm">13–19</span></span><span class="sm">Vazio = folga</span></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><p class="t2">Horas do mês</p><p class="sm"><b style="color:#1D2B24">54h</b> de 132h</p></div>
+      <div style="height:10px;background:#EFE8D8;border-radius:6px;margin:8px 0 6px;overflow:hidden"><div style="width:41%;height:100%;background:#1B5E3A"></div></div>
+      <p class="sm">22 dias úteis × 6h. Faltam 78h.</p>
+    </div>
+  </div>
+  <div class="nav">
+    <a class="nv on" href="MinhaEscala.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Minha escala</a>
+    <a class="nv" href="EscalaDoDia.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.4 3.7 5"/></svg>Hoje</a>
+    <a class="nv" href="Trocas.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trocas</a>
+    <a class="nv" href="PedirFolga.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9.5 13.5l5 5M14.5 13.5l-5 5M8 3v4M16 3v4"/></svg>Pedidos</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = [];
+    for (let i = 0; i < 35; i++) {
+      const n = i - 1, dow = i % 7, ok = n >= 1 && n <= 31;
+      const wd = ok && dow >= 1 && dow <= 5 && n !== 25;
+      const t = wd ? ([10, 11, 24].includes(n) ? 'T' : 'M') : '';
+      const today = n === 14, past = ok && n < 14;
+      days.push({
+        n: ok ? String(n) : '', t, hol: n === 25, cc: t === 'T' ? 'sT' : 'sM',
+        cell: 'height:46px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' + (today ? 'border:2px solid #1B5E3A;background:#E3F1E8;' : '') + (n === 25 ? 'background:#FBF1D6;' : ''),
+        op: past ? 'opacity:.55;' : ''
+      });
+    }
+    return { days };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gestão: aprovar troca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1D2B24}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.scr{width:390px;height:844px;background:#FAF6EE;display:flex;flex-direction:column;overflow:hidden}
+.hd{background:#1B5E3A;color:#fff;padding:18px 20px 18px;border-radius:0 0 28px 28px;border-bottom:4px solid #C9A13B}
+.bd{flex:1;min-height:0;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid #E6DFCF;border-radius:16px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.t1{font-size:22px;font-weight:800;margin:0;line-height:1.2}.t2{font-size:16px;font-weight:800;margin:0;line-height:1.25}.sm{font-size:13px;color:#55645B;margin:0;line-height:1.35}.hs{font-size:13px;color:#D5E8DB;margin:0}
+.c{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:8px;font-weight:800;font-size:14px}
+.sM{background:#E4ECF8;color:#1F4FA0}.sT{background:#FBF1D6;color:#7A5C0A}
+.av{width:36px;height:36px;border-radius:50%;background:#EAD3B3;color:#5A3A12;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.nav{display:flex;background:#fff;border-top:1px solid #E6DFCF;padding:6px 8px 12px}
+.nv{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:#55645B}
+.nv.on{color:#1B5E3A}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCEFE3;color:#1B5E3A}.wn{background:#FBF1D6;color:#7A5C0A}
+.ck{width:18px;height:18px;flex:none;fill:none;stroke:#1B5E3A;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bt{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font-weight:800;font-size:16px;flex:1}
+.st{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#55645B}
+.dot{width:22px;height:22px;border-radius:50%;background:#1B5E3A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.arrow{display:inline-block;margin:0 6px;color:#55645B;font-weight:800}
+</style>
+</helmet>
+<div class="scr">
+  <div class="hd"><div class="row"><a href="GestorInicio.dc.html" aria-label="Voltar" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.15);font-size:24px;font-weight:800">‹</a><div><p class="t1" style="font-size:20px">Aprovar troca</p><p class="hs">1 de 3 pedidos · sex 18/12</p></div></div></div>
+  <div class="bd">
+    <div class="row" style="justify-content:space-between;padding:0 2px">
+      <span class="st"><span class="dot">1</span>Pedido</span><span style="flex:1;height:2px;background:#1B5E3A"></span>
+      <span class="st"><span class="dot">2</span>Marta aceitou</span><span style="flex:1;height:2px;background:#1B5E3A"></span>
+      <span class="st" style="color:#1F4FA0"><span class="dot" style="background:#1F4FA0">3</span>Sua decisão</span>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><p class="sm" style="font-weight:800">SEX 18/12 · CLÍNICA CIRÚRGICA</p><span class="tag wn">aguarda você</span></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><div class="av">AS</div><div><p class="t2" style="font-size:15px">Ana Souza</p><p class="sm">Téc. de enfermagem</p></div></div><div class="row" style="gap:4px"><span class="c sM">M</span><span class="arrow" style="margin:0">→</span><span class="c sT">T</span></div></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><div class="av">ML</div><div><p class="t2" style="font-size:15px">Marta Lima</p><p class="sm">Téc. de enfermagem</p></div></div><div class="row" style="gap:4px"><span class="c sT">T</span><span class="arrow" style="margin:0">→</span><span class="c sM">M</span></div></div>
+      <p class="sm" style="margin-top:10px">Motivo de Ana: compromisso pela manhã.</p>
+    </div>
+    <div class="card">
+      <p class="t2" style="font-size:14px;margin-bottom:6px">Verificação automática</p>
+      <div class="row" style="gap:8px;margin-bottom:3px"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p class="sm" style="color:#1D2B24">Vínculo ao setor e turno permitido</p></div>
+      <div class="row" style="gap:8px;margin-bottom:3px"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p class="sm" style="color:#1D2B24">Descanso de 11h ou mais para os dois</p></div>
+      <div class="row" style="gap:8px;margin-bottom:3px"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p class="sm" style="color:#1D2B24">Sem indisponibilidade aprovada no dia</p></div>
+      <div class="row" style="gap:8px"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p class="sm" style="color:#1D2B24">Horas do mês seguem na meta</p></div>
+    </div>
+    <div class="card">
+      <p class="t2" style="font-size:14px;margin-bottom:8px">Cobertura do setor, sex 18/12</p>
+      <div class="row" style="justify-content:space-between;padding:2px 0"><span class="row" style="gap:8px"><span class="c sM" style="min-width:24px;height:24px">M</span><span class="sm" style="color:#1D2B24">3 de 3 antes</span></span><span class="tag ok">3 de 3 depois</span></div>
+      <div class="row" style="justify-content:space-between;padding:2px 0"><span class="row" style="gap:8px"><span class="c sT" style="min-width:24px;height:24px">T</span><span class="sm" style="color:#1D2B24">3 de 3 antes</span></span><span class="tag ok">3 de 3 depois</span></div>
+    </div>
+    <div class="row"><a class="bt" href="GestorInicio.dc.html" style="background:#fff;border:2px solid #1F4FA0;color:#1F4FA0">Recusar</a><a class="bt" href="GestorInicio.dc.html" style="background:#1B5E3A;color:#fff">Aprovar troca</a></div>
+  </div>
+  <div class="nav">
+    <a class="nv" href="GestorInicio.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</a>
+    <a class="nv" href="GestorDia.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Escala</a>
+    <a class="nv on" href="GestorTroca.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Aprovar</a>
+    <a class="nv" href="GestorFerias.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0H3z"/><path d="M12 12v6.5a2.5 2.5 0 01-5 0"/></svg>Férias</a>
+    <a class="nv" href="GestorInicio.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.4 3.7 5"/></svg>Equipe</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

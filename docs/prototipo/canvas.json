@@ -1,0 +1,182 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-14T16:40:00Z"
+},
+"title": "qqerescala: protótipo de telas",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Entrar",
+"is_interactive": true
+},
+"MinhaEscala.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Minha escala",
+"is_interactive": true
+},
+"EscalaDoDia.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Escala do dia",
+"is_interactive": true
+},
+"SolicitarTroca.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Solicitar troca",
+"is_interactive": true
+},
+"Trocas.dc.html": {
+"x": 1880,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Trocas",
+"is_interactive": true
+},
+"PedirFolga.dc.html": {
+"x": 2350,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Pedir folga",
+"is_interactive": true
+},
+"GestorInicio.dc.html": {
+"x": 0,
+"y": 1200,
+"w": 390,
+"h": 844,
+"title": "Gestão: início",
+"is_interactive": true
+},
+"GestorDia.dc.html": {
+"x": 470,
+"y": 1200,
+"w": 390,
+"h": 844,
+"title": "Gestão: escala por dia",
+"is_interactive": true
+},
+"GestorTroca.dc.html": {
+"x": 940,
+"y": 1200,
+"w": 390,
+"h": 844,
+"title": "Gestão: aprovar troca",
+"is_interactive": true
+},
+"PcDashboard.dc.html": {
+"x": 0,
+"y": 2480,
+"w": 1440,
+"h": 900,
+"title": "PC: painel da gestão",
+"expand": "fill"
+},
+"PcGrade.dc.html": {
+"x": 1520,
+"y": 2480,
+"w": 1440,
+"h": 900,
+"title": "PC: grade mensal",
+"expand": "fill"
+},
+"MinhasFerias.dc.html": {
+"x": 2820,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Minhas férias",
+"is_interactive": true
+},
+"ProgramarFerias.dc.html": {
+"x": 3290,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Programar férias",
+"is_interactive": true
+},
+"GestorFerias.dc.html": {
+"x": 1410,
+"y": 1200,
+"w": 390,
+"h": 844,
+"title": "Gestão: férias",
+"is_interactive": true
+},
+"PcFerias.dc.html": {
+"x": 3040,
+"y": 2480,
+"w": 1440,
+"h": 900,
+"title": "PC: plano de férias",
+"expand": "fill"
+}
+},
+"order": [
+"Main.dc.html",
+"MinhaEscala.dc.html",
+"EscalaDoDia.dc.html",
+"SolicitarTroca.dc.html",
+"Trocas.dc.html",
+"PedirFolga.dc.html",
+"GestorInicio.dc.html",
+"GestorDia.dc.html",
+"GestorTroca.dc.html",
+"PcDashboard.dc.html",
+"PcGrade.dc.html",
+"MinhasFerias.dc.html",
+"ProgramarFerias.dc.html",
+"GestorFerias.dc.html",
+"PcFerias.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -260,
+"text": "Funcionário · celular (PWA)",
+"kind": "title1",
+"maxW": 3680
+},
+"t2": {
+"x": 0,
+"y": 940,
+"text": "Gestão · celular",
+"kind": "title1",
+"maxW": 1800
+},
+"t3": {
+"x": 0,
+"y": 2220,
+"text": "Gestão · PC",
+"kind": "title1",
+"maxW": 4480
+},
+"s1": {
+"x": 1880,
+"y": 1200,
+"w": 420,
+"text": "Identidade inicial (provisória): verde profundo #1B5E3A, azul #1F4FA0, dourado #C9A13B, areia #FAF6EE. Turnos: M azul, T dourado, N verde, folga cinza. Dados fictícios.",
+"fill": "orange"
+}
+},
+"designSystems": []
+}

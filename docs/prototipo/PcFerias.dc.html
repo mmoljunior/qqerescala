@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plano de férias</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1D2B24}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.root{display:flex;flex-wrap:wrap;min-height:900px;background:#FAF6EE}
+.rail{flex:0 0 72px;background:#1B5E3A;padding:20px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;border-right:4px solid #C9A13B}
+.ri{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#D5E8DB}
+.ri.on{background:#fff;color:#1B5E3A}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.main{flex:999 1 560px;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid #E6DFCF;border-radius:16px;padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.h1{font-size:24px;font-weight:800;margin:0}.t2{font-size:16px;font-weight:800;margin:0}.sm{font-size:13px;color:#55645B;margin:0;line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:12px;font-weight:800;font-size:14px;background:#1F4FA0;color:#fff;border:2px solid #1F4FA0;white-space:nowrap}
+.btn.o{background:#fff;color:#1F4FA0}.btn.g{background:#1B5E3A;border-color:#1B5E3A}.btn.s{min-height:36px;padding:0 12px;font-size:13px}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCEFE3;color:#1B5E3A}.wn{background:#FBF1D6;color:#7A5C0A}.er{background:#FBE0DC;color:#9B2C1F}
+.fl{min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1.5px solid #CFC6B2;background:#fff;font-weight:800;font-size:13px;color:#55645B}
+.fl.on{background:#1B5E3A;border-color:#1B5E3A;color:#fff}
+.gc{display:flex;align-items:center;height:30px}
+.kp{background:#FAF6EE;border:1px solid #E6DFCF;border-radius:12px;padding:8px 12px}
+.kp b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.lg{display:inline-block;width:22px;height:12px;border-radius:4px;vertical-align:middle}
+.q{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F0EADB}
+</style>
+</helmet>
+<div class="root">
+  <nav class="rail" aria-label="Menu">
+    <svg width="40" height="44" viewBox="0 0 112 124" aria-hidden="true" style="margin-bottom:10px"><ellipse cx="56" cy="62" rx="50" ry="56" fill="#fff" stroke="#C9A13B" stroke-width="7"/><rect x="30" y="38" width="52" height="46" rx="8" fill="none" stroke="#1B5E3A" stroke-width="6"/><path d="M30 52h52" stroke="#1B5E3A" stroke-width="6"/></svg>
+    <a class="ri" href="PcDashboard.dc.html" aria-label="Painel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></a>
+    <a class="ri" href="PcGrade.dc.html" aria-label="Grade mensal"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></a>
+    <a class="ri" href="PcDashboard.dc.html" aria-label="Trocas e pedidos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></a>
+    <a class="ri on" href="PcFerias.dc.html" aria-label="Férias"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0H3z"/><path d="M12 12v6.5a2.5 2.5 0 01-5 0"/></svg></a>
+    <a class="ri" href="PcDashboard.dc.html" aria-label="Equipe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.4 3.7 5"/></svg></a>
+  </nav>
+  <main class="main">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+      <div class="row"><button aria-label="Ano anterior" class="fl" style="font-size:18px">‹</button><h1 class="h1">Plano de férias 2027</h1><button aria-label="Próximo ano" class="fl" style="font-size:18px">›</button></div>
+      <div class="row" style="flex-wrap:wrap"><a class="btn o" href="PcFerias.dc.html">Exportar</a><a class="btn" href="PcFerias.dc.html">Registrar férias</a></div>
+    </div>
+    <div class="row" style="flex-wrap:wrap;justify-content:space-between">
+      <div class="row" style="gap:6px"><span class="fl on">Todos os setores</span><span class="fl">Clínica cirúrgica</span><span class="fl">Observação</span><span class="fl">Ambulatório</span></div>
+      <div class="row" style="gap:14px;flex-wrap:wrap">
+        <span class="row" style="gap:6px"><span class="lg" style="background:#EFE2CF;border:1.5px solid #B8975F"></span><span class="sm">aprovada</span></span>
+        <span class="row" style="gap:6px"><span class="lg" style="background:#FBF1D6;border:1.5px dashed #C9A13B"></span><span class="sm">pendente</span></span>
+        <span class="row" style="gap:6px"><span style="display:inline-block;width:3px;height:16px;border-radius:2px;background:#9B2C1F"></span><span class="sm">prazo para gozar</span></span>
+        <span class="row" style="gap:6px"><span class="lg" style="background:#FBF1D6;border:2px dashed #C0392B"></span><span class="sm">excede o limite</span></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <div class="card" style="flex:1 1 640px;min-width:0;overflow-x:auto">
+        <div style="width:max-content">
+          <div style="display:flex;margin-bottom:4px"><div style="width:160px;flex:none"></div><div style="width:64px;flex:none;font-size:11px;font-weight:800;color:#55645B">Saldo</div>
+            <sc-for list="{{months}}" as="m" hint-placeholder-count="12"><div style="{{m.st}}">{{m.m}}</div></sc-for>
+          </div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="19">
+            <div>
+              <sc-if value="{{r.isGroup}}" hint-placeholder-val="{{ false }}"><div style="height:28px;display:flex;align-items:center;padding:0 8px;background:#EFE8D8;border-radius:8px;font-weight:800;font-size:13px;color:#1B5E3A;margin:4px 0 2px;width:896px">{{r.n}}</div></sc-if>
+              <sc-if value="{{r.isPerson}}" hint-placeholder-val="{{ true }}">
+                <div class="gc"><div style="width:160px;flex:none;line-height:1.15;padding-left:6px"><b style="font-size:13px;display:block">{{r.n}}</b><span style="font-size:11px;color:#55645B">{{r.r}}</span></div><div style="width:64px;flex:none;font-size:12px;font-weight:800;color:#55645B">{{r.saldo}}</div>
+                  <div style="{{r.chart}}"><sc-for list="{{r.items}}" as="it" hint-placeholder-count="3"><div style="{{it.st}}">{{it.t}}</div></sc-for></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{r.isFoot}}" hint-placeholder-val="{{ false }}">
+                <div class="gc" style="height:28px"><div style="width:224px;flex:none;font-size:12px;font-weight:800;color:#55645B;padding-left:6px">{{r.n}}</div>
+                  <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><div style="{{c.st}}">{{c.t}}</div></sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <aside style="flex:0 0 300px;display:flex;flex-direction:column;gap:12px">
+        <div class="card">
+          <p class="t2" style="margin-bottom:8px">Resumo de 2027</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="kp"><b style="color:#7A5C0A">2</b><span class="sm">pedidos pendentes</span></div>
+            <div class="kp"><b style="color:#9B2C1F">1</b><span class="sm">excede o limite</span></div>
+            <div class="kp"><b style="color:#9B2C1F">3</b><span class="sm">prazos em 90 dias</span></div>
+            <div class="kp"><b style="color:#1B5E3A">9/12</b><span class="sm">com férias programadas</span></div>
+          </div>
+        </div>
+        <div class="card" style="border:2px solid #C9A13B">
+          <div class="row" style="justify-content:space-between"><p class="t2">Pedido selecionado</p><span class="tag wn">Aviso R11</span></div>
+          <p class="sm" style="margin:8px 0 4px;color:#1D2B24"><b>Ana Souza · 08/02 a 22/02 · 15 dias</b></p>
+          <p class="sm">Em 15 a 19/02 haveria 3 pessoas de férias na Clínica cirúrgica (limite 2): Lúcia Ramos e Marta Lima já têm férias aprovadas.</p>
+          <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn s g" href="PcFerias.dc.html">Aprovar</a><a class="btn s o" href="PcFerias.dc.html">Recusar</a><a class="btn s o" href="PcFerias.dc.html">Sugerir 25/01 a 08/02</a></div>
+        </div>
+        <div class="card" style="padding-bottom:6px">
+          <p class="t2">Prazo para gozar</p>
+          <div class="q" style="margin-top:8px"><div style="flex:1"><b style="font-size:14px">Davi Nunes</b><p class="sm">30 dias sem programar</p></div><span class="tag er">02/02/2027</span></div>
+          <div class="q"><div style="flex:1"><b style="font-size:14px">Paulo Reis</b><p class="sm">25 dias sem programar</p></div><span class="tag wn">28/02/2027</span></div>
+          <div class="q"><div style="flex:1"><b style="font-size:14px">Ana Souza</b><p class="sm">15 dias, pedido pendente</p></div><span class="tag wn">14/03/2027</span></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const MW = 56, K = MW * 12 / 365, W = MW * 12;
+    const doy = (m, d) => Math.round((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 1)) / 86400000);
+    const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const months = MES.map(m => ({ m, st: 'width:' + MW + 'px;flex:none;text-align:center;font-size:12px;font-weight:800;color:#55645B;' }));
+    const BAR = { a: 'background:#EFE2CF;border:1.5px solid #B8975F;', p: 'background:#FBF1D6;border:1.5px dashed #C9A13B;' };
+    const chart = 'position:relative;flex:none;width:' + W + 'px;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,#fff 0,#fff ' + MW + 'px,#F6F1E4 ' + MW + 'px,#F6F1E4 ' + (2 * MW) + 'px);';
+    const person = (n, r, saldo, vac, dl) => {
+      const items = [];
+      const ranges = vac.map(v => [doy(v[0], v[1]), doy(v[2], v[3]), v[4], v[5]]);
+      ranges.forEach(g => {
+        const days = g[1] - g[0] + 1, left = g[0] * K, w = days * K;
+        items.push({ t: '', st: 'position:absolute;top:5px;height:20px;border-radius:6px;box-sizing:border-box;left:' + left.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;' + BAR[g[2]] + (g[3] || '') });
+        items.push({ t: days + 'd', st: 'position:absolute;top:8px;font-size:11px;font-weight:800;color:#55645B;left:' + (left + w + 4).toFixed(1) + 'px;' });
+      });
+      if (dl) items.push({ t: '', st: 'position:absolute;top:2px;width:3px;height:26px;border-radius:2px;background:#9B2C1F;left:' + (doy(dl[0], dl[1]) * K - 1).toFixed(1) + 'px;' });
+      return { isPerson: true, n, r, saldo, chart, items, ranges };
+    };
+    const foot = (g, lim) => {
+      const cells = [];
+      for (let i = 0; i < 12; i++) {
+        const a = doy(i + 1, 1), b = doy(i + 2, 1) - 1;
+        let max = 0;
+        for (let d = a; d <= b; d++) {
+          const c = g.people.filter(p => p.ranges.some(rg => d >= rg[0] && d <= rg[1])).length;
+          if (c > max) max = c;
+        }
+        let bg = '#F1EDE2', fg = '#55645B', t = '—';
+        if (max > 0) { t = String(max); if (max <= lim) { bg = '#DCEFE3'; fg = '#1B5E3A'; } else { bg = '#FBE0DC'; fg = '#9B2C1F'; } }
+        cells.push({ t, st: 'width:' + (MW - 8) + 'px;height:22px;margin:0 4px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;background:' + bg + ';color:' + fg + ';' });
+      }
+      return { isFoot: true, n: 'Ao mesmo tempo · limite ' + lim, cells };
+    };
+    const RED = 'border:2px dashed #C0392B;';
+    const groups = [
+      { n: 'Clínica cirúrgica', lim: 2, people: [
+        person('Rita Gomes', 'Enf · 6h', '15 d', [[5, 4, 5, 18, 'a']]),
+        person('Caio Melo', 'Enf · 6h', '15 d', [[7, 12, 7, 26, 'a']]),
+        person('Ana Souza', 'Téc · 6h', '15 d', [[2, 8, 2, 22, 'p', RED]], [3, 14]),
+        person('Paulo Reis', 'Téc · 6h', '25 d', [[1, 11, 1, 15, 'a']], [2, 28]),
+        person('Marta Lima', 'Téc · 6h', '25 d', [[2, 15, 2, 19, 'a']]),
+        person('Carla Dias', 'Téc · 6h', '15 d', [[7, 5, 7, 19, 'a']]),
+        person('Lúcia Ramos', 'Enf · 12x36', '15 d', [[2, 15, 3, 1, 'a']]),
+        person('Davi Nunes', 'Téc · 12x36', '30 d', [], [2, 2])
+      ] },
+      { n: 'Observação', lim: 1, people: [
+        person('Tiago Alves', 'Téc · 6h', '15 d', [[10, 18, 11, 1, 'p']]),
+        person('Sofia Lima', 'Enf · 6h', '15 d', [[3, 1, 3, 15, 'a']])
+      ] },
+      { n: 'Ambulatório', lim: 1, people: [
+        person('Bruna Costa', 'Téc · 6h', '15 d', [[7, 12, 7, 26, 'a']]),
+        person('Otávio Reis', 'Téc · 6h', '15 d', [[10, 4, 10, 18, 'a']])
+      ] }
+    ];
+    const rows = [];
+    groups.forEach(g => {
+      rows.push({ isGroup: true, n: g.n });
+      g.people.forEach(p => rows.push(p));
+      rows.push(foot(g, g.lim));
+    });
+    return { months, rows };
+  }
+}
+</script>
+</body>
+</html>

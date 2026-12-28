@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minhas férias</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1D2B24}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.scr{width:390px;height:844px;background:#FAF6EE;display:flex;flex-direction:column;overflow:hidden}
+.hd{background:#1B5E3A;color:#fff;padding:18px 20px 18px;border-radius:0 0 28px 28px;border-bottom:4px solid #C9A13B}
+.bd{flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid #E6DFCF;border-radius:16px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.t1{font-size:22px;font-weight:800;margin:0;line-height:1.2}.t2{font-size:16px;font-weight:800;margin:0;line-height:1.25}.sm{font-size:13px;color:#55645B;margin:0;line-height:1.35}.hs{font-size:13px;color:#D5E8DB;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font-weight:800;font-size:16px;background:#1F4FA0;color:#fff;border:0;width:100%}
+.nav{display:flex;background:#fff;border-top:1px solid #E6DFCF;padding:6px 8px 12px}
+.nv{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:#55645B}
+.nv.on{color:#1B5E3A}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCEFE3;color:#1B5E3A}.wn{background:#FBF1D6;color:#7A5C0A}.gz{background:#EFE8D8;color:#55645B}
+.kp{flex:1;background:#FAF6EE;border:1px solid #E6DFCF;border-radius:14px;padding:8px 12px}
+.kp b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.bar{height:8px;background:#EFE8D8;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#1B5E3A}
+.q{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F0EADB;min-height:54px}
+</style>
+</helmet>
+<div class="scr">
+  <div class="hd"><div class="row"><a href="PedirFolga.dc.html" aria-label="Voltar" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.15);font-size:24px;font-weight:800">‹</a><div><p class="t1" style="font-size:20px">Minhas férias</p><p class="hs">Ana Souza · admitida em 15/03/2023</p></div></div></div>
+  <div class="bd">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><p class="t2">Período 2025/26</p><span class="tag wn">gozar até 14/03/2027</span></div>
+      <p class="sm" style="margin:2px 0 10px">Aquisitivo de 15/03/2025 a 14/03/2026</p>
+      <div class="row" style="gap:8px">
+        <div class="kp"><b>30</b><span class="sm">direito</span></div>
+        <div class="kp"><b style="color:#55645B">15</b><span class="sm">gozados</span></div>
+        <div class="kp"><b style="color:#1F4FA0">15</b><span class="sm">saldo</span></div>
+      </div>
+      <div class="bar" style="margin-top:10px"><i style="width:50%"></i></div>
+      <p class="sm" style="margin-top:4px">15 de 30 dias já gozados</p>
+    </div>
+    <div class="card" style="background:#FBF1D6;border-color:#E8D49A">
+      <p class="t2" style="font-size:15px;color:#5E4608">Faltam 3 meses para o prazo</p>
+      <p class="sm" style="color:#5E4608">Programe os 15 dias restantes para começar antes de 14/03/2027.</p>
+    </div>
+    <div class="card" style="padding:6px 14px">
+      <p class="sm" style="font-weight:800;padding-top:8px">MEUS PERÍODOS</p>
+      <div class="q" style="border-top:0"><div style="flex:1"><p class="t2" style="font-size:15px">13/07 a 27/07/2026</p><p class="sm">15 dias · período 2025/26</p></div><span class="tag gz">Gozada</span></div>
+      <div class="q"><div style="flex:1"><p class="t2" style="font-size:15px">Período 2026/27</p><p class="sm">30 dias · direito a partir de 15/03/2027</p></div><span class="tag gz">em formação</span></div>
+    </div>
+    <a class="btn" href="ProgramarFerias.dc.html">Programar férias</a>
+  </div>
+  <div class="nav">
+    <a class="nv" href="MinhaEscala.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Minha escala</a>
+    <a class="nv" href="EscalaDoDia.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.4 3.7 5"/></svg>Hoje</a>
+    <a class="nv" href="Trocas.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trocas</a>
+    <a class="nv on" href="PedirFolga.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9.5 13.5l5 5M14.5 13.5l-5 5M8 3v4M16 3v4"/></svg>Pedidos</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel da gestão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1D2B24}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.root{display:flex;flex-wrap:wrap;min-height:900px;background:#FAF6EE}
+.side{flex:0 0 220px;background:#1B5E3A;color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px;border-right:4px solid #C9A13B}
+.it{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:700;font-size:15px;color:#D5E8DB}
+.it.on{background:#fff;color:#1B5E3A}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.main{flex:999 1 560px;min-width:0;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid #E6DFCF;border-radius:16px;padding:16px}
+.row{display:flex;align-items:center;gap:10px}
+.h1{font-size:26px;font-weight:800;margin:0}.t2{font-size:16px;font-weight:800;margin:0}.sm{font-size:13px;color:#55645B;margin:0;line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;background:#1F4FA0;color:#fff;border:2px solid #1F4FA0;white-space:nowrap}
+.btn.o{background:#fff;color:#1F4FA0}.btn.s{min-height:36px;padding:0 12px;font-size:13px}.btn.g{background:#1B5E3A;border-color:#1B5E3A}
+.btn.d{background:#EFE8D8;border-color:#EFE8D8;color:#55645B}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCEFE3;color:#1B5E3A}.wn{background:#FBF1D6;color:#7A5C0A}.er{background:#FBE0DC;color:#9B2C1F}
+.kp b{display:block;font-size:32px;font-weight:800;line-height:1.1}
+.q{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F0EADB}
+.bar{height:8px;background:#EFE8D8;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#1B5E3A}
+.dot{width:26px;height:26px;border-radius:50%;background:#1B5E3A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+</style>
+</helmet>
+<div class="root">
+  <nav class="side" aria-label="Menu">
+    <div class="row" style="padding:4px 8px 16px"><svg width="34" height="38" viewBox="0 0 112 124" aria-hidden="true"><ellipse cx="56" cy="62" rx="50" ry="56" fill="#fff" stroke="#C9A13B" stroke-width="7"/><rect x="30" y="38" width="52" height="46" rx="8" fill="none" stroke="#1B5E3A" stroke-width="6"/><path d="M30 52h52" stroke="#1B5E3A" stroke-width="6"/></svg><b style="font-size:18px">Escala da equipe</b></div>
+    <a class="it on" href="PcDashboard.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Painel</a>
+    <a class="it" href="PcGrade.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Grade mensal</a>
+    <a class="it" href="PcDashboard.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trocas e pedidos<span class="tag wn" style="margin-left:auto">5</span></a>
+    <a class="it" href="PcFerias.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0H3z"/><path d="M12 12v6.5a2.5 2.5 0 01-5 0"/></svg>Férias<span class="tag wn" style="margin-left:auto">2</span></a>
+    <a class="it" href="PcDashboard.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.4 3.7 5"/></svg>Equipe</a>
+    <a class="it" href="PcDashboard.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Cadastros e regras</a>
+    <div class="row" style="margin-top:auto;padding:12px 8px;border-top:1px solid rgba(255,255,255,.2)"><div style="width:40px;height:40px;border-radius:50%;background:#EAD3B3;color:#5A3A12;display:flex;align-items:center;justify-content:center;font-weight:800">HP</div><div><b style="font-size:14px;display:block">Helena Prado</b><span style="font-size:12px;color:#D5E8DB">Gestora · HP120</span></div></div>
+  </nav>
+  <main class="main">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+      <div><h1 class="h1">Painel da gestão</h1><p class="sm">segunda, 14/12/2026 · 3 setores · 12 funcionários</p></div>
+      <div class="row" style="flex-wrap:wrap"><span class="tag wn" style="font-size:13px">Janeiro 2027 · rascunho</span><a class="btn o" href="PcGrade.dc.html">Sugerir preenchimento</a><a class="btn" href="PcGrade.dc.html">Abrir grade</a><span class="btn d" aria-disabled="true">Publicar (1 erro)</span></div>
+    </div>
+    <div class="card" style="padding:12px 16px"><div class="row" style="gap:12px;flex-wrap:wrap">
+      <span class="row" style="gap:8px"><span class="dot">✓</span><b style="font-size:14px">Cadastros</b></span><span style="flex:1;min-width:20px;height:2px;background:#1B5E3A"></span>
+      <span class="row" style="gap:8px"><span class="dot" style="background:#1F4FA0">2</span><b style="font-size:14px;color:#1F4FA0">Pedidos até 18/12</b></span><span style="flex:1;min-width:20px;height:2px;background:#E6DFCF"></span>
+      <span class="row" style="gap:8px"><span class="dot" style="background:#C9A13B;color:#2B2100">3</span><b style="font-size:14px">Montagem da escala</b></span><span style="flex:1;min-width:20px;height:2px;background:#E6DFCF"></span>
+      <span class="row" style="gap:8px"><span class="dot" style="background:#8A948D">4</span><b style="font-size:14px;color:#55645B">Publicar até 23/12</b></span><span style="flex:1;min-width:20px;height:2px;background:#E6DFCF"></span>
+      <span class="row" style="gap:8px"><span class="dot" style="background:#8A948D">5</span><b style="font-size:14px;color:#55645B">Fechar em 31/01</b></span>
+    </div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+      <div class="card kp"><span class="sm" style="font-weight:800">COBERTURA DO MÊS</span><b style="color:#1B5E3A">97%</b><span class="sm">4 vagas descobertas</span></div>
+      <div class="card kp"><span class="sm" style="font-weight:800">ERROS</span><b style="color:#9B2C1F">1</b><span class="sm">bloqueia a publicação</span></div>
+      <div class="card kp"><span class="sm" style="font-weight:800">AVISOS</span><b style="color:#7A5C0A">5</b><span class="sm">publica com confirmação</span></div>
+      <div class="card kp"><span class="sm" style="font-weight:800">PENDÊNCIAS</span><b style="color:#1F4FA0">5</b><span class="sm">3 trocas · 2 folgas</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:16px">
+      <div class="card">
+        <p class="t2" style="margin-bottom:12px">Cobertura por setor</p>
+        <div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="font-size:15px">Clínica cirúrgica</b><span class="tag wn">4 vagas abertas</span></div>
+        <div class="bar" style="margin-bottom:4px"><i style="width:97%"></i></div><p class="sm" style="margin-bottom:14px">Manhã, 11, 13, 14 e 15/01: falta 1 técnico</p>
+        <div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="font-size:15px">Observação</b><span class="tag ok">completa</span></div>
+        <div class="bar" style="margin-bottom:14px"><i style="width:100%"></i></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="font-size:15px">Ambulatório</b><span class="tag ok">completa</span></div>
+        <div class="bar"><i style="width:100%"></i></div>
+      </div>
+      <div class="card" style="padding-bottom:6px">
+        <div class="row" style="justify-content:space-between"><p class="t2">Fila de aprovação</p><span class="tag wn">5</span></div>
+        <div class="q" style="margin-top:8px"><div style="flex:1"><b style="font-size:14px">Troca · Ana Souza ⇄ Marta Lima</b><p class="sm">Sex 18/12 · Clínica cirúrgica · Marta aceitou</p></div><a class="btn s g" href="PcDashboard.dc.html">Aprovar</a></div>
+        <div class="q"><div style="flex:1"><b style="font-size:14px">Troca · Caio Melo ⇄ Sofia Lima</b><p class="sm">Qui 17/12 · Enfermeiros</p></div><a class="btn s g" href="PcDashboard.dc.html">Aprovar</a></div>
+        <div class="q"><div style="flex:1"><b style="font-size:14px">Troca · Rita Gomes ⇄ Caio Melo</b><p class="sm">Seg 21/12 · M ⇄ T</p></div><a class="btn s g" href="PcDashboard.dc.html">Aprovar</a></div>
+        <div class="q"><div style="flex:1"><b style="font-size:14px">Folga · Carla Dias</b><p class="sm">08/01/2027 · dia já alocado</p></div><a class="btn s o" href="PcDashboard.dc.html">Analisar</a></div>
+        <div class="q"><div style="flex:1"><b style="font-size:14px">Folga · Rita Gomes</b><p class="sm">22/01/2027</p></div><a class="btn s g" href="PcDashboard.dc.html">Aprovar</a></div>
+      </div>
+      <div class="card">
+        <p class="t2" style="margin-bottom:10px">Alertas da escala</p>
+        <div style="padding:10px;border-radius:12px;background:#FBE0DC;margin-bottom:8px"><span class="tag er" style="background:#fff">Erro R2</span><p class="sm" style="color:#1D2B24;margin-top:6px">Paulo Reis está escalado em férias aprovadas, 12/01.</p><a href="PcGrade.dc.html" style="font-size:13px;font-weight:800;color:#1F4FA0">Corrigir na grade</a></div>
+        <div style="padding:10px;border-radius:12px;background:#FBF1D6;margin-bottom:8px"><span class="tag wn" style="background:#fff">Aviso R9</span><p class="sm" style="color:#1D2B24;margin-top:6px">Manhã abaixo do mínimo em 11, 13, 14 e 15/01.</p></div>
+        <div style="padding:10px;border-radius:12px;background:#FBF1D6"><span class="tag wn" style="background:#fff">Aviso R10</span><p class="sm" style="color:#1D2B24;margin-top:6px">Pedido pendente de Carla Dias em dia já alocado, 08/01.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:10px"><p class="t2">Manhã na Clínica cirúrgica, dia a dia</p><div class="row" style="gap:12px"><span class="sm">Número = pessoas na manhã (mín. 3)</span><span class="tag ok">completo</span><span class="tag wn">falta gente</span><span class="tag er">erro</span></div></div>
+      <div style="display:flex;gap:4px;overflow-x:auto">
+        <sc-for list="{{heat}}" as="h" hint-placeholder-count="31">
+          <div style="{{h.st}}"><span style="font-size:11px">{{h.l}}</span><span style="font-size:14px">{{h.d}}</span><span style="font-size:12px">{{h.lab}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+    const heat = [];
+    for (let d = 1; d <= 31; d++) {
+      const w = (4 + d) % 7, we = w === 0 || w === 6;
+      let bg = '#DCEFE3', fg = '#1B5E3A', bd = '2px solid transparent', lab = '3';
+      if (we) { bg = '#F1EDE2'; fg = '#55645B'; lab = '—'; }
+      if (d === 1) { bg = '#F1EDE2'; fg = '#55645B'; lab = '—'; }
+      if ([11, 13, 14, 15].includes(d)) { bg = '#FBF1D6'; fg = '#7A5C0A'; lab = '2'; }
+      if (d === 12) bd = '2px solid #C0392B';
+      if (d === 8) bd = '2px dashed #C9A13B';
+      heat.push({ d: String(d), l: L[w], lab, st: 'width:30px;height:60px;flex:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;background:' + bg + ';color:' + fg + ';border:' + bd + ';' });
+    }
+    return { heat };
+  }
+}
+</script>
+</body>
+</html>

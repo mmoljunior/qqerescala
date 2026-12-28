@@ -1,0 +1,74 @@
+# qqerescala
+
+PWA para montar e consultar a **escala mensal diária de funcionários**, organizada por setor, carga horária e regime. A gestão monta a escala (com sugestão automática e validação de regras); o funcionário consulta, pede trocas, folgas e férias. Funciona no celular e no PC; a consulta funciona offline.
+
+> Status: **especificação e protótipo de telas prontos; ainda sem código.** O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
+
+## Documentação
+
+| Documento | Conteúdo |
+| --- | --- |
+| [docs/especificacao-tecnica.docx](docs/especificacao-tecnica.docx) | Especificação técnica inicial: escopo, perfis, modelo de dados, regras R1 a R10, geração da escala, telas, arquitetura, API, roadmap e decisões em aberto. Ainda não traz férias (veja as pendências) |
+| [docs/prototipo/](docs/prototipo/) | Fonte do protótipo de telas (15 telas, identidade visual provisória) |
+| [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
+| [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
+| [CLAUDE.md](CLAUDE.md) | Convenções de código, design e fluxo de trabalho |
+
+Versões navegáveis no Claude: [especificação](https://claude.ai/artifact/VEgrHrmdDPrg99FYUem1HE) e [protótipo de telas](https://claude.ai/artifact/Y1JUSmpWhLDguSG27YAaVu). Os arquivos `.dc.html` de `docs/prototipo/` só abrem no canvas de design do Claude, não direto no navegador.
+
+## Funcionalidades previstas
+
+**Funcionário (celular):**
+- **Minha escala:** calendário do mês, turno de hoje e horas do mês contra a meta.
+- **Escala do dia:** quem trabalha em cada turno, por setor.
+- **Trocas:** pedir troca a um colega (ele aceita e a gestão aprova), com verificação automática das regras.
+- **Pedidos:** folga e indisponibilidade, com aprovação da gestão.
+- **Minhas férias:** saldo por período aquisitivo, prazo para gozar e pedido de férias com aviso de conflito no setor.
+
+**Gestão (celular e PC):**
+- **Painel:** cobertura do mês, erros, avisos, pendências e fila de aprovação.
+- **Grade mensal:** pessoas por dia, edição de turnos, sugestão de preenchimento, cópia do mês anterior, padrão 12x36 e publicação.
+- **Aprovações:** trocas, folgas e férias, com a verificação de cobertura antes e depois.
+- **Plano de férias:** quadro anual por pessoa e setor, prazos para gozar e limite de pessoas de férias ao mesmo tempo.
+
+## Conceitos
+
+- **Turnos:** M 07–13, T 13–19, D 07–19, N 19–07.
+- **Regimes:** jornada (4h, 6h, 8h) ou plantão (12x36); cada regime define turnos permitidos e meta mensal.
+- **Fim de semana:** por funcionário (`não`, `sim`, `alternado`). **Setor:** vínculo principal ou de apoio.
+- **Escala do mês:** rascunho, publicada ou fechada.
+- **Regras:** R1 a R6 são erros e bloqueiam a publicação; R7 a R10 são avisos. O protótipo traz também o aviso R11 (limite de férias simultâneas por setor), ainda fora da especificação.
+
+## Stack prevista
+
+| Camada | Tecnologia |
+| --- | --- |
+| Frontend | PWA (padrão qqer: Angular 21, standalone, signals, `OnPush`; a confirmar) |
+| Backend | Cloudflare Worker em TypeScript (Hono) |
+| Dados | D1 (SQLite), um banco na v1; `org_id` em toda tabela |
+| Validação | pacote compartilhado de regras, usado no app e no Worker |
+
+100% Cloudflare, para manter o custo baixo.
+
+## Estrutura
+
+```
+qqerescala/
+├── apps/              # (a criar) web (PWA) e api (Worker)
+├── packages/          # (a criar) db (migrations) e regras (validação compartilhada)
+├── docs/
+│   ├── especificacao-tecnica.docx
+│   ├── pendencias.md
+│   └── prototipo/     # fonte do protótipo de telas
+├── CHANGELOG.md
+├── CLAUDE.md
+└── README.md
+```
+
+## Como rodar
+
+Ainda não há código. Esta seção será preenchida quando o esqueleto do monorepo for criado.
+
+## Limitações e próximos passos
+
+Veja [docs/pendencias.md](docs/pendencias.md).

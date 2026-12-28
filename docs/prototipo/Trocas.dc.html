@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Trocas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1D2B24}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.scr{width:390px;height:844px;background:#FAF6EE;display:flex;flex-direction:column;overflow:hidden}
+.hd{background:#1B5E3A;color:#fff;padding:22px 20px 20px;border-radius:0 0 28px 28px;border-bottom:4px solid #C9A13B}
+.bd{flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid #E6DFCF;border-radius:16px;padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.t1{font-size:22px;font-weight:800;margin:0;line-height:1.2}.t2{font-size:16px;font-weight:800;margin:0;line-height:1.25}.sm{font-size:13px;color:#55645B;margin:0;line-height:1.35}.hs{font-size:13px;color:#D5E8DB;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font-weight:800;font-size:16px;background:#1F4FA0;color:#fff;border:0;width:100%}
+.b2{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:800;font-size:15px;border:2px solid #1F4FA0;background:#fff;color:#1F4FA0}
+.b2.f{background:#1B5E3A;border-color:#1B5E3A;color:#fff}
+.c{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:8px;font-weight:800;font-size:13px}
+.sM{background:#E4ECF8;color:#1F4FA0}.sT{background:#FBF1D6;color:#7A5C0A}
+.nav{display:flex;background:#fff;border-top:1px solid #E6DFCF;padding:6px 8px 12px}
+.nv{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:#55645B}
+.nv.on{color:#1B5E3A}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#DCEFE3;color:#1B5E3A}.wn{background:#FBF1D6;color:#7A5C0A}.er{background:#FBE0DC;color:#9B2C1F}
+.seg{display:flex;background:#EFE8D8;border-radius:12px;padding:4px;gap:4px}.seg a{flex:1;text-align:center;padding:6px 2px;border-radius:9px;font-weight:800;font-size:14px;color:#55645B;min-height:44px;display:flex;align-items:center;justify-content:center}.seg a.on{background:#fff;color:#1B5E3A}
+.arrow{display:inline-block;margin:0 6px;color:#55645B;font-weight:800}
+</style>
+</helmet>
+<div class="scr">
+  <div class="hd"><p class="t1" style="font-size:20px">Trocas</p><p class="hs">Pedidos de troca de turno com colegas</p></div>
+  <div class="bd">
+    <div class="seg"><a class="on" href="Trocas.dc.html">Meus pedidos</a><a href="Trocas.dc.html">Recebidos (1)</a></div>
+    <div class="card" style="border:2px solid #C9A13B">
+      <div class="row" style="justify-content:space-between"><p class="sm" style="font-weight:800">RECEBIDO DE CARLA DIAS</p><span class="tag wn">Aguarda você</span></div>
+      <p class="t2" style="margin:8px 0 2px">Qua 16/12 · Clínica cirúrgica</p>
+      <div class="row" style="gap:6px"><span class="sm">Você:</span><span class="c sM">M</span><span class="arrow">→</span><span class="c sT">T</span><span class="sm" style="margin-left:8px">Carla:</span><span class="c sT">T</span><span class="arrow">→</span><span class="c sM">M</span></div>
+      <p class="sm" style="margin:8px 0 10px">Descanso e cobertura conferidos: compatível.</p>
+      <div class="row"><a class="b2" href="Trocas.dc.html">Recusar</a><a class="b2 f" href="Trocas.dc.html">Aceitar</a></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><p class="sm" style="font-weight:800">PEDIDO ENVIADO A MARTA LIMA</p><span class="tag wn">Aguarda gestora</span></div>
+      <p class="t2" style="margin:8px 0 2px">Sex 18/12 · Clínica cirúrgica</p>
+      <div class="row" style="gap:6px"><span class="sm">Você:</span><span class="c sM">M</span><span class="arrow">→</span><span class="c sT">T</span><span class="sm" style="margin-left:8px">Marta:</span><span class="c sT">T</span><span class="arrow">→</span><span class="c sM">M</span></div>
+      <p class="sm" style="margin-top:8px">Marta aceitou hoje às 09:12.</p>
+    </div>
+    <div class="card">
+      <p class="sm" style="font-weight:800;margin-bottom:8px">HISTÓRICO</p>
+      <div class="row" style="justify-content:space-between;padding:6px 0"><div><p class="t2" style="font-size:15px">03/12 · M ⇄ T com Paulo Reis</p></div><span class="tag ok">Aprovada</span></div>
+      <div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid #F0EADB"><div><p class="t2" style="font-size:15px">27/11 · M ⇄ T com Carla Dias</p></div><span class="tag er">Recusada</span></div>
+    </div>
+    <a class="btn" href="SolicitarTroca.dc.html">Solicitar nova troca</a>
+  </div>
+  <div class="nav">
+    <a class="nv" href="MinhaEscala.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Minha escala</a>
+    <a class="nv" href="EscalaDoDia.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.4 3.7 5"/></svg>Hoje</a>
+    <a class="nv on" href="Trocas.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trocas</a>
+    <a class="nv" href="PedirFolga.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9.5 13.5l5 5M14.5 13.5l-5 5M8 3v4M16 3v4"/></svg>Pedidos</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
