@@ -20,7 +20,6 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 ## Domínio (resumo)
 
 - **Premissa básica ([ADR 001](docs/analises/adr-001-escala-sujeita-a-excecoes.md)):** a escala mensal é um plano sujeito a exceções frequentes (trocas, permutas, faltas e remanejamento entre setores). Todo desenho precisa dizer como as trata.
-- **Premissa básica ([ADR 001](docs/analises/adr-001-escala-sujeita-a-excecoes.md)):** a escala mensal é um plano sujeito a exceções frequentes (trocas, permutas, faltas e remanejamento entre setores). Todo desenho precisa dizer como as trata.
 - **Turnos:** M 07–13, T 13–19, D 07–19, N 19–07.
 - **Regime:** jornada (4h, 6h, 8h) ou plantão (12x36); define turnos permitidos e meta mensal.
 - **Fim de semana:** por funcionário, `não`, `sim` ou `alternado`.
