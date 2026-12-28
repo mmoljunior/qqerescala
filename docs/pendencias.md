@@ -11,7 +11,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Exceções da semana ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md))
 
-- Remanejamento para setor sem vínculo: a R1 bloqueia. Decidir se vira exceção autorizada, aviso ou exige vínculo de apoio.
 - Quem autoriza o remanejamento entre setores de gestores diferentes.
 - Falta: como registrar, quem registra e o efeito nas horas do mês. Não há na especificação nem no protótipo.
 - Lançamento retroativo, hoje vedado pela especificação.

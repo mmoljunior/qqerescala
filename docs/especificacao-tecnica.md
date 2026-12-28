@@ -173,7 +173,7 @@ A escala publicada muda ao longo do mês ([ADR 001](analises/adr-001-escala-suje
 | Exceção | Situação |
 | --- | --- |
 | Troca entre colegas | Descrita em [Trocas](#trocas) |
-| Remanejamento entre setores | A decidir: hoje a R1 bloqueia setor sem vínculo, e o gestor só edita os próprios setores |
+| Remanejamento entre setores | Permitido sem vínculo como exceção registrada: vale para aquele dia e turno, aparece marcada na grade com quem autorizou, e as demais regras continuam valendo. No planejamento comum a R1 segue bloqueando. A decidir: quem autoriza |
 | Falta | A decidir: como registrar, quem registra e o efeito nas horas |
 | Lançamento retroativo | A decidir: o ciclo mensal só permite alterar de hoje em diante, o que impede lançar uma falta de ontem |
 | Permuta | A decidir: se é o mesmo que troca |
@@ -328,6 +328,7 @@ Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 de
 | Front e hospedagem | Angular 21 servido pelo mesmo Worker |
 | Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
 | Sessão | Gravada no D1 |
+| Remanejamento para setor sem vínculo | Exceção registrada, sem mudar o cadastro |
 
 ### A decidir
 
@@ -335,7 +336,6 @@ A proposta de partida vale até o usuário decidir de outro modo.
 
 | Decisão | Proposta de partida |
 | --- | --- |
-| Remanejamento para setor sem vínculo | Decidir no desenho da escala |
 | Falta, lançamento retroativo e permuta | Decidir no desenho da escala |
 | Limite de horas por dia de cada regime | Definido no cadastro |
 | Troca só entre pessoas da mesma função | Sim, como no protótipo |
