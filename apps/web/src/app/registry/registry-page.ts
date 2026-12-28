@@ -1,0 +1,145 @@
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { type ApiFailure, Session, toFailure } from '../core/session';
+import { type Field, type Option, REGISTRIES, type RegistryName, type Row } from './fields';
+import { type Link, emptyModel, fromRow, setPrincipal, toPayload, toggle, toggleLink } from './model';
+
+@Component({
+  selector: 'app-registry-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './registry-page.html',
+})
+export class RegistryPage {
+  /** Vem do `data` da rota. */
+  readonly name = input.required<RegistryName>();
+
+  private readonly http = inject(HttpClient);
+  private readonly session = inject(Session);
+
+  readonly registry = computed(() => REGISTRIES[this.name()]);
+  readonly fields = computed<readonly Field[]>(() => this.registry().fields);
+  readonly canEdit = computed(() => this.session.me()?.perfil === 'admin');
+  readonly rows = signal<Row[]>([]);
+  readonly sources = signal<Record<string, Option[]>>({});
+  readonly search = signal('');
+  readonly model = signal<Row | null>(null);
+  readonly failure = signal<ApiFailure | null>(null);
+  readonly busy = signal(false);
+  readonly secret = signal<{ matricula: string; senha: string } | null>(null);
+  readonly filtered = computed(() => {
+    const term = this.search().toLowerCase();
+    return this.rows().filter((r) => `${r['nome']} ${r['matricula'] ?? ''}`.toLowerCase().includes(term));
+  });
+
+  constructor() {
+    // O mesmo componente é reaproveitado entre os cadastros: recarrega quando o nome muda.
+    effect(() => {
+      this.name();
+      untracked(() => void this.load());
+    });
+  }
+
+  private async load(): Promise<void> {
+    this.model.set(null);
+    this.secret.set(null);
+    this.search.set('');
+    this.rows.set([]);
+    this.failure.set(null);
+    try {
+      const names = [...new Set(this.fields().flatMap((f) => (f.source ? [f.source] : [])))];
+      const lists = await Promise.all(names.map((n) => this.get(n)));
+      this.sources.set(
+        Object.fromEntries(
+          names.map((n, i) => [n, lists[i].map((r) => ({ value: String(r['id']), label: String(r['nome']) }))]),
+        ),
+      );
+      this.rows.set(await this.get(this.name()));
+    } catch (error) {
+      this.failure.set(toFailure(error));
+    }
+  }
+
+  private get(name: string): Promise<Row[]> {
+    return firstValueFrom(this.http.get<Row[]>(`/api/${name}`));
+  }
+
+  options(field: Field): readonly Option[] {
+    return field.options ?? this.sources()[field.source ?? ''] ?? [];
+  }
+
+  create(): void {
+    this.failure.set(null);
+    this.model.set(emptyModel(this.fields()));
+  }
+
+  edit(row: Row): void {
+    this.failure.set(null);
+    this.model.set(fromRow(this.fields(), row));
+  }
+
+  set(key: string, value: unknown): void {
+    this.model.update((m) => ({ ...m, [key]: value }));
+  }
+
+  has(key: string, value: string): boolean {
+    return (this.model()?.[key] as string[]).includes(value);
+  }
+
+  flip(key: string, value: string): void {
+    this.set(key, toggle(this.model()?.[key] as string[], value));
+  }
+
+  link(key: string, sector: string): Link | undefined {
+    return (this.model()?.[key] as Link[]).find((l) => l.setor_id === sector);
+  }
+
+  flipLink(key: string, sector: string): void {
+    this.set(key, toggleLink(this.model()?.[key] as Link[], sector));
+  }
+
+  principal(key: string, sector: string): void {
+    this.set(key, setPrincipal(this.model()?.[key] as Link[], sector));
+  }
+
+  async save(event: Event): Promise<void> {
+    event.preventDefault();
+    const model = this.model();
+    if (!model) return;
+    this.busy.set(true);
+    this.failure.set(null);
+    const body = toPayload(this.fields(), model);
+    const base = `/api/${this.name()}`;
+    try {
+      const saved = await firstValueFrom(
+        model['id'] ? this.http.put<Row>(`${base}/${model['id']}`, body) : this.http.post<Row>(base, body),
+      );
+      this.model.set(null);
+      this.rows.set(await this.get(this.name()));
+      this.reveal(saved);
+    } catch (error) {
+      this.failure.set(toFailure(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async resetPassword(model: Row): Promise<void> {
+    this.failure.set(null);
+    try {
+      const url = `/api/funcionarios/${model['id']}/senha`;
+      const result = await firstValueFrom(this.http.post<Row>(url, {}));
+      this.model.set(null);
+      this.rows.set(await this.get(this.name()));
+      this.reveal({ ...result, matricula: model['matricula'] });
+    } catch (error) {
+      this.failure.set(toFailure(error));
+    }
+  }
+
+  private reveal(row: Row): void {
+    if (row['senha_inicial']) {
+      this.secret.set({ matricula: String(row['matricula']), senha: String(row['senha_inicial']) });
+    }
+  }
+}

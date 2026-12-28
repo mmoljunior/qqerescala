@@ -2,6 +2,13 @@ import type { Routes } from '@angular/router';
 import { guard } from './core/guard';
 import { Login } from './pages/login';
 
+const cadastro = (name: string) => ({
+  path: `cadastros/${name}`,
+  data: { name, roles: ['admin', 'gestor'] },
+  canActivate: [guard],
+  loadComponent: () => import('./registry/registry-page').then((m) => m.RegistryPage),
+});
+
 export const routes: Routes = [
   { path: 'entrar', component: Login },
   { path: 'senha', canActivate: [guard], loadComponent: () => import('./pages/password').then((m) => m.Password) },
@@ -10,6 +17,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/shell').then((m) => m.Shell),
     children: [
       { path: '', canActivate: [guard], loadComponent: () => import('./pages/home').then((m) => m.Home) },
+      cadastro('funcionarios'),
+      cadastro('setores'),
+      cadastro('turnos'),
+      cadastro('regimes'),
     ],
   },
   { path: '**', redirectTo: '' },

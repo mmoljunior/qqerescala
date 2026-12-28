@@ -16,6 +16,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Cadastro de funcionários na API, com matrícula automática, senha inicial, vínculos e setores do gestor.
 - Comando `npm run criar-admin` para o primeiro administrador.
 - App em Angular com login, troca de senha e navegação por perfil.
+- Telas de cadastro de funcionários, setores, turnos e regimes.
 
 ### Documentação
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.

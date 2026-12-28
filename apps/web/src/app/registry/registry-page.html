@@ -1,0 +1,106 @@
+<main>
+  <h1>{{ registry().title }}</h1>
+
+  @if (secret(); as s) {
+    <div class="card warn" role="alert">
+      <p>Anote agora, a senha não será exibida de novo.</p>
+      <p>Matrícula <b>{{ s.matricula }}</b>, senha inicial <b>{{ s.senha }}</b></p>
+      <button type="button" (click)="secret.set(null)">Já anotei</button>
+    </div>
+  }
+  @if (failure(); as f) { <p class="error" role="alert">{{ f.erro }}</p> }
+
+  @if (model(); as m) {
+    <form class="card" (submit)="save($event)">
+      <fieldset [disabled]="!canEdit()">
+        @if (m['matricula']) { <p>Matrícula <b>{{ m['matricula'] }}</b></p> }
+        @for (field of fields(); track field.key) {
+          @if (!field.when || field.when(m)) {
+            @switch (field.type) {
+              @case ('bool') {
+                <label class="row">
+                  <input type="checkbox" [checked]="m[field.key]" (change)="set(field.key, $any($event.target).checked)" />
+                  {{ field.label }}
+                </label>
+              }
+              @case ('select') {
+                <label>{{ field.label }}
+                  <select (change)="set(field.key, $any($event.target).value)">
+                    @if (field.source) { <option value="" [selected]="!m[field.key]">Nenhum</option> }
+                    @for (option of options(field); track option.value) {
+                      <option [value]="option.value" [selected]="m[field.key] === option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                </label>
+              }
+              @case ('multi') {
+                <fieldset>
+                  <legend>{{ field.label }}</legend>
+                  @for (option of options(field); track option.value) {
+                    <label class="row">
+                      <input type="checkbox" [checked]="has(field.key, option.value)" (change)="flip(field.key, option.value)" />
+                      {{ option.label }}
+                    </label>
+                  }
+                </fieldset>
+              }
+              @case ('links') {
+                <fieldset>
+                  <legend>{{ field.label }}</legend>
+                  @for (option of options(field); track option.value) {
+                    <div class="row">
+                      <label class="row">
+                        <input type="checkbox" [checked]="link(field.key, option.value)" (change)="flipLink(field.key, option.value)" />
+                        {{ option.label }}
+                      </label>
+                      @if (link(field.key, option.value); as l) {
+                        <label class="row">
+                          <input type="radio" name="principal" [checked]="l.principal" (change)="principal(field.key, option.value)" />
+                          principal
+                        </label>
+                      }
+                    </div>
+                  }
+                </fieldset>
+              }
+              @default {
+                <label>{{ field.label }}
+                  <input
+                    [type]="field.type === 'time' ? 'time' : field.type === 'text' ? 'text' : 'number'"
+                    [attr.step]="field.type === 'hours' ? '0.5' : null"
+                    [value]="m[field.key]"
+                    (input)="set(field.key, $any($event.target).value)"
+                  />
+                </label>
+              }
+            }
+            @if (failure()?.campos?.[field.key]; as message) { <p class="error">{{ message }}</p> }
+          }
+        }
+        <label class="row">
+          <input type="checkbox" [checked]="m['ativo']" (change)="set('ativo', $any($event.target).checked)" />
+          Ativo
+        </label>
+      </fieldset>
+
+      @if (canEdit()) {
+        <button class="primary" type="submit" [disabled]="busy()">Salvar</button>
+        @if (name() === 'funcionarios' && m['id']) {
+          <button type="button" (click)="resetPassword(m)">Gerar nova senha</button>
+        }
+      }
+      <button type="button" (click)="model.set(null)">Voltar</button>
+    </form>
+  } @else {
+    <label>Buscar <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" /></label>
+    @if (canEdit()) { <button class="primary" type="button" (click)="create()">Novo</button> }
+    @for (row of filtered(); track row['id']) {
+      <button class="item" type="button" (click)="edit(row)">
+        <span>{{ row['nome'] }}</span>
+        <span>{{ row['matricula'] ?? row['codigo'] }} {{ row['ativo'] ? '' : 'inativo' }}</span>
+      </button>
+    } @empty {
+      <p>Nenhum registro.</p>
+    }
+  }
+</main>
