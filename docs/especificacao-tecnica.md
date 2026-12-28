@@ -173,7 +173,7 @@ A escala publicada muda ao longo do mês ([ADR 001](analises/adr-001-escala-suje
 | Exceção | Situação |
 | --- | --- |
 | Troca entre colegas | Descrita em [Trocas](#trocas) |
-| Remanejamento entre setores | Permitido sem vínculo como exceção registrada: vale para aquele dia e turno, aparece marcada na grade com quem autorizou, e as demais regras continuam valendo. No planejamento comum a R1 segue bloqueando. A decidir: quem autoriza |
+| Remanejamento entre setores | Permitido sem vínculo como exceção registrada: vale para aquele dia e turno, aparece marcada na grade com quem autorizou, e as demais regras continuam valendo. No planejamento comum a R1 segue bloqueando. Autoriza o gestor do setor que recebe, direto; o gestor de origem vê o registro, e o app avisa se a origem ficar abaixo da cobertura |
 | Falta | A decidir: como registrar, quem registra e o efeito nas horas |
 | Lançamento retroativo | A decidir: o ciclo mensal só permite alterar de hoje em diante, o que impede lançar uma falta de ontem |
 | Permuta | A decidir: se é o mesmo que troca |
@@ -329,6 +329,7 @@ Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 de
 | Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
 | Sessão | Gravada no D1 |
 | Remanejamento para setor sem vínculo | Exceção registrada, sem mudar o cadastro |
+| Quem autoriza o remanejamento | Gestor do setor que recebe, sem aprovação prévia |
 
 ### A decidir
 
