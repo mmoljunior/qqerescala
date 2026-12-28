@@ -22,6 +22,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- Especificação revisada com as decisões de 28/12/2026, o ADR 001 e as regras de trocas, férias e R11 (marcadas como proposta); diagramas refeitos em Mermaid, no próprio texto.
 - `docs/arquitetura.md` criado; README, CLAUDE.md, checklist de segurança e pendências atualizados com a base.
 - `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.
 - A especificação técnica passou de `.docx` para Markdown (`docs/especificacao-tecnica.md`, diagramas em `docs/imagens/`), sem mudança de conteúdo.

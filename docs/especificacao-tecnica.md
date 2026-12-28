@@ -1,6 +1,8 @@
 # qqerescala: especificação técnica inicial
 
-Dec 14, 2026 · @Manoel Marcondes
+Dec 14, 2026 · @Manoel Marcondes. Revisada em 28/12/2026.
+
+> Os trechos marcados como **(proposta)** vêm do protótipo ou de sugestão técnica e ainda precisam ser confirmados. A lista está em [Decisões em aberto](#decisões-em-aberto).
 
 ## Visão geral
 
@@ -14,6 +16,7 @@ O qqerescala monta a escala mensal de uma equipe, dia a dia, distribuindo os fun
 
 ### Princípios
 
+- **Exceção é parte do uso normal.** A escala publicada é o ponto de partida do mês: trocas, faltas e remanejamentos são fluxos principais ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md)).
 - **Manual primeiro, automático como ajuda.** O gestor sempre tem a última palavra; a sugestão automática só preenche e o gestor ajusta.
 - **Regras configuráveis, não legislação embutida.** O sistema não se declara conforme CLT nem estatuto; cada organização define seus limites (descanso mínimo, dias seguidos, etc.).
 - **Valida ao digitar.** Conflito aparece na célula, no momento da alocação, e não depois de fechar o mês.
@@ -23,18 +26,20 @@ O qqerescala monta a escala mensal de uma equipe, dia a dia, distribuindo os fun
 
 ## Escopo da v1 e perfis de acesso
 
-A v1 entrega o ciclo completo de uma escala mensal: cadastrar, montar, validar, publicar e consultar. Trocas com aprovação, notificações e otimização avançada ficam para depois. O qqerescala é independente: não tem integração, explícita ou implícita, com outros apps do grupo qqer, e tem banco, login e deploy próprios.
+A v1 entrega o ciclo da escala mensal (cadastrar, montar, validar, publicar e consultar) e tudo o que está no [protótipo](prototipo/), incluindo trocas e controle de férias. O qqerescala é independente: não tem integração, explícita ou implícita, com outros apps do grupo qqer, e tem banco, login e deploy próprios.
 
 | Dentro da v1 | Fora da v1 (v2 em diante) |
 | --- | --- |
-| Cadastro de setores, turnos e funcionários | Troca de plantão entre funcionários com aprovação |
-| Vínculo funcionário × setor e carga horária | Notificação push e lembretes |
-| Indisponibilidades (férias, folga pedida, afastamento) | Banco de horas e apuração |
-| Grade mensal com validação em tempo real | Folha de pagamento e cálculo de adicionais |
-| Cobertura mínima por setor, turno e dia | Solver de otimização (programação por restrições) |
-| Sugestão automática simples (preenchimento inicial) | Interface multiorganização (dados já preparados) |
-| Publicação da escala e versão somente leitura | Integração com sistemas externos de RH |
-| Consulta do funcionário (PWA, offline) | Modelos de escala reaproveitáveis entre unidades |
+| Cadastro de setores, turnos, regimes e funcionários | Notificação push e lembretes |
+| Vínculo funcionário × setor e carga horária | Banco de horas e apuração |
+| Indisponibilidades (folga pedida, afastamento, outro) | Folha de pagamento e cálculo de adicionais |
+| Grade mensal com validação em tempo real | Solver de otimização (programação por restrições) |
+| Cobertura mínima por setor, turno e dia | Interface multiorganização (dados já preparados) |
+| Sugestão automática simples (preenchimento inicial) | Integração com sistemas externos de RH |
+| Publicação da escala e versão somente leitura | Modelos de escala reaproveitáveis entre unidades |
+| Troca de turno entre colegas, com aprovação |  |
+| Férias com períodos aquisitivos e plano anual |  |
+| Consulta do funcionário (PWA, offline) |  |
 | Exportação em PDF e CSV, histórico de alterações |  |
 
 ### Perfis
@@ -46,7 +51,7 @@ A v1 entrega o ciclo completo de uma escala mensal: cadastrar, montar, validar, 
 | Funcionário | Consulta a própria escala e a do setor (publicada); registra pedido de folga ou indisponibilidade |
 | Leitor por link | Abre a escala publicada, somente leitura, por link com token revogável (para colar no grupo da equipe) |
 
-O acesso segue o padrão qqer: login por matrícula (iniciais do nome + 3 dígitos, ex.: MJ482) e senha. O MFA por autenticador é opcional na escala, pois não há registro de ponto a proteger.
+O acesso segue o padrão qqer: login por matrícula (iniciais do nome + 3 dígitos, ex.: MJ482) e senha. A senha inicial é trocada no primeiro acesso. O MFA por autenticador é opcional para o funcionário e entra para a gestão antes da homologação. O leitor por link não tem conta e entra junto com a parte de escala.
 
 ## Conceitos do domínio
 
@@ -67,70 +72,77 @@ A escala é um conjunto de alocações: cada uma diz que um funcionário cumpre 
 
 ### Regimes de carga horária
 
-Há dois tipos de regime. **Jornada** tem horas por dia e meta mensal calculada: dias úteis do mês (descontados os feriados cadastrados) × horas por dia. **Plantão** tem meta fixa de plantões por mês e intervalo mínimo entre eles. Os valores abaixo são exemplos editáveis, não regras do sistema.
+Há dois tipos de regime. **Jornada** tem horas por dia e meta mensal calculada: dias úteis do mês (descontados os feriados cadastrados) × horas por dia. **Plantão** tem um número de plantões por mês definido no regime, que pode ser ajustado na ficha do funcionário, e um intervalo mínimo entre eles. Todo regime tem também um limite de horas por dia. Os valores abaixo são exemplos editáveis, não regras do sistema.
 
 | Regime (exemplo) | Tipo | Turno típico | Meta mensal | Descanso mínimo entre turnos | Fim de semana |
 | --- | --- | --- | --- | --- | --- |
 | 4h | Jornada | M ou T (4h) | dias úteis × 4h | 11h | Não |
 | 6h | Jornada | M ou T (6h) | dias úteis × 6h | 11h | Conforme flag |
 | 8h | Jornada | Dia (8h) | dias úteis × 8h | 11h | Conforme flag |
-| Plantão 12x36 | Plantão | D ou N (12h) | nº de plantões informado | 36h | Sim |
+| Plantão 12x36 | Plantão | D ou N (12h) | nº de plantões do regime, com ajuste por pessoa | 36h | Sim |
 
 A flag **trabalha fins de semana** vale para o funcionário, não para o regime: duas pessoas no mesmo regime podem divergir. Valores possíveis: não, sim, ou alternado (no máximo N fins de semana por mês, configurável).
 
 ## Modelo de dados
 
-Banco único D1 (SQLite) na v1. Ids em texto (ULID), datas em `YYYY-MM-DD`, horários em `HH:MM`, e `org_id` em todas as tabelas. Campos de auditoria (`criado_em`, `atualizado_em`) existem em todas e não estão listados.
+Banco único D1 (SQLite) na v1. O esquema já criado está nas migrations de `packages/db/` e prevalece sobre esta tabela. Ids em texto (ULID), datas em `YYYY-MM-DD`, horários em `HH:MM`, e `org_id` em todas as tabelas. Campos de auditoria (`criado_em`, `atualizado_em`) existem em todas e não estão listados.
 
 | Tabela | Campos principais | Observações |
 | --- | --- | --- |
 | `organizacoes` | id, nome, fuso, config (JSON com limites padrão) | Uma linha na v1 |
-| `funcionarios` | id, org_id, matricula (única), nome, funcao, regime_id, fim_de_semana (`nao`/`sim`/`alternado`), max_fds_mes, escalavel, perfil (`admin`/`gestor`/`funcionario`), senha_hash, ativo | Gestor pode ter `escalavel = 0`. Login só se houver senha |
+| `funcionarios` | id, org_id, matricula (única), nome, funcao, regime_id, fim_de_semana (`nao`/`sim`/`alternado`), max_fds_mes, plantoes_mes (opcional), admitido_em, escalavel, perfil (`admin`/`gestor`/`funcionario`), senha_hash, trocar_senha, ativo | Gestor pode ter `escalavel = 0`. `plantoes_mes` substitui o do regime. `admitido_em` define os períodos aquisitivos |
 | `setores` | id, org_id, nome, cor, ativo |  |
 | `gestores_setor` | funcionario_id, setor_id | Define o que cada gestor pode editar |
 | `vinculos` | funcionario_id, setor_id, principal | Chave composta; um principal por funcionário |
 | `turnos` | id, org_id, codigo, nome, inicio, fim, duracao_min, cruza_meia_noite, noturno, cor, ativo | `duracao_min` calculada ao salvar |
-| `regimes` | id, org_id, nome, tipo (`jornada`/`plantao`), horas_dia_min, plantoes_mes, descanso_min_h, max_dias_seguidos, ativo | Limites nulos = sem restrição |
+| `regimes` | id, org_id, nome, tipo (`jornada`/`plantao`), horas_dia_min, horas_dia_max, plantoes_mes, descanso_min_h, max_dias_seguidos, ativo | Limites nulos = sem restrição |
 | `regime_turnos` | regime_id, turno_id | Turnos que o regime pode cumprir |
-| `indisponibilidades` | id, funcionario_id, tipo (`ferias`/`folga`/`afastamento`/`outro`), data_ini, data_fim, status (`pendente`/`aprovada`/`recusada`), obs | `obs` não guarda motivo clínico; `afastamento` basta |
+| `indisponibilidades` | id, funcionario_id, tipo (`ferias`/`folga`/`afastamento`/`outro`), data_ini, data_fim, status (`pendente`/`aprovada`/`recusada`), periodo_id (só férias), obs | `obs` não guarda motivo clínico; `afastamento` basta |
 | `feriados` | id, org_id, data, nome | Alimenta meta mensal e tipo de dia |
 | `coberturas` | id, setor_id, turno_id, tipo_dia (`util`/`sabado`/`domingo`/`feriado`), funcao (opcional), minimo | Sem linha = sem exigência |
 | `escalas` | id, org_id, ano_mes, status (`rascunho`/`publicada`/`fechada`), versao, publicada_em, token_leitura | Única por org e mês |
 | `alocacoes` | id, escala_id, funcionario_id, data, turno_id, setor_id, origem (`manual`/`sugerida`), travada | Única por escala + funcionário + data + turno |
-| `historico` | id, escala_id, funcionario_id (autor), acao, antes, depois (JSON), em | Registro de cada alteração após a publicação |
+| `historico` | id, org_id, escala_id (opcional), autor_id, acao, entidade, antes, depois (JSON), em | Só inclusão. Na escala, registra cada alteração após a publicação |
+| `sessoes` | hash do código, org_id, funcionario_id, expira_em | Sessão revogável, com validade de 30 dias |
+| `tentativas_login` | chave (matrícula ou IP), contagem, janela | 5 erros em 15 minutos bloqueiam |
+| `periodos_aquisitivos` **(proposta)** | id, org_id, funcionario_id, inicio, fim, prazo_gozo, dias_direito | Saldo calculado pelas férias aprovadas do período |
+| `trocas` **(proposta)** | id, org_id, escala_id, solicitante_id, colega_id, alocacao_solicitante, alocacao_colega, motivo, status | Status: `aguarda_colega`, `aguarda_gestao`, `aprovada`, `recusada`, `cancelada` |
 
 Relações: funcionário tem um regime e vários vínculos; escala tem muitas alocações; cada alocação aponta para funcionário, turno e setor, e o setor precisa estar entre os vínculos do funcionário.
+
+O limite de férias simultâneas fica no setor (`setores.max_ferias_simultaneas`, **proposta**).
 
 O campo `travada` marca alocações que a sugestão automática não pode mover. Toda alocação feita à mão nasce travada.
 
 ## Regras da escala
 
-Seis regras são **erros** (a célula fica vermelha e a escala não pode ser publicada) e quatro são **avisos** (a célula fica amarela e a publicação pede confirmação). O administrador pode promover um aviso a erro por organização.
+Seis regras são **erros** (a célula fica vermelha e a escala não pode ser publicada) e cinco são **avisos** (a célula fica amarela e a publicação pede confirmação). O administrador pode promover um aviso a erro por organização.
 
 | # | Regra | Severidade | Parâmetro |
 | --- | --- | --- | --- |
 | R1 | Setor da alocação é um dos vínculos do funcionário | Erro | — |
 | R2 | Funcionário sem indisponibilidade aprovada no dia | Erro | — |
 | R3 | Turno está entre os permitidos do regime | Erro | `regime_turnos` |
-| R4 | Dois turnos do mesmo funcionário não se sobrepõem no tempo | Erro | — |
-| R5 | Descanso mínimo entre o fim de um turno e o início do seguinte | Erro | `regimes.descanso_min_h` |
+| R4 | Dois turnos do mesmo funcionário não se sobrepõem no tempo, mesmo em setores diferentes | Erro | — |
+| R5 | Descanso mínimo entre turnos de dias diferentes; no mesmo dia, limite de horas trabalhadas | Erro | `regimes.descanso_min_h`, `regimes.horas_dia_max` |
 | R6 | Fim de semana: quem tem `nao` não trabalha; quem tem `alternado` não passa de `max_fds_mes` | Erro | `funcionarios` |
 | R7 | Dias seguidos de trabalho não passam do máximo | Aviso | `regimes.max_dias_seguidos` |
 | R8 | Carga mensal dentro da meta, com tolerância | Aviso | `config.tolerancia_h` |
 | R9 | Cobertura mínima atendida por setor, turno e dia | Aviso | `coberturas` |
 | R10 | Dia sem indisponibilidade pendente para o funcionário | Aviso | — |
+| R11 | Férias simultâneas no setor dentro do limite | Aviso **(proposta)** | `setores.max_ferias_simultaneas` |
 
 ### Convenções de cálculo
 
 - **Dia da alocação.** Pertence ao dia em que o turno começa. Um turno N das 19h às 07h de sábado conta como sábado em R6, R7 e R9.
 - **Tipo de dia.** Domingo e sábado pelo calendário; feriado cadastrado vale como `feriado` e, por configuração, também como fim de semana em R6.
 - **Carga do mês.** Soma de `duracao_min` das alocações com início dentro do mês. Indisponibilidades aprovadas (férias, afastamento) abatem a meta dos dias cobertos.
-- **Descanso (R5).** Medido entre o fim real de um turno e o início real do próximo, inclusive na virada do mês (consulta o mês anterior publicado).
+- **Descanso (R5).** Entre dias diferentes, medido do fim real de um turno ao início real do próximo, inclusive na virada do mês (consulta o mês anterior publicado). Dois turnos no mesmo dia são permitidos, inclusive em setores diferentes, se a pessoa for vinculada aos dois e a soma das horas couber no limite diário do regime.
 - **Onde roda.** As mesmas funções de validação ficam em um pacote compartilhado: o app valida na hora e o servidor repete a validação ao salvar e ao publicar, sem confiar no cliente.
 
 ## Geração da escala
 
-O gestor monta o mês por três caminhos que se combinam: lançamento manual, atalhos de preenchimento e sugestão automática. Todos terminam na mesma validação (R1 a R10).
+O gestor monta o mês por três caminhos que se combinam: lançamento manual, atalhos de preenchimento e sugestão automática. Todos terminam na mesma validação (R1 a R11).
 
 | Caminho | Como funciona |
 | --- | --- |
@@ -154,6 +166,42 @@ A sugestão só vale depois que o gestor a aceita: ela aparece como prévia, com
 
 Quando faltar candidato para uma vaga, o relatório diz o motivo (todos de folga, sem descanso suficiente, limite de fim de semana), para o gestor decidir o que ceder. O desempenho deve ser medido já no protótipo, com 60 funcionários × 31 dias, dentro do limite de CPU do Worker.
 
+## Exceções depois da publicação
+
+A escala publicada muda ao longo do mês ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md)). Cobertura e regras são recalculadas a cada alteração, e o planejado continua distinguível do realizado, com autor, data e valor anterior.
+
+| Exceção | Situação |
+| --- | --- |
+| Troca entre colegas | Descrita em [Trocas](#trocas) |
+| Remanejamento entre setores | A decidir: hoje a R1 bloqueia setor sem vínculo, e o gestor só edita os próprios setores |
+| Falta | A decidir: como registrar, quem registra e o efeito nas horas |
+| Lançamento retroativo | A decidir: o ciclo mensal só permite alterar de hoje em diante, o que impede lançar uma falta de ontem |
+| Permuta | A decidir: se é o mesmo que troca |
+
+## Trocas
+
+**(proposta)** Regras tiradas do protótipo.
+
+1. O funcionário escolhe um turno seu e um colega. O app lista os colegas com quem a troca é compatível e diz por que os demais não são.
+2. A troca é compatível quando: os dois têm a mesma função; os turnos são diferentes; o setor está entre os vínculos dos dois; nenhuma regra de erro (R1 a R6) passa a ser violada; a cobertura do setor se mantém; e as horas do mês de cada um continuam na meta.
+3. O colega aceita ou recusa. Aceita, o pedido vai para a gestão.
+4. A gestão vê a verificação das regras e a cobertura antes e depois, e aprova ou recusa.
+5. Aprovada, as duas alocações mudam juntas, na mesma gravação, e entram no histórico. A verificação é refeita nesse momento.
+
+O motivo é opcional e não deve informar dado de saúde. O protótipo mostra trocas entre turnos do mesmo dia; troca entre dias diferentes está a decidir.
+
+## Férias
+
+**(proposta)** Regras tiradas do protótipo. Os números são exemplos editáveis por organização; o sistema não se declara conforme a CLT ou estatuto.
+
+- **Período aquisitivo:** 12 meses a partir da admissão, com direito a 30 dias.
+- **Prazo para gozar:** 12 meses depois do fim do aquisitivo. A gestão vê quem vence nos próximos 90 dias.
+- **Fracionamento:** cada período de férias tem 5 dias ou mais e cabe no saldo.
+- **Limite do setor (R11):** número máximo de pessoas de férias ao mesmo tempo (no exemplo do protótipo, 2 na Clínica cirúrgica e 1 nos demais). Acima dele o pedido segue com aviso, e a gestão decide.
+- **Fluxo:** o funcionário programa, o app confere saldo, prazo, duração e limite e sugere datas sem conflito; a gestão aprova ou recusa. A gestão também registra férias direto.
+- **Efeito na escala:** férias aprovadas valem como indisponibilidade (R2) e abatem a meta do mês.
+- **Plano anual:** no PC, linha do tempo por setor com férias aprovadas, pedidas e prazos.
+
 ## Telas e fluxos
 
 A tela central é a **grade mensal**: uma linha por funcionário (agrupadas por setor), uma coluna por dia, e em cada célula o código colorido do turno. O rodapé mostra a cobertura de cada dia e um painel lateral lista erros e avisos; clicar em um item leva à célula.
@@ -165,6 +213,8 @@ A tela central é a **grade mensal**: uma linha por funcionário (agrupadas por 
 | Minha escala | Funcionário | Calendário do mês com os próprios turnos, próximo turno em destaque, funciona offline |
 | Escala do setor | Funcionário, leitor por link | Grade publicada em somente leitura, visível por setor |
 | Indisponibilidades | Funcionário, gestor | Funcionário pede; gestor aprova ou recusa; lista por período |
+| Trocas | Funcionário, gestor | Pedir, aceitar ou recusar e aprovar |
+| Férias | Funcionário, gestor | Saldo e períodos, programar, aprovar e plano anual |
 | Cadastros | Administrador | Funcionários, setores, turnos, regimes, coberturas e feriados |
 | Regras e organização | Administrador | Parâmetros (tolerância de carga, severidade dos avisos, prazo de pedidos), paleta de cores, links de leitura |
 | Histórico | Administrador, gestor | Alterações feitas depois da publicação: quem, quando, antes e depois |
@@ -179,25 +229,35 @@ No celular, a grade vira duas visões: **por dia** (lista de quem está em cada 
 3. O gestor cria a escala do mês em rascunho.
 4. Preenche por cópia, padrão, sugestão ou à mão, e resolve erros e avisos.
 5. Publica: a escala vira a versão 1, fica visível aos funcionários e ao link de leitura.
-6. Ajustes depois da publicação geram nova versão e entrada no histórico, e valem só de hoje em diante.
+6. Ajustes depois da publicação geram nova versão e entrada no histórico. Pela proposta inicial valem só de hoje em diante; isso está em revisão pelo [ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md).
 7. No fim do mês, o administrador fecha a escala: nada mais pode ser alterado.
 
 Um funcionário sem alocação em nenhum dia do mês aparece em destaque na grade, para não ficar esquecido.
 
 ## Arquitetura e API
 
-O qqerescala roda 100% na Cloudflare: o app (PWA) em Pages, a API em Workers e os dados em um único D1.
+O qqerescala roda 100% na Cloudflare: um único Worker serve o app (PWA, em Angular 21, via Workers Assets) e a API, e os dados ficam em um único D1. A descrição do que já está construído está em [arquitetura.md](arquitetura.md).
 
-![arquitetura · app, Worker, D1 e pacote de regras](imagens/arquitetura.png)
-
-arquitetura · app, Worker, D1 e pacote de regras
+```mermaid
+flowchart LR
+  subgraph disp["Dispositivo (celular ou PC)"]
+    pwa["PWA Angular"] --> cache["Cache offline: app e escala publicada"]
+  end
+  subgraph cf["Cloudflare"]
+    worker["Worker: arquivos do app e /api"] --> d1[("D1")]
+  end
+  pwa -- "HTTPS /api" --> worker
+  worker -- "entrega o app" --> pwa
+  regras["packages/regras: R1 a R11 e sugestão"] -.- pwa
+  regras -.- worker
+```
 
 O código das regras é o mesmo nos dois lados: o app dá retorno imediato e o Worker decide o que de fato grava.
 
 ### Decisões de arquitetura
 
 - **Monorepo** com três pacotes (app, api e regras compartilhadas), seguindo o padrão de repositório do grupo qqer: um commit por etapa, entrada no `CHANGELOG.md` e pendências em `docs/pendencias.md`.
-- **Autenticação** por matrícula e senha, sessão em cookie `httpOnly`, hash de senha calculado no Worker com Web Crypto.
+- **Autenticação** por matrícula e senha, sessão gravada no D1 (o cookie `HttpOnly` leva um código aleatório e o banco guarda o hash), hash de senha com PBKDF2 via Web Crypto e bloqueio por tentativas (resposta 429).
 - **Offline.** O service worker guarda o app e a última escala publicada. Na v1 a edição da grade exige conexão; consulta não.
 - **Concorrência.** Cada gravação de célula envia o `atualizado_em` que o cliente viu. Se outro gestor mudou a célula antes, o Worker responde 409 e o app mostra o valor atual.
 - **Índices** em `alocacoes (escala_id, funcionario_id, data)` e `alocacoes (escala_id, data, setor_id, turno_id)`, que sustentam a grade e a cobertura.
@@ -209,7 +269,8 @@ O código das regras é o mesmo nos dois lados: o app dá retorno imediato e o W
 
 | Recurso | Métodos | Quem |
 | --- | --- | --- |
-| `/auth/login`, `/auth/logout` | POST | Todos |
+| `/auth/login`, `/auth/logout`, `/auth/eu`, `/auth/senha` | GET, POST | Todos |
+| `/funcionarios/:id/senha` | POST (gera nova) | Administrador |
 | `/funcionarios`, `/setores`, `/turnos`, `/regimes`, `/coberturas`, `/feriados` | GET, POST, PUT, DELETE (inativa) | Administrador (GET também gestor) |
 | `/indisponibilidades` | GET, POST, PUT (aprovar ou recusar) | Funcionário (as próprias), gestor (do setor) |
 | `/escalas` | GET, POST (cria o mês) | Administrador, gestor |
@@ -218,6 +279,8 @@ O código das regras é o mesmo nos dois lados: o app dá retorno imediato e o W
 | `/escalas/:id/sugestao` | POST (prévia), POST `/aceitar` | Gestor, administrador |
 | `/escalas/:id/publicar`, `/fechar` | POST | Publicar: gestor, administrador. Fechar: administrador |
 | `/minha-escala?mes=` | GET | Funcionário |
+| `/trocas` **(proposta)** | GET, POST, PUT (aceitar, recusar, aprovar) | Funcionário (as próprias), gestor (do setor) |
+| `/ferias` **(proposta)** | GET, POST, PUT (aprovar ou recusar) | Funcionário (as próprias), gestor (do setor) |
 | `/publica/:token` | GET | Anônimo, somente leitura |
 | `/escalas/:id/exportar.csv` | GET | Gestor, administrador |
 
@@ -232,23 +295,53 @@ O código das regras é o mesmo nos dois lados: o app dá retorno imediato e o W
 
 ### Roadmap
 
-As entregas vão da menor para a maior complexidade, e cada uma termina em algo que a equipe já consegue usar.
+A v1 sai em cinco partes, cada uma com desenho, plano e entrega próprios, terminando em algo que a equipe já consegue usar.
 
-![roadmap · 4 entregas da v1, 4 gates](imagens/roadmap.png)
+```mermaid
+flowchart LR
+  a["1 Base: login, perfis e cadastros"] --> b["2 Escala: regras, grade, sugestão, publicação e consulta"]
+  b --> c["3 Pedidos: folga e indisponibilidade"]
+  c --> d["4 Trocas"]
+  d --> e["5 Férias"]
+```
 
-roadmap · 4 entregas da v1, 4 gates
+| Parte | Pronta quando |
+| --- | --- |
+| 1 Base (concluída) | o cadastro de uma equipe está completo |
+| 2 Escala | um mês real é publicado e a equipe consulta pelo celular |
+| 3 Pedidos | a equipe pede folga pelo app e a gestão responde |
+| 4 Trocas | uma troca vai do pedido à escala atualizada |
+| 5 Férias | o plano anual da equipe está no app |
 
-Indisponibilidades entram na fase 2 lançadas pelo gestor, porque R2 e R10 dependem delas; o pedido feito pelo próprio funcionário e a aprovação chegam na fase 3.
+Na parte 2 as indisponibilidades são lançadas pela gestão, porque R2 e R10 dependem delas; o pedido feito pelo funcionário chega na parte 3.
 
 ## Decisões em aberto
 
-A proposta de partida vale até o usuário decidir de outro modo; as três primeiras afetam a lógica das regras e devem ser resolvidas antes da fase 2.
+### Já decididas (28/12/2026)
+
+| Decisão | Resultado |
+| --- | --- |
+| Escopo da v1 | Tudo o que está no protótipo, com trocas e férias |
+| Dois turnos no mesmo dia | Permitidos; a R5 vale só entre dias diferentes, com limite de horas por dia no regime |
+| Dois setores no mesmo dia | Permitidos se os dois forem vínculos da pessoa |
+| Meta de plantões do 12x36 | Padrão no regime, com ajuste por funcionário |
+| Front e hospedagem | Angular 21 servido pelo mesmo Worker |
+| Perfis | Administrador, gestor de setor e funcionário; leitor por link na parte de escala |
+| Sessão | Gravada no D1 |
+
+### A decidir
+
+A proposta de partida vale até o usuário decidir de outro modo.
 
 | Decisão | Proposta de partida |
 | --- | --- |
-| Dois turnos no mesmo dia (ex.: M e T de 4h) são permitidos? Como está escrita, R5 bloquearia M seguido de T por não haver descanso entre eles | R5 vale só entre dias diferentes; no mesmo dia vale um limite de horas por dia (novo parâmetro do regime) |
-| O mesmo funcionário pode atuar em dois setores no mesmo dia (manhã em um, tarde em outro)? | Sim, desde que ambos sejam vínculos dele |
-| Meta de plantões do 12x36: fixa no regime ou informada por funcionário? | Padrão no regime, com ajuste por funcionário |
+| Remanejamento para setor sem vínculo | Decidir no desenho da escala |
+| Falta, lançamento retroativo e permuta | Decidir no desenho da escala |
+| Limite de horas por dia de cada regime | Definido no cadastro |
+| Troca só entre pessoas da mesma função | Sim, como no protótipo |
+| Troca entre dias diferentes | Não na v1 |
+| Regras de férias (dias, prazo, fracionamento mínimo) | 30 dias, 12 meses e 5 dias |
+| R11 avisa ou bloqueia | Avisa |
 | Porte-alvo da v1 | 5 a 60 funcionários e até 8 setores |
 | Tolerância de carga (R8) e momento do alerta | Faixa em horas por organização; alerta em tempo real, e pendência vira bloqueio de fechamento |
 | Limite padrão de fins de semana para quem é `alternado` | Definido por funcionário; sem padrão global |

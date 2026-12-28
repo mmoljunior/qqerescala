@@ -8,7 +8,7 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 
 | Documento | Conteúdo |
 | --- | --- |
-| [docs/especificacao-tecnica.md](docs/especificacao-tecnica.md) | Especificação técnica inicial: escopo, perfis, modelo de dados, regras R1 a R10, geração da escala, telas, arquitetura, API, roadmap e decisões em aberto. Ainda não traz férias (veja as pendências) |
+| [docs/especificacao-tecnica.md](docs/especificacao-tecnica.md) | Especificação técnica inicial: escopo, perfis, modelo de dados, regras R1 a R11, trocas, férias, geração da escala, telas, arquitetura, API, roadmap e decisões em aberto. O que ainda é proposta está marcado no texto |
 | [docs/prototipo/](docs/prototipo/) | Fonte do protótipo de telas (15 telas, identidade visual provisória) |
 | [docs/checklist/seguranca.md](docs/checklist/seguranca.md) | Checklist de segurança: 14 ataques e 20 boas práticas, com o status planejado do projeto |
 | [docs/analises/adr-001-escala-sujeita-a-excecoes.md](docs/analises/adr-001-escala-sujeita-a-excecoes.md) | Premissa básica: a escala mensal é um plano sujeito a exceções frequentes |
@@ -21,7 +21,7 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 | [CLAUDE.md](CLAUDE.md) | Convenções de código, design e fluxo de trabalho |
 
-Versões navegáveis no Claude: [especificação](https://claude.ai/artifact/VEgrHrmdDPrg99FYUem1HE) e [protótipo de telas](https://claude.ai/artifact/Y1JUSmpWhLDguSG27YAaVu). Os arquivos `.dc.html` de `docs/prototipo/` só abrem no canvas de design do Claude, não direto no navegador.
+Versões navegáveis no Claude (a da especificação é anterior à revisão de 28/12/2026): [especificação](https://claude.ai/artifact/VEgrHrmdDPrg99FYUem1HE) e [protótipo de telas](https://claude.ai/artifact/Y1JUSmpWhLDguSG27YAaVu). Os arquivos `.dc.html` de `docs/prototipo/` só abrem no canvas de design do Claude, não direto no navegador.
 
 ## Funcionalidades previstas
 
@@ -65,7 +65,6 @@ qqerescala/
 ├── packages/          # db (migrations) e regras (validação compartilhada)
 ├── docs/
 │   ├── especificacao-tecnica.md
-│   ├── imagens/       # diagramas da especificação
 │   ├── pendencias.md
 │   ├── checklist/     # checklists de segurança, performance e UX
 │   └── prototipo/     # fonte do protótipo de telas

@@ -2,16 +2,12 @@
 
 Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md` ou para a documentação.
 
-## Especificação × protótipo
+## Regras a confirmar (marcadas como proposta na [especificação](especificacao-tecnica.md))
 
-- **Férias não estão na especificação.** O protótipo tem 4 telas de férias (Minhas férias, Programar férias, Gestão: férias, PC: plano de férias). Falta incluir na especificação: tabelas de férias e períodos aquisitivos, regras de fracionamento e prazo para gozar, e as telas.
-- **Regra R11 (limite de férias simultâneas por setor):** existe como aviso no protótipo, não na especificação. Definir o limite por setor (o protótipo usa 2 na Clínica cirúrgica e 1 nos demais) e se bloqueia ou só avisa.
-- **Escopo da v1 (decidido em 2026-12-28):** a v1 inclui tudo o que está no protótipo, com trocas e controle de férias com períodos aquisitivos. Falta levar para a especificação: escopo, roadmap, modelo de dados, API e telas.
-- **Troca entre funções diferentes:** o protótipo bloqueia (técnico com enfermeira), mas nenhuma regra de R1 a R10 prevê isso.
-- **Perfis (decidido em 2026-12-28):** a base tem administrador, gestor de setor e funcionário; o leitor por link entra na parte de escala. Falta ajustar o checklist de segurança, que fala em dois perfis.
-- **Modelo de dados incompleto:** faltam sessões, tentativas de login, trocas, férias, períodos aquisitivos e o campo de troca obrigatória da senha inicial. Várias tabelas não listam `org_id`, que é exigido em todas.
-- **Front e hospedagem (decidido em 2026-12-28):** Angular 21 servido pelo mesmo Worker (Workers Assets). Falta corrigir a especificação, que cita Cloudflare Pages.
-- **Diagramas da especificação:** são imagens (`docs/imagens/`) sem fonte editável; o de arquitetura mostra Pages e o de roadmap deixa as trocas para depois da v1. Refazer ao atualizar o texto.
+- **Trocas:** só entre pessoas da mesma função; só entre turnos do mesmo dia; toda troca passa pela gestão.
+- **Férias:** 30 dias por período, 12 meses para gozar, períodos de 5 dias ou mais.
+- **R11:** limite de férias simultâneas por setor; a proposta é avisar, não bloquear.
+- **Modelo e API de trocas e férias:** tabelas e rotas propostas, a fechar no desenho de cada parte.
 
 ## Exceções da semana ([ADR 001](analises/adr-001-escala-sujeita-a-excecoes.md))
 
@@ -23,15 +19,14 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Regras da escala
 
-- **R5 e dois turnos no mesmo dia (decidido em 2026-12-28):** é permitido; a R5 vale só entre dias diferentes e cada regime ganha um limite de horas por dia. Falta levar para a especificação e definir o limite de cada regime.
-- **Dois setores no mesmo dia (decidido em 2026-12-28):** é permitido se a pessoa for vinculada aos dois; R1 e R4 já cobrem. Falta levar para a especificação.
-- **Meta dos plantões 12x36 (decidido em 2026-12-28):** padrão no regime, com ajuste por funcionário. Falta levar para a especificação, incluindo o campo na ficha do funcionário.
+- Definir o limite de horas por dia de cada regime.
 - Tolerância de carga mensal (R8).
 - Limite de fins de semana para o perfil `alternado`.
 - Feriado conta como fim de semana?
 
 ## Segurança
 
+- Ajustar o [checklist de segurança](checklist/seguranca.md), que fala em dois perfis (são três, mais o leitor por link).
 - Escolher o algoritmo de hash de senha adequado ao Workers e definir a recuperação de senha (ver [checklist](checklist/seguranca.md), item 10 e seção 3).
 - Definir retenção e exclusão de dados de funcionário desligado (LGPD) e se toda troca exige aprovação da gestão.
 
@@ -50,12 +45,11 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Criar o banco (`wrangler d1 create qqerescala`) e gravar o `database_id` no `wrangler.jsonc`.
 - Estáticos com nome versionado saem com `max-age=0`: ajustar o cache em `apps/web/public/_headers`.
 - PWA instalável e offline: entram com a tela Minha escala.
-- Definir o limite de horas por dia de cada regime (campo do cadastro).
 
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
-1. Incluir férias, R11 e trocas na especificação.
-2. Pacote `packages/regras` com R1 a R10 e testes.
+1. Confirmar as regras de trocas e férias.
+2. Pacote `packages/regras` com R1 a R11 e testes.
 3. Parte de escala: desenho, migrations, grade, publicação e tela Minha escala.
 
 ## Checklists

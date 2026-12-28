@@ -12,7 +12,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 - Preparado para várias organizações: `org_id` em toda tabela, mas a v1 roda com uma só.
 - Monorepo com npm workspaces: `npm install` e os comandos rodam **na raiz**.
 - Pastas previstas: `apps/web/` (PWA), `apps/api/` (Worker), `packages/db/` (migrations do D1) e `packages/regras/` (validação compartilhada).
-- **Regras de validação (R1 a R10) vivem só em `packages/regras/`**: o app usa para dar retorno imediato e o Worker usa de novo ao salvar e ao publicar. Não duplicar regra em componente nem em rota.
+- **Regras de validação (R1 a R11) vivem só em `packages/regras/`**: o app usa para dar retorno imediato e o Worker usa de novo ao salvar e ao publicar. Não duplicar regra em componente nem em rota.
 - Concorrência por `atualizado_em`: gravação sobre dado mais novo devolve 409.
 - Offline só para consulta na v1; a edição da grade exige conexão.
 - O front segue o padrão qqer (Angular 21, standalone, signals, `OnPush`) e é servido pelo mesmo Worker da API (Workers Assets), sem Cloudflare Pages.
@@ -24,7 +24,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 - **Regime:** jornada (4h, 6h, 8h) ou plantão (12x36); define turnos permitidos e meta mensal.
 - **Fim de semana:** por funcionário, `não`, `sim` ou `alternado`.
 - **Vínculo a setor:** principal ou apoio.
-- **Escala do mês:** `rascunho`, `publicada` ou `fechada`. Só publica sem erros (R1 a R6); avisos (R7 a R10) pedem confirmação.
+- **Escala do mês:** `rascunho`, `publicada` ou `fechada`. Só publica sem erros (R1 a R6); avisos (R7 a R11) pedem confirmação.
 - **Sugestão de preenchimento:** algoritmo guloso determinístico (vagas mais escassas primeiro; desempate por matrícula). Nunca cria violação R1 a R6 e o resultado aparece como prévia antes de aplicar.
 - **Matrícula:** iniciais do nome mais 3 dígitos (ex.: `AS482`); login por matrícula e senha, MFA opcional.
 
@@ -47,7 +47,7 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 | raiz | `npm run db:local`  | aplica as migrations no banco local       |
 | raiz | `npm run criar-admin -- "Nome"` | cria o primeiro administrador |
 
-Rodar `npm run build`, `npm test` e `npm run typecheck` (na raiz) antes de concluir qualquer mudança. As regras R1 a R10 precisam de teste unitário cada uma.
+Rodar `npm run build`, `npm test` e `npm run typecheck` (na raiz) antes de concluir qualquer mudança. As regras R1 a R11 precisam de teste unitário cada uma.
 
 ## Fluxo de trabalho (padrão a cada tarefa)
 
