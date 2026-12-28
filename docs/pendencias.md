@@ -16,7 +16,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 - **R5 e dois turnos no mesmo dia (decidido em 2026-12-28):** é permitido; a R5 vale só entre dias diferentes e cada regime ganha um limite de horas por dia. Falta levar para a especificação e definir o limite de cada regime.
 - **Dois setores no mesmo dia (decidido em 2026-12-28):** é permitido se a pessoa for vinculada aos dois; R1 e R4 já cobrem. Falta levar para a especificação.
-- Meta dos plantões 12x36.
+- **Meta dos plantões 12x36 (decidido em 2026-12-28):** padrão no regime, com ajuste por funcionário. Falta levar para a especificação, incluindo o campo na ficha do funcionário.
 - Tolerância de carga mensal (R8).
 - Limite de fins de semana para o perfil `alternado`.
 - Feriado conta como fim de semana?
