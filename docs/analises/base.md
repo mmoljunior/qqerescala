@@ -14,6 +14,10 @@ A v1 inclui tudo o que está no protótipo e é entregue em partes, cada uma com
 
 **Fora desta parte:** escala, pedidos, trocas, férias, offline e deploy.
 
+## Exceções ([ADR 001](adr-001-escala-sujeita-a-excecoes.md))
+
+A base não aloca ninguém, então não trata trocas, faltas nem remanejamento. Ela fornece o que essas exceções vão usar: vínculos principal e de apoio, setores de cada gestor e `historico`. Quem pode remanejar entre setores é decidido na parte de escala.
+
 ## Estrutura
 
 Monorepo com npm workspaces. O Angular 21 é servido pelo mesmo Worker da API (Workers Assets); só `/api/*` passa pelo código do Worker.

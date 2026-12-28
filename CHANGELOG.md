@@ -9,6 +9,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 ## [Não lançado]
 
 ### Documentação
+- `docs/analises/base.md`: como a base se relaciona com o ADR 001.
 - ADR 001: a escala mensal é um plano sujeito a exceções frequentes. Premissa citada no `CLAUDE.md`, pontos em aberto em `docs/pendencias.md`.
 - `docs/analises/base.md`: desenho da primeira parte da v1 (monorepo, login, perfis e cadastros).
 - Decisão: a base tem os perfis administrador, gestor de setor e funcionário; o leitor por link entra na parte de escala.
