@@ -7,4 +7,5 @@ export const CADASTROS = [
   { path: '/cadastros/coberturas', label: 'Coberturas' },
   { path: '/cadastros/feriados', label: 'Feriados' },
   { path: '/cadastros/indisponibilidades', label: 'Indisponibilidades' },
+  { path: '/delegacoes', label: 'Gestão temporária' },
 ] as const;

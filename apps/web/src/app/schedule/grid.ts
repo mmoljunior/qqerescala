@@ -19,6 +19,14 @@ export interface Schedule extends ScheduleData {
   setores_geridos: string[];
   setores_publicados: string[];
   celulas: CellVersion[];
+  faltas: Allocation[];
+}
+
+/** Texto da célula: falta com `Ft`, remanejamento com `R`. */
+export function markOf(shifts: readonly string[], missed: readonly string[], moved: boolean): string {
+  const worked = shifts.length ? `${shifts.join(' ')}${moved ? ' R' : ''}` : '';
+  const absent = missed.length ? `Ft ${missed.join(' ')}` : '';
+  return [worked, absent].filter(Boolean).join(' ');
 }
 
 export interface Cell {
@@ -82,10 +90,14 @@ export function buildLines(schedule: Schedule, violations: readonly Violation[],
         );
         const problem = severity.get(k);
         const mark = problem === 'erro' ? '!' : problem === 'aviso' ? '?' : '';
-        const text = shifts.join(' ') || (absence ? ABSENCE[absence.tipo] : '');
-        const state = problem === 'erro' ? 'wrong' : problem ? 'warned' : shifts.length ? 'shift' : absence ? 'absent' : '';
-        const what = shifts.length ? `turno ${shifts.join(' e ')}` : absence ? 'indisponível' : 'folga';
-        const flag = problem ? `, com ${problem}` : '';
+        const missed = (schedule.faltas ?? [])
+          .filter((a) => a.funcionario_id === person.id && a.data === date)
+          .map((a) => codes.get(a.turno_id) ?? '?');
+        const moved = (allocations.get(k) ?? []).some((a) => a.remanejado);
+        const text = markOf(shifts, missed, moved) || (absence ? ABSENCE[absence.tipo] : '');
+        const state = problem === 'erro' ? 'wrong' : problem ? 'warned' : shifts.length ? 'shift' : absence || missed.length ? 'absent' : '';
+        const what = shifts.length ? `turno ${shifts.join(' e ')}` : missed.length ? 'falta' : absence ? 'indisponível' : 'folga';
+        const flag = (moved ? ', remanejamento' : '') + (problem ? `, com ${problem}` : '');
         return { date, weekend, text: text + mark, state, label: `${person.nome}, ${shortDate(date)}, ${what}${flag}` };
       }),
     }));

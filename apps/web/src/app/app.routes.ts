@@ -32,8 +32,20 @@ export const routes: Routes = [
       cadastro('feriados'),
       cadastro('indisponibilidades'),
       {
-        path: 'escala',
+        path: 'dia',
+        data: { roles: ['admin', 'gestor'], delegable: true },
+        canActivate: [guard],
+        loadComponent: () => import('./schedule/day-page').then((m) => m.DayPage),
+      },
+      {
+        path: 'delegacoes',
         data: { roles: ['admin', 'gestor'] },
+        canActivate: [guard],
+        loadComponent: () => import('./pages/delegations').then((m) => m.Delegations),
+      },
+      {
+        path: 'escala',
+        data: { roles: ['admin', 'gestor'], delegable: true },
         canActivate: [guard],
         loadComponent: () => import('./schedule/schedule-page').then((m) => m.SchedulePage),
       },

@@ -88,3 +88,6 @@ fieldset.plain { border: 0; padding: 0; margin: 0; gap: 12px; }
 .calendar button.picked { outline: 3px solid var(--azul); }
 .next { border-left: 6px solid var(--azul); gap: 2px; }
 .next b { font-size: 20px; }
+
+.item.fit { width: auto; }
+.shift { display: grid; gap: 6px; border-top: 1px solid var(--borda); padding-top: 8px; }

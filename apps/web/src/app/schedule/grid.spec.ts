@@ -1,6 +1,6 @@
 import { validate } from '@qqerescala/regras';
 import { describe, expect, it } from 'vitest';
-import { type Schedule, applyCell, buildLines, describeCell, gaps, newWarnings } from './grid';
+import { type Schedule, applyCell, buildLines, describeCell, gaps, markOf, newWarnings } from './grid';
 
 const person = {
   id: 'ana', nome: 'Ana', funcao: 'Técnico', regime_id: null, fim_de_semana: 'sim' as const,
@@ -9,7 +9,7 @@ const person = {
 
 const schedule: Schedule = {
   id: 'e', fechada: false, ano_mes: '2027-01', tolerancia_h: 6, feriado_fds: false, feriados: [],
-  setores: [{ id: 's1', nome: 'Clínica' }], setores_geridos: ['s1'], setores_publicados: [], celulas: [],
+  setores: [{ id: 's1', nome: 'Clínica' }], setores_geridos: ['s1'], setores_publicados: [], faltas: [], celulas: [],
   turnos: [{ id: 'm', codigo: 'M', inicio: '07:00', duracao_min: 360 }],
   regimes: [], pessoas: [person, { ...person, id: 'bia', nome: 'Bia', setores: ['s2'] }],
   alocacoes: [{ funcionario_id: 'ana', data: '2027-01-04', turno_id: 'm', setor_id: 's1' }],
@@ -78,5 +78,13 @@ describe('avisos de um ajuste', () => {
 
   it('em rascunho não pede confirmação', () => {
     expect(newWarnings({ ...published, setores_publicados: [] }, 'ana', '2027-01-04', [])).toEqual([]);
+  });
+});
+
+describe('marcas da célula', () => {
+  it('falta e remanejamento têm letra, não só cor', () => {
+    expect(markOf(['M'], [], false)).toBe('M');
+    expect(markOf(['M'], [], true)).toBe('M R');
+    expect(markOf([], ['M'], false)).toBe('Ft M');
   });
 });

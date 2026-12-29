@@ -28,6 +28,16 @@
         }
       }
     }
+    <a class="item fit" routerLink="/dia">Escala do dia</a>
+    @if (schedule(); as s) {
+      @if (s.fechada) {
+        <p class="ok">Mês fechado</p>
+      } @else if (isAdmin()) {
+        <button type="button" [disabled]="busy()" (click)="closing() ? closeMonth() : closing.set(true)">
+          {{ closing() ? 'Confirmar: nada mais muda' : 'Fechar o mês' }}
+        </button>
+      }
+    }
   </div>
 
   @if (failure(); as f) { <p class="error" role="alert">{{ f.erro }} {{ f.campos['alocacoes'] }} {{ f.campos['funcionario_id'] }}</p> }
@@ -160,6 +170,10 @@
         </fieldset>
         <button type="button" (click)="close()">Fechar</button>
       </form>
+    }
+
+    @if (s.setores_publicados.length) {
+      <app-history [schedule]="s" (changed)="show($event)" />
     }
 
     <section class="card">

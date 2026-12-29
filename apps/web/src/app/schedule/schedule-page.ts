@@ -2,7 +2,9 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, signal } from '@angular/core';
 import { type Violation, sectorViolations, shortDate, validate } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
-import { type ApiFailure, toFailure } from '../core/session';
+import { RouterLink } from '@angular/router';
+import { type ApiFailure, Session, toFailure } from '../core/session';
+import { History } from './history';
 import { ReadLink } from './read-link';
 import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key, newWarnings } from './grid';
 
@@ -24,12 +26,16 @@ const currentMonth = (): string => {
 
 @Component({
   selector: 'app-schedule-page',
-  imports: [ReadLink],
+  imports: [History, ReadLink, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './schedule-page.html',
 })
 export class SchedulePage implements OnDestroy {
   private readonly http = inject(HttpClient);
+  private readonly session = inject(Session);
+  readonly isAdmin = computed(() => this.session.me()?.perfil === 'admin');
+  /** Aberta a confirmação de fechamento do mês. */
+  readonly closing = signal(false);
 
   readonly month = signal(currentMonth());
   readonly sector = signal('');
@@ -94,7 +100,10 @@ export class SchedulePage implements OnDestroy {
       ...open,
       title: `${person.nome}, ${shortDate(open.date)}`,
       shifts: data.turnos.filter((t) => !regime || regime.turnos.includes(t.id) || open.entries.some((e) => e.turno_id === t.id)),
-      sectors: data.setores.filter((s) => data.setores_geridos.includes(s.id) && person.setores.includes(s.id)),
+      // O setor de um remanejamento entra na lista mesmo sem vínculo.
+      sectors: data.setores.filter(
+        (s) => data.setores_geridos.includes(s.id) && (person.setores.includes(s.id) || open.entries.some((e) => e.setor_id === s.id)),
+      ),
       problems: this.violations().filter((v) => v.funcionario_id === open.person && v.data === open.date),
     };
   });
@@ -126,7 +135,22 @@ export class SchedulePage implements OnDestroy {
     }
   }
 
-  private show(data: Schedule): void {
+  async closeMonth(): Promise<void> {
+    this.busy.set(true);
+    this.failure.set(null);
+    try {
+      await firstValueFrom(this.http.post(`/api/escalas/${this.month()}/fechar`, {}));
+      this.schedule.update((s) => s && { ...s, fechada: true });
+      this.editing.set(null);
+    } catch (error) {
+      this.failure.set(toFailure(error));
+    } finally {
+      this.closing.set(false);
+      this.busy.set(false);
+    }
+  }
+
+  show(data: Schedule): void {
     this.schedule.set(data);
     if (!data.setores_geridos.includes(this.sector())) this.sector.set(data.setores_geridos[0] ?? '');
   }

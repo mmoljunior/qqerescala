@@ -4,10 +4,10 @@ import type { Me, Role } from '@qqerescala/regras';
 import { Session } from './session';
 
 /** Para onde mandar quem não pode ver a rota; `null` libera. A autorização de verdade é do Worker. */
-export function redirectFor(me: Me | null, path: string, roles?: readonly Role[]): string | null {
+export function redirectFor(me: Me | null, path: string, roles?: readonly Role[], delegable = false): string | null {
   if (!me) return '/entrar';
   if (me.trocar_senha && path !== 'senha') return '/senha';
-  if (roles && !roles.includes(me.perfil)) return '/';
+  if (roles && !roles.includes(me.perfil) && !(delegable && me.substitui)) return '/';
   return null;
 }
 
@@ -15,6 +15,6 @@ export const guard: CanActivateFn = async (route) => {
   const router = inject(Router);
   const me = await inject(Session).load();
   const roles = route.data['roles'] as Role[] | undefined;
-  const target = redirectFor(me, route.routeConfig?.path ?? '', roles);
+  const target = redirectFor(me, route.routeConfig?.path ?? '', roles, !!route.data['delegable']);
   return target ? router.parseUrl(target) : true;
 };
