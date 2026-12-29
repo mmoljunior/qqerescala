@@ -113,3 +113,7 @@ Decididos em 29/12/2026.
 - A cobertura (R9) casa o turno exato: um turno D não conta como M e T.
 - Pessoa sem regime não passa por R3, R5, R7 nem R8.
 - Promover aviso a erro por organização fica para depois.
+
+## Situação em 29/12/2026
+
+As entregas 2.1 a 2.4 estão implementadas. Os detalhes de cada uma estão nas specs da [2.2b](2026-12-29-escala-2.2b-design.md), [2.3](2026-12-29-escala-2.3-design.md) e [2.4](2026-12-29-escala-2.4-design.md).

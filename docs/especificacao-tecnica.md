@@ -308,7 +308,7 @@ flowchart LR
 | Parte | Pronta quando |
 | --- | --- |
 | 1 Base (concluída) | o cadastro de uma equipe está completo |
-| 2 Escala | um mês real é publicado e a equipe consulta pelo celular |
+| 2 Escala (implementada; falta o uso real) | um mês real é publicado e a equipe consulta pelo celular |
 | 3 Pedidos | a equipe pede folga pelo app e a gestão responde |
 | 4 Trocas | uma troca vai do pedido à escala atualizada |
 | 5 Férias | o plano anual da equipe está no app |

@@ -45,6 +45,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- Arquitetura, README, pendências e desenho da escala atualizados com as entregas 2.2b a 2.4.
 - Desenhos e planos movidos para `docs/superpowers/`, e o padrão de spec e plano registrado no `CLAUDE.md`.
 - `docs/arquitetura.md`, README e pendências atualizados com a entrega 2.2a.
 - `docs/superpowers/plans/2026-12-29-escala-2.2a.md`: plano da entrega 2.2a (aviso de dia em edição, publicação por setor e ajuste), com o ajuste trazido para a 2.2.

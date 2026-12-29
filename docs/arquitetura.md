@@ -12,7 +12,7 @@ Cada requisição faz no máximo 3 idas ao D1: a sessão, um `batch` de leituras
 
 ## Autorização
 
-O Worker tira `org_id` e perfil da sessão. Perfis: `admin` (tudo), `gestor` (lê os cadastros; das pessoas, só as dos setores que administra, ou as alocadas neles no mês; lança indisponibilidades e monta a escala desses setores) e `funcionario` (sem acesso aos cadastros). Com senha por trocar, só as rotas de `auth` respondem.
+O Worker tira `org_id` e perfil da sessão. Quem recebeu uma delegação que vale hoje (`substitui` em `/auth/eu`) usa as rotas de escala só nos setores delegados. Perfis: `admin` (tudo), `gestor` (lê os cadastros; das pessoas, só as dos setores que administra, ou as alocadas neles no mês; lança indisponibilidades e monta a escala desses setores) e `funcionario` (sem acesso aos cadastros). Com senha por trocar, só as rotas de `auth` respondem.
 
 ## API
 
@@ -29,6 +29,17 @@ O Worker tira `org_id` e perfil da sessão. Perfis: `admin` (tudo), `gestor` (l�
 | `/api/escalas/:mes/celula` | PUT | admin e gestor (setores que administra) |
 | `/api/escalas/:mes/bloqueio` | POST `{ funcionario_id, data, soltar? }` | admin e gestor |
 | `/api/escalas/:mes/publicar` | POST `{ setor_id, confirmar_avisos }` | admin e gestor (setores que administra) |
+| `/api/escalas/:mes/link` | POST `{ setor_id, revogar? }` | gestão do setor |
+| `/api/escalas/:mes/falta` | POST `{ funcionario_id, data, turno_id }` | gestão do setor |
+| `/api/escalas/:mes/candidatos` | GET `?data&turno_id&setor_id` | gestão do setor |
+| `/api/escalas/:mes/cobrir` | POST `{ funcionario_id, data, turno_id, setor_id }` | gestão do setor que recebe |
+| `/api/escalas/:mes/excecoes` | GET; POST `/:id/desfazer` | gestão dos setores envolvidos |
+| `/api/escalas/:mes/lote` | POST `{ setor_id, origem, itens }` | gestão do setor, só em rascunho |
+| `/api/escalas/:mes/exportar.csv` | GET `?setor` | gestão |
+| `/api/escalas/:mes/fechar` | POST | admin |
+| `/api/delegacoes` | GET; POST; POST `/:id/revogar` | admin e gestor |
+| `/api/minha-escala` | GET `?mes` | com sessão |
+| `/api/publica/:token` | GET | anônimo, só leitura |
 
 Gravações exigem `Content-Type: application/json`; o `PUT` envia o `atualizado_em` lido. Erros: `{ "erro": "...", "campos": { } }` com 400, 401, 403, 404, 409, 415, 422, 423 ou 429.
 
@@ -43,3 +54,10 @@ Migrations em `packages/db/migrations`. Nada é apagado nos cadastros, só inati
 - **Dia em edição:** ao abrir o editor, o app pede o `bloqueio` (tabela `bloqueios`, migration `0003`). Quem chega depois recebe 423 com o nome de quem está editando, e a gravação também responde 423. A reserva vence em 3 minutos e é liberada ao salvar ou fechar. Não há consulta periódica.
 - **Publicação:** por setor. O Worker valida com `sectorViolations`: erro responde 422, aviso sem `confirmar_avisos` responde 409. `GET /:mes` devolve `setores_publicados`.
 - **Ajuste:** em setor publicado, a gravação não apaga. A exceção `ajuste` encerra a alocação (`encerrada_por`) e cria a nova (`excecao_id`). Só vale de hoje em diante, no fuso da organização; erro novo de R1 a R6 responde 400. Os avisos que a mudança cria são confirmados na tela.
+- **Falta, cobertura e desfazer:** `excecoes.ts` lê o mês inteiro num `batch` e grava com a resposta atualizada no outro. A falta encerra a alocação; cobrir cria uma nova (`remanejamento` se não há vínculo) e encerra a de origem no mesmo turno; desfazer encerra o que a exceção criou e reativa o que ela encerrou, e é recusado se uma mudança posterior usa o mesmo lugar. Mês fechado não muda.
+- **Gestão temporária:** `0005_delegacoes.sql`. O acesso é calculado junto da sessão, pelas datas no fuso da organização, e só vale enquanto o titular gere o setor. As exceções guardam `em_nome_de_id`.
+- **Preenchimento:** `copyPrevious`, `applyPattern` e `suggest` (`packages/regras/src/preenchimento.ts`) rodam no app; `POST /lote` revalida e grava numa instrução, tudo ou nada.
+
+## Consulta e uso sem conexão
+
+`/api/minha-escala` devolve só setores publicados. O link de leitura guarda no banco apenas o hash do token (`escala_setores.token_leitura`) e para de abrir 31 dias depois do fim do mês. No build, `apps/web/scripts/gerar-sw.mjs` gera o `sw.js` com os arquivos publicados; `/api` não passa pelo cache do service worker. O app guarda no aparelho quem entrou e os turnos do mês da própria pessoa, e apaga ao entrar, ao sair e quando a sessão vence.

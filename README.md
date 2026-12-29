@@ -2,7 +2,7 @@
 
 PWA para montar e consultar a **escala mensal diária de funcionários**, organizada por setor, carga horária e regime. A gestão monta a escala (com sugestão automática e validação de regras); o funcionário consulta, pede trocas, folgas e férias. Funciona no celular e no PC; a consulta funciona offline.
 
-> Status: **base pronta** (login, perfis e cadastros) e **escala** (grade mensal com as regras R1 a R10, publicação por setor e ajuste registrado depois de publicada); a consulta pela equipe vem a seguir. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
+> Status: **base** (login, perfis e cadastros) e **escala** prontas no ambiente local: grade mensal com as regras R1 a R10, cópia, padrão 12x36 e sugestão, publicação por setor, Minha escala com uso sem conexão, link de leitura, falta e remanejamento, gestão temporária, PDF e CSV. Ainda não publicado na Cloudflare. Faltam pedidos, trocas e férias. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
 
 ## Documentação
 
@@ -19,12 +19,23 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/superpowers/plans/2026-12-28-base.md](docs/superpowers/plans/2026-12-28-base.md) | Plano de implementação da base, em 8 tarefas |
 | [docs/superpowers/plans/2026-12-28-escala-2.1.md](docs/superpowers/plans/2026-12-28-escala-2.1.md) | Plano da entrega 2.1: regras, cadastros de apoio e grade em rascunho |
 | [docs/superpowers/plans/2026-12-29-escala-2.2a.md](docs/superpowers/plans/2026-12-29-escala-2.2a.md) | Plano da entrega 2.2a: aviso de edição, publicação e ajuste |
+| [docs/superpowers/specs/2026-12-29-escala-2.2b-design.md](docs/superpowers/specs/2026-12-29-escala-2.2b-design.md) | Desenho: consulta no celular |
+| [docs/superpowers/plans/2026-12-29-escala-2.2b.md](docs/superpowers/plans/2026-12-29-escala-2.2b.md) | Plano: consulta no celular |
+| [docs/superpowers/specs/2026-12-29-escala-2.3-design.md](docs/superpowers/specs/2026-12-29-escala-2.3-design.md) | Desenho: exceções da semana |
+| [docs/superpowers/plans/2026-12-29-escala-2.3.md](docs/superpowers/plans/2026-12-29-escala-2.3.md) | Plano: exceções da semana |
+| [docs/superpowers/specs/2026-12-29-escala-2.4-design.md](docs/superpowers/specs/2026-12-29-escala-2.4-design.md) | Desenho: montar o mês mais rápido |
+| [docs/superpowers/plans/2026-12-29-escala-2.4.md](docs/superpowers/plans/2026-12-29-escala-2.4.md) | Plano: montar o mês mais rápido |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, autenticação, permissões e API |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 | [CLAUDE.md](CLAUDE.md) | Convenções de código, design e fluxo de trabalho |
 
 Versões navegáveis no Claude (a da especificação é anterior à revisão de 28/12/2026): [especificação](https://claude.ai/artifact/VEgrHrmdDPrg99FYUem1HE) e [protótipo de telas](https://claude.ai/artifact/Y1JUSmpWhLDguSG27YAaVu). Os arquivos `.dc.html` de `docs/prototipo/` só abrem no canvas de design do Claude, não direto no navegador.
+
+## O que já dá para fazer
+
+- **Funcionário:** ver o próximo turno e o mês no início do app, quem mais está no dia, imprimir, e consultar sem conexão. O app pode ser instalado no celular.
+- **Gestão:** montar o mês à mão, por cópia, padrão 12x36 ou sugestão; publicar por setor; gerar o link de leitura; na **Escala do dia**, registrar falta e cobrir a vaga; ver e desfazer mudanças; delegar os setores por um período; imprimir, baixar CSV e, o administrador, fechar o mês.
 
 ## Funcionalidades previstas
 
