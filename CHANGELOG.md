@@ -15,6 +15,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Ativação do MFA, obrigatória para administrador, gestor e substituto; o administrador zera o de outra pessoa, e há o comando zerar-mfa.
 - Telas do código e da ativação da verificação em duas etapas, e a ação de zerar em Funcionários.
 - Turnstile no login, ligado quando as chaves estão configuradas.
+- Teste que exige guarda em toda rota e falha quando surge uma rota nova sem classificação.
 - Preencher o setor com prévia, resumo do mês por pessoa, impressão em PDF e download em CSV.
 - API de preenchimento em lote e exportação da escala em CSV.
 - Cópia do mês anterior, padrão 12x36 e sugestão automática em `packages/regras`.
