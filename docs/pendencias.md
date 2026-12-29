@@ -30,7 +30,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Promover aviso a erro, e tela para a tolerância de carga e o feriado como fim de semana.
 - Cobertura: decidir se um turno D (07–19) conta como M e T.
 - Grade sem virtualização de linhas e colunas; com 60 pessoas abre em ~200 ms no ambiente local.
-- Sem skeleton ao carregar a escala; no conflito (409) a escolha feita no editor se perde.
 - Editor da célula no celular: conferir com a gestora se a grade basta ou se precisa da visão por dia antes da 2.3.
 - Não verificado: contraste, celular real, rede lenta, Lighthouse e `EXPLAIN` das consultas.
 

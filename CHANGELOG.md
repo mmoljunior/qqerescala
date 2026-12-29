@@ -26,6 +26,8 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Depois de salvar um cadastro, o app atualiza a lista com a resposta, sem buscá-la de novo.
 
 ### Corrigido
+- Quando outra pessoa grava o mesmo dia, o editor continua aberto com a escolha feita e mostra o que está gravado agora.
+- Escala e cadastros mostram o esqueleto do conteúdo enquanto carregam; os cadastros não dizem mais "Nenhum registro" antes da resposta.
 - Cadastrar uma pessoa não falha mais quando a matrícula sorteada já existe.
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 

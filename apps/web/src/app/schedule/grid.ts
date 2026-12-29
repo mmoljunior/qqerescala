@@ -96,3 +96,29 @@ export function gaps(month: string, violations: readonly Violation[], sector: st
     (date) => violations.filter((v) => v.regra === 'R9' && v.data === date && (!sector || v.setor_id === sector)).length,
   );
 }
+
+export interface SavedCell {
+  funcionario_id: string;
+  data: string;
+  atualizado_em: string | null;
+  alocacoes: Allocation[];
+}
+
+/** Troca na escala só a célula que a API devolveu, sem buscar o mês de novo. */
+export function applyCell(schedule: Schedule, cell: SavedCell): Schedule {
+  const mine = key(cell.funcionario_id, cell.data);
+  const others = <T extends { funcionario_id: string; data: string }>(list: T[]) =>
+    list.filter((i) => key(i.funcionario_id, i.data) !== mine);
+  const { funcionario_id, data, atualizado_em } = cell;
+  return {
+    ...schedule,
+    alocacoes: [...others(schedule.alocacoes), ...cell.alocacoes],
+    celulas: [...others(schedule.celulas), ...(atualizado_em ? [{ funcionario_id, data, atualizado_em }] : [])],
+  };
+}
+
+export function describeCell(schedule: Schedule, allocations: readonly Allocation[]): string {
+  const code = (id: string) => schedule.turnos.find((t) => t.id === id)?.codigo ?? '?';
+  const sector = (id: string) => schedule.setores.find((s) => s.id === id)?.nome ?? '?';
+  return allocations.map((a) => `${code(a.turno_id)} (${sector(a.setor_id)})`).join(' e ') || 'folga';
+}

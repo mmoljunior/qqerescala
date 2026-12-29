@@ -1,6 +1,6 @@
 import { validate } from '@qqerescala/regras';
 import { describe, expect, it } from 'vitest';
-import { type Schedule, buildLines, gaps } from './grid';
+import { type Schedule, applyCell, buildLines, describeCell, gaps } from './grid';
 
 const person = {
   id: 'ana', nome: 'Ana', funcao: 'Técnico', regime_id: null, fim_de_semana: 'sim' as const,
@@ -40,5 +40,24 @@ describe('grade', () => {
     const counts = gaps('2027-01', validate(schedule), 's1');
     expect(counts[3]).toBe(0);
     expect(counts[4]).toBe(1);
+  });
+});
+
+describe('célula que mudou', () => {
+  const cell = {
+    funcionario_id: 'ana', data: '2027-01-04', atualizado_em: 'v2',
+    alocacoes: [{ funcionario_id: 'ana', data: '2027-01-04', turno_id: 'm', setor_id: 's1' }],
+  };
+
+  it('substitui só aquele dia e guarda a versão', () => {
+    const next = applyCell({ ...schedule, alocacoes: [] }, cell);
+    expect(next.alocacoes).toEqual(cell.alocacoes);
+    expect(next.celulas).toEqual([{ funcionario_id: 'ana', data: '2027-01-04', atualizado_em: 'v2' }]);
+    expect(applyCell(next, { ...cell, atualizado_em: null, alocacoes: [] })).toMatchObject({ alocacoes: [], celulas: [] });
+  });
+
+  it('descreve o que está gravado', () => {
+    expect(describeCell(schedule, cell.alocacoes)).toBe('M (Clínica)');
+    expect(describeCell(schedule, [])).toBe('folga');
   });
 });

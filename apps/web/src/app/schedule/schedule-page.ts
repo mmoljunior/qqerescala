@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { type Violation, shortDate, validate } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, toFailure } from '../core/session';
-import { type Schedule, buildLines, columns, gaps, key } from './grid';
+import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key } from './grid';
 
 interface Entry {
   turno_id: string;
@@ -37,6 +37,9 @@ export class SchedulePage {
   readonly busy = signal(false);
   readonly failure = signal<ApiFailure | null>(null);
   readonly editing = signal<Editing | null>(null);
+  /** O que outra pessoa gravou na célula aberta; a escolha de quem edita continua no formulário. */
+  readonly conflict = signal('');
+  readonly placeholders = [0, 1, 2, 3, 4, 5];
 
   readonly violations = computed<Violation[]>(() => {
     const data = this.schedule();
@@ -124,6 +127,7 @@ export class SchedulePage {
     const data = this.schedule();
     if (!data || !this.editable()) return;
     this.failure.set(null);
+    this.conflict.set('');
     const entries = data.alocacoes
       .filter((a) => a.funcionario_id === person && a.data === date && data.setores_geridos.includes(a.setor_id))
       .map((a) => ({ turno_id: a.turno_id, setor_id: a.setor_id }));
@@ -155,33 +159,25 @@ export class SchedulePage {
     if (!open || !data) return;
     this.busy.set(true);
     this.failure.set(null);
+    this.conflict.set('');
     const mine = key(open.person, open.date);
     const version = data.celulas.find((c) => key(c.funcionario_id, c.data) === mine);
     try {
       const saved = await firstValueFrom(
-        this.http.put<{ atualizado_em: string; alocacoes: Schedule['alocacoes'] }>(`/api/escalas/${this.month()}/celula`, {
+        this.http.put<SavedCell>(`/api/escalas/${this.month()}/celula`, {
           funcionario_id: open.person,
           data: open.date,
           visto: version?.atualizado_em ?? null,
           alocacoes: open.entries,
         }),
       );
-      this.schedule.update(
-        (s) =>
-          s && {
-            ...s,
-            alocacoes: [...s.alocacoes.filter((a) => key(a.funcionario_id, a.data) !== mine), ...saved.alocacoes],
-            celulas: [
-              ...s.celulas.filter((c) => key(c.funcionario_id, c.data) !== mine),
-              { funcionario_id: open.person, data: open.date, atualizado_em: saved.atualizado_em },
-            ],
-          },
-      );
+      this.schedule.update((s) => s && applyCell(s, saved));
       this.editing.set(null);
     } catch (error) {
-      if (error instanceof HttpErrorResponse && error.status === 409) {
-        await this.load();
-        this.failure.set({ erro: 'Outra pessoa alterou este dia. A grade foi atualizada: confira e tente de novo.', campos: {} });
+      const current = error instanceof HttpErrorResponse && error.status === 409 ? (error.error?.celula as SavedCell) : null;
+      if (current) {
+        this.schedule.update((s) => s && applyCell(s, current));
+        this.conflict.set(describeCell(this.schedule()!, current.alocacoes));
       } else this.failure.set(toFailure(error));
     } finally {
       this.busy.set(false);

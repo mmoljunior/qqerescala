@@ -94,6 +94,11 @@
   } @else {
     <label>Buscar <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" /></label>
     @if (canEdit()) { <button class="primary" type="button" (click)="create()">Novo</button> }
+    @if (loading()) {
+      <div class="skeletons" role="status" aria-label="Carregando">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    } @else {
     @for (item of filtered(); track item.row['id']) {
       <button class="item" type="button" (click)="edit(item.row)">
         <span>{{ item.title }}</span>
@@ -101,6 +106,7 @@
       </button>
     } @empty {
       <p>Nenhum registro.</p>
+    }
     }
   }
 </main>

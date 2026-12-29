@@ -65,6 +65,9 @@ main.wide { max-width: none; }
 .grid button.absent { background: var(--areia); color: var(--suave); }
 .grid button.warned { background: var(--aviso); }
 .grid button.wrong { background: var(--erro); color: var(--erro-texto); }
+/* Esqueleto do conteúdo enquanto a resposta não chega. */
+.skeletons { display: grid; gap: 4px; }
+.skeleton { height: 44px; border-radius: 8px; background: var(--borda); }
 .editor { position: sticky; bottom: 0; z-index: 4; max-height: 60vh; overflow: auto; }
 .issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 320px; overflow: auto; }
 .issues button { width: 100%; justify-content: flex-start; min-height: 44px; text-align: left; border: 0; }

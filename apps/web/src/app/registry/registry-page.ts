@@ -30,6 +30,7 @@ export class RegistryPage {
   readonly model = signal<Row | null>(null);
   readonly failure = signal<ApiFailure | null>(null);
   readonly busy = signal(false);
+  readonly loading = signal(false);
   readonly secret = signal<{ matricula: string; senha: string } | null>(null);
   readonly filtered = computed(() => {
     const term = this.search().toLowerCase();
@@ -61,6 +62,7 @@ export class RegistryPage {
     this.search.set('');
     this.rows.set([]);
     this.failure.set(null);
+    this.loading.set(true);
     try {
       const names = [...new Set(this.fields().flatMap((f) => (f.source ? [f.source] : [])))];
       const lists = await Promise.all(names.map((n) => this.get(n)));
@@ -72,6 +74,8 @@ export class RegistryPage {
       this.rows.set(await this.get(this.name()));
     } catch (error) {
       this.failure.set(toFailure(error));
+    } finally {
+      this.loading.set(false);
     }
   }
 
