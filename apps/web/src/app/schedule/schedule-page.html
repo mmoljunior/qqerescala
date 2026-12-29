@@ -57,6 +57,21 @@
     <app-read-link [month]="month()" [sector]="sector()" />
   }
 
+  @if (schedule(); as s) {
+    <div class="toolbar">
+      <button type="button" (click)="print()">Imprimir ou salvar PDF</button>
+      <a class="item fit" [href]="'/api/escalas/' + month() + '/exportar.csv?setor=' + sector()" download>Baixar CSV</a>
+    </div>
+    <p class="print-only">
+      {{ publication()?.name || 'Todos os setores' }}, {{ month().slice(5) }}/{{ month().slice(0, 4) }}.
+      @for (t of s.turnos; track t.id) { {{ t.codigo }}: {{ t.inicio }}, {{ t.duracao_min / 60 }}h. }
+      R: remanejamento. Ft: falta.
+    </p>
+    @if (sector() && editable() && !publication()?.published) {
+      <app-fill [schedule]="s" [sector]="sector()" (done)="show($event)" />
+    }
+  }
+
   @if (publishing() && publication(); as p) {
     <section class="card" aria-label="Publicar setor">
       <b>Publicar {{ p.name }}</b>
@@ -175,6 +190,20 @@
     @if (s.setores_publicados.length) {
       <app-history [schedule]="s" (changed)="show($event)" />
     }
+
+    <details class="card">
+      <summary>Resumo do mês por pessoa</summary>
+      <div class="grid-box">
+        <table class="grid">
+          <thead><tr><th scope="col">Pessoa</th><th scope="col">Feito</th><th scope="col">Meta</th><th scope="col">Fins de semana</th><th scope="col">Faltas</th></tr></thead>
+          <tbody>
+            @for (line of summary(); track line.id) {
+              <tr><th scope="row">{{ line.nome }}</th><td>{{ line.done }}</td><td>{{ line.goal }}</td><td>{{ line.weekends }}</td><td>{{ line.missed }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
 
     <section class="card">
       <b>Erros e avisos</b>

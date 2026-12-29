@@ -4,7 +4,9 @@ import { type Violation, sectorViolations, shortDate, validate } from '@qqeresca
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { type ApiFailure, Session, toFailure } from '../core/session';
+import { Fill } from './fill';
 import { History } from './history';
+import { summarize } from './summary';
 import { ReadLink } from './read-link';
 import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key, newWarnings } from './grid';
 
@@ -26,7 +28,7 @@ const currentMonth = (): string => {
 
 @Component({
   selector: 'app-schedule-page',
-  imports: [History, ReadLink, RouterLink],
+  imports: [Fill, History, ReadLink, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './schedule-page.html',
 })
@@ -74,6 +76,14 @@ export class SchedulePage implements OnDestroy {
     return data ? buildLines(data, this.violations(), this.sector()) : [];
   });
   readonly gaps = computed(() => gaps(this.month(), this.violations(), this.sector()));
+  readonly summary = computed(() => {
+    const data = this.schedule();
+    return data ? summarize(data, this.sector()) : [];
+  });
+
+  print(): void {
+    window.print();
+  }
 
   readonly publication = computed(() => {
     const data = this.schedule();

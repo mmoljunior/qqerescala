@@ -55,6 +55,8 @@ const today = (): string => new Intl.DateTimeFormat('en-CA').format(new Date());
             }
           }
         </div>
+        <button type="button" (click)="print()">Imprimir ou salvar PDF</button>
+        <ul class="print-only">@for (line of printable(); track line) { <li>{{ line }}</li> }</ul>
         @if (detail(); as d) {
           <section class="card" aria-live="polite">
             <b>{{ d.title }}</b>
@@ -124,6 +126,22 @@ export class MySchedule {
       others: data.colegas.filter((e) => e.data === date).map((e) => `${e.nome}: ${text(e)}`),
     };
   });
+
+  /** A escala do mês em lista, para o papel. */
+  readonly printable = computed(() => {
+    const data = this.loaded()?.data;
+    if (!data) return [];
+    return data.meus.map((e) => {
+      const shift = data.turnos.find((t) => t.id === e.turno_id);
+      const sector = data.setores.find((s) => s.id === e.setor_id)?.nome ?? '';
+      const hours = shift ? `${shift.inicio} às ${endTime(shift.inicio, shift.duracao_min)}` : '';
+      return `${shortDate(e.data)}: ${shift?.codigo ?? '?'} ${hours}, ${sector}`;
+    });
+  });
+
+  print(): void {
+    window.print();
+  }
 
   constructor() {
     void this.load();

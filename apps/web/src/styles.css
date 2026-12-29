@@ -91,3 +91,18 @@ fieldset.plain { border: 0; padding: 0; margin: 0; gap: 12px; }
 
 .item.fit { width: auto; }
 .shift { display: grid; gap: 6px; border-top: 1px solid var(--borda); padding-top: 8px; }
+
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; }
+.print-only { display: none; }
+@media print {
+  @page { size: landscape; margin: 8mm; }
+  header, .toolbar, button, .item, .editor, app-fill, app-history, app-read-link, details, .issues, .card:has(.issues) { display: none !important; }
+  .print-only { display: block; }
+  body { background: var(--branco); }
+  main, main.wide { max-width: none; padding: 0; }
+  .grid-box { overflow: visible; max-height: none; border: 0; }
+  .grid { font-size: 9px; width: 100%; }
+  .grid button { display: block !important; min-width: 0; min-height: 0; font-size: 9px; }
+  .grid tbody th, .grid thead th { position: static; min-width: 0; }
+  .calendar button { display: flex !important; }
+}
