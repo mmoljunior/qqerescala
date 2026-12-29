@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- API de Minha escala e do link de leitura de um setor publicado.
 - Ajuste da escala publicada, registrado como exceção.
 - Publicação da escala por setor, com os erros barrando e os avisos pedindo confirmação.
 - Aviso, ao abrir um dia da escala, de que outra pessoa está editando.

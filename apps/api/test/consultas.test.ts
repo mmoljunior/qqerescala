@@ -120,6 +120,12 @@ describe('idas ao banco por requisição', () => {
     const publication = { setor_id: sector, confirmar_avisos: true };
     const published = await measure('POST', '/escalas/2027-03/publicar', { cookie, body: publication });
     expect(published.trips).toBeLessThanOrEqual(3);
+    const linked = await measure('POST', '/escalas/2027-03/link', { cookie, body: { setor_id: sector } });
+    expect([linked.status, linked.trips]).toEqual([201, 3]);
+    const view = await measure('GET', `/publica/${linked.data['token']}`);
+    expect([view.status, view.trips]).toEqual([200, 1]);
+    const mine = await measure('GET', '/minha-escala?mes=2027-03', { cookie });
+    expect([mine.status, mine.trips]).toEqual([200, 2]);
     const lock = { funcionario_id: person.data['id'], data: '2027-03-01' };
     const locked = await measure('POST', '/escalas/2027-03/bloqueio', { cookie, body: lock });
     expect([locked.status, locked.trips]).toEqual([204, 2]);

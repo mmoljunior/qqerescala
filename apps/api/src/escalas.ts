@@ -4,6 +4,7 @@ import { requireRole, requireSession } from './auth.ts';
 import { type Row, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { notFound } from './errors.ts';
+import { newToken, sha256 } from './security.ts';
 import { managedSectorsStatement, visiblePeople } from './visibilidade.ts';
 
 const DEFAULT_TOLERANCE_H = 6;
@@ -207,6 +208,34 @@ escalas.post('/:mes/publicar', async (c) => {
       ),
   ]);
   return c.json({ setores_publicados: [...data.setores_publicados, sector] });
+});
+
+/** Gera (ou revoga) o link de leitura de um setor publicado. Gerar outro cancela o anterior. */
+escalas.post('/:mes/link', async (c) => {
+  const session = c.get('session');
+  const db = c.env.DB;
+  const month = monthParam(c.req.param('mes'));
+  const body = (await c.req.json().catch(() => null)) as { revogar?: unknown } | null;
+  const r = new Reader(body);
+  const sector = r.text('setor_id', 40);
+  r.done();
+  const [managed, published] = await db.batch<Row>([
+    managedSectorsStatement(db, session),
+    publishedStatement(db, session.org_id, month),
+  ]);
+  if (!managed.results.some((s) => s['id'] === sector)) throw notFound();
+  if (!published.results.some((p) => p['setor_id'] === sector)) {
+    return c.json({ erro: 'Publique o setor antes de gerar o link.' }, 409);
+  }
+  const token = body?.revogar === true ? null : newToken();
+  await db
+    .prepare(
+      `UPDATE escala_setores SET token_leitura = ?1, atualizado_em = ?2
+       WHERE org_id = ?3 AND setor_id = ?4 AND escala_id = (SELECT id FROM escalas WHERE org_id = ?3 AND ano_mes = ?5)`,
+    )
+    .bind(token && (await sha256(token)), now(), session.org_id, sector, month)
+    .run();
+  return token ? c.json({ token }, 201) : c.body(null, 204);
 });
 
 /** Reserva o dia para quem abriu o editor, ou o libera com `soltar`. */
