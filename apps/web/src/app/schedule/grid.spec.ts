@@ -1,6 +1,6 @@
 import { validate } from '@qqerescala/regras';
 import { describe, expect, it } from 'vitest';
-import { type Schedule, applyCell, buildLines, describeCell, gaps } from './grid';
+import { type Schedule, applyCell, buildLines, describeCell, gaps, newWarnings } from './grid';
 
 const person = {
   id: 'ana', nome: 'Ana', funcao: 'Técnico', regime_id: null, fim_de_semana: 'sim' as const,
@@ -59,5 +59,24 @@ describe('célula que mudou', () => {
   it('descreve o que está gravado', () => {
     expect(describeCell(schedule, cell.alocacoes)).toBe('M (Clínica)');
     expect(describeCell(schedule, [])).toBe('folga');
+  });
+});
+
+describe('avisos de um ajuste', () => {
+  const published: Schedule = {
+    ...schedule,
+    setores_publicados: ['s1'],
+    coberturas: [{ setor_id: 's1', turno_id: 'm', tipo_dia: 'util', funcao: null, minimo: 1 }],
+  };
+  const kept = [{ turno_id: 'm', setor_id: 's1' }];
+
+  it('aponta só o que a mudança cria', () => {
+    expect(newWarnings(published, 'ana', '2027-01-04', [])).toEqual(['04/01: turno M com 0 de 1.']);
+    expect(newWarnings(published, 'ana', '2027-01-04', kept)).toEqual([]);
+    expect(newWarnings(published, 'ana', '2027-01-05', kept)).toEqual([]);
+  });
+
+  it('em rascunho não pede confirmação', () => {
+    expect(newWarnings({ ...published, setores_publicados: [] }, 'ana', '2027-01-04', [])).toEqual([]);
   });
 });

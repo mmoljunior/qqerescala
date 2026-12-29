@@ -107,6 +107,10 @@
     @if (editor(); as e) {
       <form class="card editor" (submit)="save($event)" aria-label="Turnos do dia">
         <b>{{ e.title }}</b>
+        @if (s.setores_publicados.length) {
+          <p>Em setor publicado, a mudança fica registrada como ajuste e só vale de hoje em diante.</p>
+        }
+        @if (failure(); as f) { <p class="error" role="alert">{{ f.erro }} {{ f.campos['alocacoes'] }}</p> }
         @if (lockedBy()) {
           <p class="warn" role="alert"><b>{{ lockedBy() }}</b> está editando este dia.</p>
           <button type="button" (click)="claim(e.person, e.date)">Tentar de novo</button>
@@ -142,9 +146,12 @@
         } @empty {
           <p>Folga.</p>
         }
+        @for (warning of pending(); track $index) {
+          <p class="warn" role="alert">Aviso: {{ warning }}</p>
+        }
         <div class="toolbar">
           <button type="button" (click)="add()">Adicionar turno</button>
-          <button class="primary" type="submit" [disabled]="busy()">Salvar</button>
+          <button class="primary" type="submit" [disabled]="busy()">{{ pending().length ? 'Salvar mesmo assim' : 'Salvar' }}</button>
         </div>
         </fieldset>
         <button type="button" (click)="close()">Fechar</button>

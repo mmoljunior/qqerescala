@@ -1,4 +1,4 @@
-import { type Allocation, type ScheduleData, type Violation, monthDays, shortDate, weekday } from '@qqerescala/regras';
+import { validate, type Allocation, type ScheduleData, type Violation, monthDays, shortDate, weekday } from '@qqerescala/regras';
 
 export interface Sector {
   id: string;
@@ -122,4 +122,30 @@ export function describeCell(schedule: Schedule, allocations: readonly Allocatio
   const code = (id: string) => schedule.turnos.find((t) => t.id === id)?.codigo ?? '?';
   const sector = (id: string) => schedule.setores.find((s) => s.id === id)?.nome ?? '?';
   return allocations.map((a) => `${code(a.turno_id)} (${sector(a.setor_id)})`).join(' e ') || 'folga';
+}
+
+/**
+ * Avisos (R7 a R10) que a mudança de um dia cria em setor publicado, para pedir confirmação.
+ * A carga do mês (R8) só conta quando passa a haver o aviso, porque o texto muda a cada turno.
+ */
+export function newWarnings(data: Schedule, person: string, date: string, entries: { turno_id: string; setor_id: string }[]): string[] {
+  const replaced = (a: Schedule['alocacoes'][number]) =>
+    a.funcionario_id === person && a.data === date && data.setores_geridos.includes(a.setor_id);
+  const same = (a: { turno_id: string; setor_id: string }, b: { turno_id: string; setor_id: string }) =>
+    a.turno_id === b.turno_id && a.setor_id === b.setor_id;
+  const old = data.alocacoes.filter(replaced);
+  const removed = old.filter((a) => !entries.some((e) => same(e, a)));
+  const added = entries.filter((e) => !old.some((a) => same(e, a)));
+  if (![...removed, ...added].some((e) => data.setores_publicados.includes(e.setor_id))) return [];
+
+  const warnings = (alocacoes: Schedule['alocacoes']) => validate({ ...data, alocacoes }).filter((v) => v.severidade === 'aviso');
+  const id = (v: Violation) => (v.regra === 'R8' ? `R8|${v.funcionario_id}` : v.mensagem);
+  const before = new Set(warnings(data.alocacoes).map(id));
+  return warnings([
+    ...data.alocacoes.filter((a) => !replaced(a)),
+    ...entries.map((e) => ({ funcionario_id: person, data: date, ...e })),
+  ])
+    // Falta de cobertura só preocupa no setor de onde alguém saiu.
+    .filter((v) => !before.has(id(v)) && (v.regra !== 'R9' || removed.some((e) => e.setor_id === v.setor_id)))
+    .map((v) => v.mensagem);
 }

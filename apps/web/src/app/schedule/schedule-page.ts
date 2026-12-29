@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, s
 import { type Violation, sectorViolations, shortDate, validate } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, toFailure } from '../core/session';
-import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key } from './grid';
+import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key, newWarnings } from './grid';
 
 interface Entry {
   turno_id: string;
@@ -43,6 +43,8 @@ export class SchedulePage implements OnDestroy {
   readonly lockedBy = signal('');
   /** Aberta a confirmação de publicação. */
   readonly publishing = signal(false);
+  /** Avisos que o ajuste criaria; salvar de novo confirma. */
+  readonly pending = signal<string[]>([]);
   readonly placeholders = [0, 1, 2, 3, 4, 5];
 
   readonly violations = computed<Violation[]>(() => {
@@ -184,6 +186,7 @@ export class SchedulePage implements OnDestroy {
     this.failure.set(null);
     this.publishing.set(false);
     this.conflict.set('');
+    this.pending.set([]);
     this.release();
     this.lockedBy.set('');
     const entries = data.alocacoes
@@ -227,18 +230,21 @@ export class SchedulePage implements OnDestroy {
   add(): void {
     const editor = this.editor();
     if (!editor?.shifts.length || !editor.sectors.length) return;
+    this.pending.set([]);
     const sector = editor.sectors.find((s) => s.id === this.sector()) ?? editor.sectors[0];
     const shift = editor.shifts.find((t) => !editor.entries.some((e) => e.turno_id === t.id)) ?? editor.shifts[0];
     this.editing.update((e) => e && { ...e, entries: [...e.entries, { turno_id: shift.id, setor_id: sector.id }] });
   }
 
   change(index: number, field: keyof Entry, value: string): void {
+    this.pending.set([]);
     this.editing.update(
       (e) => e && { ...e, entries: e.entries.map((entry, i) => (i === index ? { ...entry, [field]: value } : entry)) },
     );
   }
 
   remove(index: number): void {
+    this.pending.set([]);
     this.editing.update((e) => e && { ...e, entries: e.entries.filter((_, i) => i !== index) });
   }
 
@@ -247,6 +253,11 @@ export class SchedulePage implements OnDestroy {
     const open = this.editing();
     const data = this.schedule();
     if (!open || !data) return;
+    if (!this.pending().length) {
+      const warnings = newWarnings(data, open.person, open.date, open.entries);
+      this.pending.set(warnings);
+      if (warnings.length) return;
+    }
     this.busy.set(true);
     this.failure.set(null);
     this.conflict.set('');

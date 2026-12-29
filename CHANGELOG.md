@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- Ajuste da escala publicada, registrado como exceção.
 - Publicação da escala por setor, com os erros barrando e os avisos pedindo confirmação.
 - Aviso, ao abrir um dia da escala, de que outra pessoa está editando.
 - Tela Escala com a grade mensal em rascunho, erros e avisos, e cadastros de coberturas, feriados e indisponibilidades.

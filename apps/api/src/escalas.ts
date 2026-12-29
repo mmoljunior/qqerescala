@@ -1,4 +1,4 @@
-import { Reader, type ScheduleData, addDays, isMonth, monthDays, sectorViolations } from '@qqerescala/regras';
+import { Reader, type ScheduleData, addDays, isMonth, monthDays, sectorViolations, validate } from '@qqerescala/regras';
 import { Hono } from 'hono';
 import { requireRole, requireSession } from './auth.ts';
 import { type Row, newId, now } from './db.ts';
@@ -283,6 +283,27 @@ const cellBody = (person: string, date: string, version: D1Result<Row>, allocati
 
 const stale = 'Alguém gravou antes. Confira o dia e tente de novo.';
 
+/** A data de hoje no fuso da organização. */
+const today = (timeZone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
+
+type Entry = { turno_id: string; setor_id: string };
+const sameEntry = (a: Entry, b: Row): boolean => a.turno_id === b['turno_id'] && a.setor_id === b['setor_id'];
+
+/**
+ * Erros (R1 a R6) que os turnos acrescentados criam. Compara a pessoa com e sem eles, para um problema
+ * que já existia não impedir a correção.
+ */
+function newErrors(data: ScheduleData, added: ScheduleData['alocacoes']): string[] {
+  const errors = (alocacoes: ScheduleData['alocacoes']) =>
+    validate({ ...data, alocacoes }).filter((v) => v.severidade === 'erro').map((v) => v.mensagem);
+  const before = errors(data.alocacoes);
+  return errors([...data.alocacoes, ...added]).filter((message) => {
+    const known = before.indexOf(message);
+    if (known >= 0) before.splice(known, 1);
+    return known < 0;
+  });
+}
+
 /** Substitui os turnos de uma pessoa num dia, só nos setores que quem grava administra. */
 escalas.put('/:mes/celula', async (c) => {
   const session = c.get('session');
@@ -300,12 +321,53 @@ escalas.put('/:mes/celula', async (c) => {
   });
 
   const scheduleOf = [session.org_id, month] as const;
-  const [schedules, people, links, sectors, shifts, locks, version, current] = await db.batch<Row>([
-    db.prepare('SELECT id FROM escalas WHERE org_id = ? AND ano_mes = ?').bind(...scheduleOf),
-    db.prepare('SELECT escalavel FROM funcionarios WHERE id = ? AND org_id = ? AND ativo = 1').bind(person, session.org_id),
+  const days = monthDays(month);
+  const [first, last] = [days[0], days[days.length - 1]];
+  const regimeOf = 'SELECT regime_id FROM funcionarios WHERE id = ? AND org_id = ?';
+  const [
+    schedules, people, links, sectors, shifts, published, regimes, regimeShifts, history, holidays, absences, locks, version, current,
+  ] = await db.batch<Row>([
+    db
+      .prepare(
+        `SELECT s.id, s.fechada_em, o.fuso, o.config FROM escalas s JOIN organizacoes o ON o.id = s.org_id
+         WHERE s.org_id = ? AND s.ano_mes = ?`,
+      )
+      .bind(...scheduleOf),
+    db
+      .prepare(
+        `SELECT id, nome, funcao, regime_id, fim_de_semana, max_fds_mes, plantoes_mes, escalavel
+         FROM funcionarios WHERE id = ? AND org_id = ? AND ativo = 1`,
+      )
+      .bind(person, session.org_id),
     db.prepare('SELECT setor_id FROM vinculos WHERE funcionario_id = ? AND org_id = ?').bind(person, session.org_id),
     managedSectorsStatement(db, session),
-    db.prepare('SELECT id FROM turnos WHERE org_id = ? AND ativo = 1').bind(session.org_id),
+    db.prepare('SELECT id, codigo, inicio, duracao_min, ativo FROM turnos WHERE org_id = ?').bind(session.org_id),
+    publishedStatement(db, session.org_id, month),
+    db
+      .prepare(
+        `SELECT id, tipo, horas_dia_min, max_dia_min, plantoes_mes, descanso_min_h, max_dias_seguidos
+         FROM regimes WHERE org_id = ? AND id = (${regimeOf})`,
+      )
+      .bind(session.org_id, person, session.org_id),
+    db
+      .prepare(`SELECT turno_id FROM regime_turnos WHERE org_id = ? AND regime_id = (${regimeOf})`)
+      .bind(session.org_id, person, session.org_id),
+    db
+      .prepare(
+        `SELECT a.funcionario_id, a.data, a.turno_id, a.setor_id, e.tipo AS excecao
+         FROM alocacoes a LEFT JOIN excecoes e ON e.id = a.excecao_id
+         WHERE a.org_id = ? AND a.funcionario_id = ? AND a.data BETWEEN ? AND ? AND a.encerrada_por IS NULL`,
+      )
+      .bind(session.org_id, person, addDays(first, -31), last),
+    db
+      .prepare('SELECT data FROM feriados WHERE org_id = ? AND ativo = 1 AND data BETWEEN ? AND ?')
+      .bind(session.org_id, first, last),
+    db
+      .prepare(
+        `SELECT funcionario_id, tipo, data_ini, data_fim, status FROM indisponibilidades
+         WHERE org_id = ? AND funcionario_id = ? AND ativo = 1 AND status <> 'recusada' AND data_fim >= ? AND data_ini <= ?`,
+      )
+      .bind(session.org_id, person, first, last),
     db
       .prepare(
         `SELECT f.nome FROM bloqueios b JOIN funcionarios f ON f.id = b.autor_id
@@ -314,8 +376,10 @@ escalas.put('/:mes/celula', async (c) => {
       .bind(session.org_id, person, date, session.id, Date.now()),
     ...cellStatements(db, scheduleOf, person, date),
   ]);
-  const scheduleId = schedules.results[0]?.['id'] as string | undefined;
-  if (!scheduleId) throw notFound();
+  const schedule = schedules.results[0];
+  if (!schedule) throw notFound();
+  const scheduleId = String(schedule['id']);
+  if (schedule['fechada_em']) return c.json({ erro: 'O mês está fechado.' }, 409);
 
   const found = people.results[0];
   if (!found) r.fail('funcionario_id', 'Pessoa inválida.');
@@ -325,7 +389,7 @@ escalas.put('/:mes/celula', async (c) => {
   // O gestor só mexe em quem trabalha num setor dele.
   if (session.perfil !== 'admin' && !managed.some((s) => linked.has(s))) throw notFound();
 
-  const known = new Set(shifts.results.map((s) => s['id']));
+  const known = new Set(shifts.results.filter((s) => s['ativo']).map((s) => s['id']));
   if (entries.some((e) => !known.has(e.turno_id))) r.fail('alocacoes', 'Turno inválido.');
   if (entries.some((e) => !managed.includes(e.setor_id))) r.fail('alocacoes', 'Setor fora da sua gestão.');
   // Em rascunho, alocar sem vínculo é remanejamento, que só existe depois de publicada.
@@ -342,7 +406,39 @@ escalas.put('/:mes/celula', async (c) => {
   if (previous !== seen) return c.json({ erro: stale, celula: cellBody(person, date, version, current) }, 409);
   const stamp = now(previous ?? undefined);
 
-  const marks = managed.map(() => '?').join(',') || 'NULL';
+  // Só o que mudou é gravado: o que continua igual fica como está.
+  const mine = current.results.filter((a) => managed.includes(String(a['setor_id'])));
+  const removed = mine.filter((a) => !entries.some((e) => sameEntry(e, a)));
+  const added = entries.filter((e) => !mine.some((a) => sameEntry(e, a)));
+  const isPublished = new Set(published.results.map((p) => p['setor_id']));
+  const adjusts = [...removed, ...added].some((e) => isPublished.has((e as Row)['setor_id']));
+
+  if (adjusts) {
+    if (date < today(String(schedule['fuso']))) r.fail('alocacoes', 'Escala publicada: só muda de hoje em diante.');
+    r.done();
+    const settings = JSON.parse(String(schedule['config'] ?? '{}')) as { tolerancia_h?: number; feriado_fds?: boolean };
+    const kept = history.results.filter(
+      (a) => !(a['data'] === date && removed.some((x) => x['turno_id'] === a['turno_id'] && x['setor_id'] === a['setor_id'])),
+    );
+    const data = {
+      ano_mes: month,
+      tolerancia_h: settings.tolerancia_h ?? DEFAULT_TOLERANCE_H,
+      feriado_fds: settings.feriado_fds ?? false,
+      feriados: holidays.results.map((h) => h['data']),
+      turnos: shifts.results,
+      regimes: regimes.results.map((x) => ({ ...x, turnos: regimeShifts.results.map((t) => t['turno_id']) })),
+      pessoas: [{ ...found, setores: [...linked].map(String) }],
+      alocacoes: kept.filter((a) => String(a['data']) >= first).map((a) => ({ ...a, remanejado: a['excecao'] === 'remanejamento' })),
+      anteriores: kept.filter((a) => String(a['data']) < first),
+      indisponibilidades: absences.results,
+      coberturas: [],
+    } as unknown as ScheduleData;
+    const errors = newErrors(data, added.map((e) => ({ funcionario_id: person, data: date, ...e })));
+    if (errors.length) r.fail('alocacoes', errors.join(' '));
+    r.done();
+  }
+  const exception = adjusts ? newId() : null;
+
   const key = [scheduleId, person, date] as const;
   // A primeira instrução só grava se a célula não mudou; as demais dependem do novo carimbo.
   const guard = 'EXISTS (SELECT 1 FROM celulas WHERE escala_id = ? AND funcionario_id = ? AND data = ? AND atualizado_em = ?)';
@@ -356,21 +452,37 @@ escalas.put('/:mes/celula', async (c) => {
            VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
         )
         .bind(session.org_id, ...key, stamp, stamp);
+  const active = 'escala_id = ? AND funcionario_id = ? AND data = ? AND turno_id = ? AND encerrada_por IS NULL';
   const results = await db.batch<Row>([
     claim,
-    db
-      .prepare(
-        `DELETE FROM alocacoes WHERE escala_id = ? AND funcionario_id = ? AND data = ? AND encerrada_por IS NULL
-         AND setor_id IN (${marks}) AND ${guard}`,
-      )
-      .bind(...key, ...managed, ...key, stamp),
-    ...entries.map((e) =>
+    ...(exception
+      ? [
+          db
+            .prepare(
+              `INSERT INTO excecoes (id, org_id, escala_id, tipo, autor_id, criado_em, atualizado_em)
+               SELECT ?, ?, ?, 'ajuste', ?, ?, ? WHERE ${guard}`,
+            )
+            .bind(exception, session.org_id, scheduleId, session.id, stamp, stamp, ...key, stamp),
+        ]
+      : []),
+    // Em setor publicado a alocação é encerrada; em rascunho, apagada.
+    ...removed.map((a) =>
+      isPublished.has(a['setor_id'])
+        ? db
+            .prepare(`UPDATE alocacoes SET encerrada_por = ?, atualizado_em = ? WHERE ${active} AND ${guard}`)
+            .bind(exception, stamp, ...key, a['turno_id'], ...key, stamp)
+        : db.prepare(`DELETE FROM alocacoes WHERE ${active} AND ${guard}`).bind(...key, a['turno_id'], ...key, stamp),
+    ),
+    ...added.map((e) =>
       db
         .prepare(
-          `INSERT INTO alocacoes (id, org_id, escala_id, funcionario_id, data, turno_id, setor_id, criado_em, atualizado_em)
-           SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}`,
+          `INSERT INTO alocacoes (id, org_id, escala_id, funcionario_id, data, turno_id, setor_id, excecao_id, criado_em, atualizado_em)
+           SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}`,
         )
-        .bind(newId(), session.org_id, ...key, e.turno_id, e.setor_id, stamp, stamp, ...key, stamp),
+        .bind(
+          newId(), session.org_id, ...key, e.turno_id, e.setor_id,
+          isPublished.has(e.setor_id) ? exception : null, stamp, stamp, ...key, stamp,
+        ),
     ),
     db
       .prepare('DELETE FROM bloqueios WHERE org_id = ? AND funcionario_id = ? AND data = ? AND autor_id = ?')
