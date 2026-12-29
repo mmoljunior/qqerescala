@@ -35,6 +35,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- `docs/arquitetura.md`, README e pendências atualizados com a entrega 2.2a.
 - `docs/analises/escala-2.2a-plano.md`: plano da entrega 2.2a (aviso de dia em edição, publicação por setor e ajuste), com o ajuste trazido para a 2.2.
 - `docs/arquitetura.md`, desenho da escala, README e pendências atualizados com a entrega 2.1.
 - `docs/analises/escala-2.1-plano.md`: plano de implementação da entrega 2.1.

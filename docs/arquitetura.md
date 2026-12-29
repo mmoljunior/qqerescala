@@ -1,6 +1,6 @@
 # Arquitetura
 
-Um Worker da Cloudflare atende `/api/*` (Hono, em `apps/api`) e serve o PWA (Angular, em `apps/web`) como estático. Os dados ficam num banco D1. `packages/regras` é usado pelos dois lados: validação de entrada e, na escala, a função `validate` (R1 a R10), que hoje roda no app a cada alteração.
+Um Worker da Cloudflare atende `/api/*` (Hono, em `apps/api`) e serve o PWA (Angular, em `apps/web`) como estático. Os dados ficam num banco D1. `packages/regras` é usado pelos dois lados: validação de entrada e, na escala, a função `validate` (R1 a R10), que roda no app a cada alteração e no Worker ao publicar e ao ajustar.
 
 ## Autenticação
 
@@ -27,8 +27,10 @@ O Worker tira `org_id` e perfil da sessão. Perfis: `admin` (tudo), `gestor` (l�
 | `/api/indisponibilidades` | GET; POST e PUT `/:id` | admin e gestor (própria equipe) |
 | `/api/escalas` | POST `{ ano_mes }`; GET `/:mes` | admin e gestor |
 | `/api/escalas/:mes/celula` | PUT | admin e gestor (setores que administra) |
+| `/api/escalas/:mes/bloqueio` | POST `{ funcionario_id, data, soltar? }` | admin e gestor |
+| `/api/escalas/:mes/publicar` | POST `{ setor_id, confirmar_avisos }` | admin e gestor (setores que administra) |
 
-Gravações exigem `Content-Type: application/json`; o `PUT` envia o `atualizado_em` lido. Erros: `{ "erro": "...", "campos": { } }` com 400, 401, 403, 404, 409, 415 ou 429.
+Gravações exigem `Content-Type: application/json`; o `PUT` envia o `atualizado_em` lido. Erros: `{ "erro": "...", "campos": { } }` com 400, 401, 403, 404, 409, 415, 422, 423 ou 429.
 
 ## Dados
 
@@ -36,4 +38,8 @@ Migrations em `packages/db/migrations`. Nada é apagado nos cadastros, só inati
 
 ## Escala
 
-`0002_escala.sql` cria `coberturas`, `feriados`, `indisponibilidades`, `escalas`, `escala_setores`, `alocacoes`, `excecoes` e `celulas`. `GET /api/escalas/:mes` devolve numa resposta tudo o que a grade e as regras usam. A gravação substitui os turnos de uma pessoa num dia; `celulas` guarda a versão de cada pessoa × dia, e quem grava sobre uma versão antiga recebe 409. Em rascunho o Worker recusa só dado inválido; erro de regra fica marcado e vai impedir a publicação (entrega 2.2).
+`0002_escala.sql` cria `coberturas`, `feriados`, `indisponibilidades`, `escalas`, `escala_setores`, `alocacoes`, `excecoes` e `celulas`. `GET /api/escalas/:mes` devolve numa resposta tudo o que a grade e as regras usam. A gravação substitui os turnos de uma pessoa num dia; `celulas` guarda a versão de cada pessoa × dia, e quem grava sobre uma versão antiga recebe 409. Em rascunho o Worker recusa só dado inválido; erro de regra fica marcado e impede a publicação.
+
+- **Dia em edição:** ao abrir o editor, o app pede o `bloqueio` (tabela `bloqueios`, migration `0003`). Quem chega depois recebe 423 com o nome de quem está editando, e a gravação também responde 423. A reserva vence em 3 minutos e é liberada ao salvar ou fechar. Não há consulta periódica.
+- **Publicação:** por setor. O Worker valida com `sectorViolations`: erro responde 422, aviso sem `confirmar_avisos` responde 409. `GET /:mes` devolve `setores_publicados`.
+- **Ajuste:** em setor publicado, a gravação não apaga. A exceção `ajuste` encerra a alocação (`encerrada_por`) e cria a nova (`excecao_id`). Só vale de hoje em diante, no fuso da organização; erro novo de R1 a R6 responde 400. Os avisos que a mudança cria são confirmados na tela.

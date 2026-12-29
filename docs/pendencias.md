@@ -24,9 +24,17 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Porte-alvo: 5 a 60 funcionários e até 8 setores.
 - Nome e identidade visual definitivos: o protótipo usa identidade provisória, sem logo.
 
+## Escala (entrega 2.2a)
+
+- Não há como ver nem desfazer um ajuste, e a célula ajustada não é marcada (entrega 2.3).
+- O ajuste não confere o descanso com os turnos do mês seguinte.
+- Os avisos de um ajuste são confirmados só na tela; o Worker não os exige.
+- Quem fecha o navegador sem fechar o editor segura o dia por até 3 minutos.
+- Um setor publicado não volta para rascunho.
+- UX e performance: conferido no navegador local em 360, 768 e 1440 px, com 60 pessoas e no máximo 3 idas ao D1. Não verificado: celular real, rede lenta, contraste, Lighthouse e Cloudflare.
+
 ## Escala (entrega 2.1)
 
-- Validar no Worker ao publicar (entrega 2.2).
 - Promover aviso a erro, e tela para a tolerância de carga e o feriado como fim de semana.
 - Cobertura: decidir se um turno D (07–19) conta como M e T.
 - Grade sem virtualização de linhas e colunas; com 60 pessoas abre em ~200 ms no ambiente local.
@@ -48,9 +56,8 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
 1. Confirmar as regras de trocas e férias.
-2. Executar o [plano da entrega 2.2a](analises/escala-2.2a-plano.md) (aviso de edição, publicação e ajuste).
-3. Plano e execução da entrega 2.2b (Minha escala, link de leitura e offline) do [desenho da escala](analises/escala.md).
-4. Entrega 2.3 (falta, remanejamento e delegação).
+2. Plano e execução da entrega 2.2b (Minha escala, link de leitura e offline) do [desenho da escala](analises/escala.md).
+3. Entrega 2.3 (falta, remanejamento e delegação).
 
 ## Checklists
 

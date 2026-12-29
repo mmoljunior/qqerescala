@@ -2,7 +2,7 @@
 
 PWA para montar e consultar a **escala mensal diária de funcionários**, organizada por setor, carga horária e regime. A gestão monta a escala (com sugestão automática e validação de regras); o funcionário consulta, pede trocas, folgas e férias. Funciona no celular e no PC; a consulta funciona offline.
 
-> Status: **base pronta** (login, perfis e cadastros) e **escala em rascunho** (grade mensal com as regras R1 a R10); publicação e consulta vêm a seguir. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
+> Status: **base pronta** (login, perfis e cadastros) e **escala** (grade mensal com as regras R1 a R10, publicação por setor e ajuste registrado depois de publicada); a consulta pela equipe vem a seguir. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
 
 ## Documentação
 
