@@ -1,5 +1,6 @@
 import { Reader, ROLES, WEEKEND, initials } from '@qqerescala/regras';
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { requireRole, requireSession } from './auth.ts';
 import { type Row, allOwned, countOwned, historyStatement, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
@@ -255,4 +256,26 @@ funcionarios.post('/:id/senha', requireRole('admin'), async (c) => {
     historyStatement(db, { table: 'funcionarios', id, session, action: 'senha', before: null, after: null, stamp }),
   ]);
   return c.json({ senha_inicial: senha, atualizado_em: stamp });
+});
+
+funcionarios.post('/:id/mfa/zerar', requireRole('admin'), async (c) => {
+  const session = c.get('session');
+  const db = c.env.DB;
+  const id = c.req.param('id') ?? '';
+  if (id === session.id) throw new HTTPException(400, { message: 'Peça a outro administrador ou use um código de reserva.' });
+  const [person] = await read(db, session, id);
+  if (!person) throw notFound();
+  const stamp = now();
+  await db.batch([
+    db.prepare('DELETE FROM mfa WHERE funcionario_id = ? AND org_id = ?').bind(id, session.org_id),
+    db.prepare('DELETE FROM sessoes WHERE funcionario_id = ? AND org_id = ?').bind(id, session.org_id),
+    db.prepare('DELETE FROM tentativas_login WHERE chave = ?').bind(`mfa:${id}`),
+    db
+      .prepare(
+        `INSERT INTO historico (id, org_id, autor_id, entidade, entidade_id, acao, criado_em, atualizado_em)
+         VALUES (?, ?, ?, 'funcionarios', ?, 'mfa_zerar', ?, ?)`,
+      )
+      .bind(newId(), session.org_id, session.id, id, stamp, stamp),
+  ]);
+  return c.body(null, 204);
 });

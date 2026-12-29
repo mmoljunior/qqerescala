@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import app from '../src/index.ts';
 import { totpCode, totpStep } from '../src/totp.ts';
-import { MFA_SECRET, PASSWORD, seedOrg, seedSector, seedSession, seedUser } from './helpers.ts';
+import { MFA_SECRET, PASSWORD, login, seedOrg, seedSector, seedSession, seedUser } from './helpers.ts';
 
 /** Conta as idas ao D1: cada `first`, `all`, `run` ou `batch` é uma viagem. */
 function counter(real: D1Database) {
@@ -171,5 +171,24 @@ describe('idas ao banco por requisição', () => {
       atualizado_em: saved.data['atualizado_em'],
       alocacoes: [expect.objectContaining({ turno_id: shift.data['id'] })],
     });
+  });
+
+  it('MFA: iniciar em 2; ativar, desativar e zerar em 3', async () => {
+    const { org, ip } = await seedOrg();
+    const user = await seedUser(org, 'funcionario');
+    const cookie = await login(user.matricula, ip);
+    const started = await measure('POST', '/auth/mfa/iniciar', { cookie, body: {} });
+    expect([started.status, started.trips]).toEqual([200, 2]);
+    const codigo = await totpCode(String(started.data['chave']), totpStep());
+    const activated = await measure('POST', '/auth/mfa/ativar', { cookie, body: { codigo } });
+    expect([activated.status, activated.trips]).toEqual([200, 3]);
+    const [backup] = activated.data['codigos'] as string[];
+    const disabled = await measure('POST', '/auth/mfa/desativar', { cookie, body: { codigo: backup } });
+    expect([disabled.status, disabled.trips]).toEqual([204, 3]);
+
+    const admin = await seedSession('admin');
+    const target = await seedUser(admin.org, 'gestor');
+    const reset = await measure('POST', `/funcionarios/${target.id}/mfa/zerar`, { cookie: admin.cookie, body: {} });
+    expect([reset.status, reset.trips]).toEqual([204, 3]);
   });
 });

@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { link, scheduleScenario } from './cenario.ts';
-import { call, json, login, seedSector, seedUser } from './helpers.ts';
+import { call, enableMfa, json, login, seedSector, seedUser } from './helpers.ts';
 
 async function setup() {
   const s = await scheduleScenario();
@@ -11,6 +11,7 @@ async function setup() {
   const gestor = await login(manager.matricula, s.ip);
   const stand = await seedUser(s.org, 'funcionario');
   const substitute = await login(stand.matricula, s.ip);
+  await enableMfa(s.org, stand.id);
   const delegate = (cookie = gestor, extra: object = {}) =>
     call('/delegacoes', {
       method: 'POST', cookie,
@@ -21,6 +22,15 @@ async function setup() {
 }
 
 describe('gestão temporária', () => {
+  it('o substituto sem MFA não entra na gestão, mas continua vendo a própria escala', async () => {
+    const s = await setup();
+    await s.delegate();
+    await env.DB.prepare('DELETE FROM mfa WHERE funcionario_id = ?').bind(s.stand.id).run();
+    expect((await s.month()).status).toBe(403);
+    expect((await call('/minha-escala?mes=2027-01', { cookie: s.substitute })).status).toBe(200);
+    expect(await json(await call('/auth/eu', { cookie: s.substitute }))).toMatchObject({ ativar_mfa: true });
+  });
+
   it('dá acesso aos setores delegados dentro do prazo e marca em nome de quem', async () => {
     const s = await setup();
     expect((await s.month()).status).toBe(403);

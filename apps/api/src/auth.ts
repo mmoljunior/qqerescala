@@ -69,6 +69,8 @@ export const requireSession = sessionGuard(false);
 /** Para quem ainda está com o código por informar: só `eu`, `logout` e a conferência. */
 export const requireAnySession = sessionGuard(true);
 
+const needsMfa = () => new HTTPException(403, { message: 'Ative a verificação em duas etapas para continuar.' });
+
 /** Telas de escala: administrador, gestor ou quem está substituindo hoje. */
 export const requireManager = createMiddleware<AppContext>(async (c, next) => {
   const session = c.get('session');
@@ -76,6 +78,7 @@ export const requireManager = createMiddleware<AppContext>(async (c, next) => {
   if (session.perfil === 'funcionario' && !Object.keys(session.delegados).length) {
     throw new HTTPException(403, { message: 'Você não tem permissão.' });
   }
+  if (!session.mfa_ativo) throw needsMfa();
   await next();
 });
 
@@ -85,6 +88,7 @@ export const requireRole = (...roles: Role[]) =>
     const session = c.get('session');
     if (session.trocar_senha) throw new HTTPException(403, { message: 'Troque a senha inicial para continuar.' });
     if (!roles.includes(session.perfil)) throw new HTTPException(403, { message: 'Você não tem permissão.' });
+    if (session.perfil !== 'funcionario' && !session.mfa_ativo) throw needsMfa();
     await next();
   });
 
