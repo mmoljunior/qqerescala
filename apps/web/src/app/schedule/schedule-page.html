@@ -4,7 +4,7 @@
     <label>Mês <input type="month" [value]="month()" (change)="pickMonth($any($event.target).value)" /></label>
     @if (schedule(); as s) {
       <label>Setor
-        <select (change)="sector.set($any($event.target).value)">
+        <select (change)="pickSector($any($event.target).value)">
           <option value="" [selected]="!sector()">Todos</option>
           @for (option of s.setores; track option.id) {
             @if (s.setores_geridos.includes(option.id)) {
@@ -17,6 +17,16 @@
         {{ errors() }} {{ errors() === 1 ? 'erro' : 'erros' }},
         {{ shown().length - errors() }} {{ shown().length - errors() === 1 ? 'aviso' : 'avisos' }}
       </p>
+      @if (publication(); as p) {
+        @if (p.published) {
+          <p class="ok">Publicada</p>
+        } @else {
+          <p>Rascunho</p>
+          @if (editable()) {
+            <button type="button" (click)="askPublication()">Publicar setor</button>
+          }
+        }
+      }
     }
   </div>
 
@@ -31,6 +41,28 @@
       <p>Ainda não há escala neste mês.</p>
       <button class="primary" type="button" [disabled]="busy()" (click)="create()">Criar escala</button>
     </div>
+  }
+
+  @if (publishing() && publication(); as p) {
+    <section class="card" aria-label="Publicar setor">
+      <b>Publicar {{ p.name }}</b>
+      @if (p.errors) {
+        <p class="error" role="alert">
+          Corrija {{ p.errors === 1 ? '1 erro' : p.errors + ' erros' }} antes de publicar.
+        </p>
+      } @else {
+        @if (p.warnings) {
+          <p class="warn">
+            Há {{ p.warnings === 1 ? '1 aviso' : p.warnings + ' avisos' }}. Confira a lista abaixo da grade.
+          </p>
+        }
+        <p>Depois de publicada, cada mudança fica registrada como ajuste.</p>
+      }
+      <div class="toolbar">
+        <button class="primary" type="button" [disabled]="busy() || !!p.errors" (click)="publish()">Confirmar publicação</button>
+        <button type="button" (click)="publishing.set(false)">Cancelar</button>
+      </div>
+    </section>
   }
 
   @if (schedule(); as s) {

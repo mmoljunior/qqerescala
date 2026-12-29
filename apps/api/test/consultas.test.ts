@@ -117,6 +117,9 @@ describe('idas ao banco por requisição', () => {
       funcionario_id: person.data['id'], data: '2027-03-01', visto: null,
       alocacoes: [{ turno_id: shift.data['id'], setor_id: sector }],
     };
+    const publication = { setor_id: sector, confirmar_avisos: true };
+    const published = await measure('POST', '/escalas/2027-03/publicar', { cookie, body: publication });
+    expect(published.trips).toBeLessThanOrEqual(3);
     const lock = { funcionario_id: person.data['id'], data: '2027-03-01' };
     const locked = await measure('POST', '/escalas/2027-03/bloqueio', { cookie, body: lock });
     expect([locked.status, locked.trips]).toEqual([204, 2]);

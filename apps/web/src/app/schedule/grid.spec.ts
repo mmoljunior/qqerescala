@@ -9,7 +9,7 @@ const person = {
 
 const schedule: Schedule = {
   id: 'e', fechada: false, ano_mes: '2027-01', tolerancia_h: 6, feriado_fds: false, feriados: [],
-  setores: [{ id: 's1', nome: 'Clínica' }], setores_geridos: ['s1'], celulas: [],
+  setores: [{ id: 's1', nome: 'Clínica' }], setores_geridos: ['s1'], setores_publicados: [], celulas: [],
   turnos: [{ id: 'm', codigo: 'M', inicio: '07:00', duracao_min: 360 }],
   regimes: [], pessoas: [person, { ...person, id: 'bia', nome: 'Bia', setores: ['s2'] }],
   alocacoes: [{ funcionario_id: 'ana', data: '2027-01-04', turno_id: 'm', setor_id: 's1' }],

@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, signal } from '@angular/core';
-import { type Violation, shortDate, validate } from '@qqerescala/regras';
+import { type Violation, sectorViolations, shortDate, validate } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, toFailure } from '../core/session';
 import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key } from './grid';
@@ -41,6 +41,8 @@ export class SchedulePage implements OnDestroy {
   readonly conflict = signal('');
   /** Nome de quem está editando o dia aberto; enquanto houver, o formulário fica travado. */
   readonly lockedBy = signal('');
+  /** Aberta a confirmação de publicação. */
+  readonly publishing = signal(false);
   readonly placeholders = [0, 1, 2, 3, 4, 5];
 
   readonly violations = computed<Violation[]>(() => {
@@ -62,6 +64,20 @@ export class SchedulePage implements OnDestroy {
     return data ? buildLines(data, this.violations(), this.sector()) : [];
   });
   readonly gaps = computed(() => gaps(this.month(), this.violations(), this.sector()));
+
+  readonly publication = computed(() => {
+    const data = this.schedule();
+    const sector = this.sector();
+    if (!data || !sector) return null;
+    const found = sectorViolations(data, sector, this.violations());
+    const errors = found.filter((v) => v.severidade === 'erro').length;
+    return {
+      name: data.setores.find((s) => s.id === sector)?.nome ?? '',
+      published: data.setores_publicados.includes(sector),
+      errors,
+      warnings: found.length - errors,
+    };
+  });
 
   readonly editable = computed(() => !!this.schedule() && !this.schedule()!.fechada);
   readonly editor = computed(() => {
@@ -111,10 +127,41 @@ export class SchedulePage implements OnDestroy {
     if (!data.setores_geridos.includes(this.sector())) this.sector.set(data.setores_geridos[0] ?? '');
   }
 
+  pickSector(value: string): void {
+    this.publishing.set(false);
+    this.sector.set(value);
+  }
+
+  askPublication(): void {
+    this.close();
+    this.failure.set(null);
+    this.publishing.set(true);
+  }
+
+  async publish(): Promise<void> {
+    this.busy.set(true);
+    this.failure.set(null);
+    try {
+      const done = await firstValueFrom(
+        this.http.post<{ setores_publicados: string[] }>(`/api/escalas/${this.month()}/publicar`, {
+          setor_id: this.sector(),
+          confirmar_avisos: true,
+        }),
+      );
+      this.schedule.update((s) => s && { ...s, ...done });
+      this.publishing.set(false);
+    } catch (error) {
+      this.failure.set(toFailure(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   pickMonth(value: string): void {
     if (!value) return;
     this.release();
     this.editing.set(null);
+    this.publishing.set(false);
     this.month.set(value);
     void this.load();
   }
@@ -135,6 +182,7 @@ export class SchedulePage implements OnDestroy {
     const data = this.schedule();
     if (!data || !this.editable()) return;
     this.failure.set(null);
+    this.publishing.set(false);
     this.conflict.set('');
     this.release();
     this.lockedBy.set('');

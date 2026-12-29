@@ -17,6 +17,7 @@ export interface Schedule extends ScheduleData {
   fechada: boolean;
   setores: Sector[];
   setores_geridos: string[];
+  setores_publicados: string[];
   celulas: CellVersion[];
 }
 

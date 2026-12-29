@@ -163,6 +163,20 @@ export function validate(data: ScheduleData): Violation[] {
   return found;
 }
 
+/**
+ * O que pesa na publicação de um setor: a cobertura dele, os problemas nos turnos dele ou em dia em que
+ * a pessoa trabalha nele, e os do mês de quem é do setor.
+ */
+export function sectorViolations(data: ScheduleData, sector: string, found: readonly Violation[] = validate(data)): Violation[] {
+  const there = new Set(data.alocacoes.filter((a) => a.setor_id === sector).map((a) => `${a.funcionario_id}|${a.data}`));
+  const members = new Set(data.pessoas.filter((p) => p.setores.includes(sector)).map((p) => p.id));
+  return found.filter((v) => {
+    if (v.setor_id === sector) return true;
+    if (!v.funcionario_id) return false;
+    return v.data ? there.has(`${v.funcionario_id}|${v.data}`) : members.has(v.funcionario_id);
+  });
+}
+
 type Add = (regra: Rule, mensagem: string, where?: Partial<Violation>) => void;
 type At = (s: Slot) => Partial<Violation>;
 type Who = (s: Slot) => string;

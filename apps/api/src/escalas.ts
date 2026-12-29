@@ -1,4 +1,4 @@
-import { Reader, addDays, isMonth, monthDays } from '@qqerescala/regras';
+import { Reader, type ScheduleData, addDays, isMonth, monthDays, sectorViolations } from '@qqerescala/regras';
 import { Hono } from 'hono';
 import { requireRole, requireSession } from './auth.ts';
 import { type Row, newId, now } from './db.ts';
@@ -58,13 +58,24 @@ function monthStatements(db: D1Database, session: Session, month: string): D1Pre
       org, first, last,
     ),
     all('SELECT setor_id, turno_id, tipo_dia, funcao, minimo FROM coberturas WHERE org_id = ? AND ativo = 1', org),
+    publishedStatement(db, org, month),
   ];
+}
+
+/** Setores já publicados no mês. */
+function publishedStatement(db: D1Database, org: string, month: string): D1PreparedStatement {
+  return db
+    .prepare(
+      `SELECT p.setor_id FROM escala_setores p JOIN escalas s ON s.id = p.escala_id
+       WHERE s.org_id = ? AND s.ano_mes = ? AND p.status = 'publicada'`,
+    )
+    .bind(org, month);
 }
 
 /** Monta a resposta do mês a partir do resultado de `monthStatements`. */
 function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
   const first = `${month}-01`;
-  const [schedules, sectorsManaged, config, sectors, shifts, regimes, regimeShifts, people, links, allocations, cells, holidays, absences, coverage] =
+  const [schedules, sectorsManaged, config, sectors, shifts, regimes, regimeShifts, people, links, allocations, cells, holidays, absences, coverage, published] =
     results.map((r) => r.results);
   const schedule = schedules[0];
   if (!schedule) throw notFound();
@@ -95,6 +106,7 @@ function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
     feriado_fds: settings.feriado_fds ?? false,
     setores: sectors,
     setores_geridos: [...managed],
+    setores_publicados: published.map((p) => String(p['setor_id'])),
     feriados: holidays.map((h) => h['data']),
     turnos: shifts,
     regimes: regimes.map((r) => ({
@@ -147,6 +159,54 @@ escalas.post('/', async (c) => {
     ...monthStatements(db, session, month),
   ]);
   return c.json(buildMonth(session, month, results), 201);
+});
+
+/** Publica o setor no mês. Erro (R1 a R6) barra; aviso pede confirmação. */
+escalas.post('/:mes/publicar', async (c) => {
+  const session = c.get('session');
+  const db = c.env.DB;
+  const month = monthParam(c.req.param('mes'));
+  const body = (await c.req.json().catch(() => null)) as { confirmar_avisos?: unknown } | null;
+  const r = new Reader(body);
+  const sector = r.text('setor_id', 40);
+  r.done();
+
+  const data = buildMonth(session, month, await db.batch<Row>(monthStatements(db, session, month)));
+  if (!data.setores_geridos.includes(sector)) throw notFound();
+  if (data.fechada) return c.json({ erro: 'O mês está fechado.' }, 409);
+  if (data.setores_publicados.includes(sector)) return c.json({ erro: 'Este setor já está publicado.' }, 409);
+
+  const found = sectorViolations(data as unknown as ScheduleData, sector);
+  const errors = found.filter((v) => v.severidade === 'erro');
+  if (errors.length) {
+    return c.json({ erro: `Corrija os erros antes de publicar (${errors.length}).`, problemas: errors.map((v) => v.mensagem) }, 422);
+  }
+  if (found.length && body?.confirmar_avisos !== true) {
+    return c.json({ erro: `Há avisos (${found.length}). Confirme para publicar.`, avisos: found.map((v) => v.mensagem) }, 409);
+  }
+
+  const stamp = now();
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO escala_setores (org_id, escala_id, setor_id, status, versao, publicada_em, criado_em, atualizado_em)
+         VALUES (?1, ?2, ?3, 'publicada', 1, ?4, ?4, ?4)
+         ON CONFLICT (escala_id, setor_id) DO UPDATE SET status = 'publicada', versao = versao + 1, publicada_em = ?4, atualizado_em = ?4
+         WHERE escala_setores.status = 'rascunho'`,
+      )
+      .bind(session.org_id, data.id, sector, stamp),
+    db
+      .prepare(
+        `INSERT INTO historico (id, org_id, autor_id, entidade, entidade_id, acao, antes, depois, criado_em, atualizado_em)
+         SELECT ?1, ?2, ?3, 'escala_setores', ?4, 'editar', NULL, ?5, ?6, ?6
+         WHERE EXISTS (SELECT 1 FROM escala_setores WHERE escala_id = ?7 AND setor_id = ?8 AND atualizado_em = ?6)`,
+      )
+      .bind(
+        newId(), session.org_id, session.id, `${data.id}:${sector}`,
+        JSON.stringify({ status: 'publicada', avisos: found.length }), stamp, data.id, sector,
+      ),
+  ]);
+  return c.json({ setores_publicados: [...data.setores_publicados, sector] });
 });
 
 /** Reserva o dia para quem abriu o editor, ou o libera com `soltar`. */
