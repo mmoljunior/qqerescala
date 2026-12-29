@@ -38,6 +38,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Depois de salvar um cadastro, o app atualiza a lista com a resposta, sem buscá-la de novo.
 
 ### Corrigido
+- Entrar num aparelho apaga a escala guardada de quem o usou antes.
 - Quando outra pessoa grava o mesmo dia, o editor continua aberto com a escolha feita e mostra o que está gravado agora.
 - Escala e cadastros mostram o esqueleto do conteúdo enquanto carregam; os cadastros não dizem mais "Nenhum registro" antes da resposta.
 - Cadastrar uma pessoa não falha mais quando a matrícula sorteada já existe.

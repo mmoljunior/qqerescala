@@ -37,6 +37,8 @@ export class Session {
 
   async login(matricula: string, senha: string): Promise<void> {
     await firstValueFrom(this.http.post('/api/auth/login', { matricula, senha }));
+    // Aparelho compartilhado: nada de quem entrou antes fica para a próxima pessoa.
+    clearLocal();
     this.me.set(undefined);
     await this.load();
   }
