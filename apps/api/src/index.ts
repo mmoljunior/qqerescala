@@ -16,7 +16,10 @@ import { coberturas, feriados, regimes, setores, turnos } from './recursos.ts';
 const app = new Hono<AppContext>().basePath('/api');
 
 app.use(secureHeaders({ strictTransportSecurity: 'max-age=31536000; includeSubDomains' }));
-app.use(bodyLimit({ maxSize: 16 * 1024 }));
+// Só o preenchimento em lote manda um corpo grande (60 pessoas × 31 dias).
+const small = bodyLimit({ maxSize: 16 * 1024 });
+const large = bodyLimit({ maxSize: 256 * 1024 });
+app.use((c, next) => (c.req.path.endsWith('/lote') ? large : small)(c, next));
 app.use(async (c, next) => {
   // Junto do SameSite=Strict, impede que um formulário de outro site grave dados.
   const writes = c.req.method === 'POST' || c.req.method === 'PUT';

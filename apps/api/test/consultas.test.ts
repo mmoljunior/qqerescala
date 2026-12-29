@@ -140,6 +140,20 @@ describe('idas ao banco por requisição', () => {
     expect([undone.status, undone.trips]).toEqual([200, 3]);
     const delegations = await measure('GET', '/delegacoes', { cookie });
     expect([delegations.status, delegations.trips]).toEqual([200, 2]);
+    const other = await measure('POST', '/setores', { cookie, body: { nome: 'Lote', cor: 'azul' } });
+    const linkedBody = {
+      nome: 'Caio Reis', funcao: 'Técnico', perfil: 'funcionario', fim_de_semana: 'sim',
+      vinculos: [{ setor_id: other.data['id'], principal: true }],
+    };
+    const third = await measure('POST', '/funcionarios', { cookie, body: linkedBody });
+    const batch = await measure('POST', '/escalas/2027-03/lote', {
+      cookie,
+      body: {
+        setor_id: other.data['id'], origem: 'sugerida',
+        itens: [{ funcionario_id: third.data['id'], data: '2027-03-10', turno_id: shift.data['id'] }],
+      },
+    });
+    expect([batch.status, batch.trips]).toEqual([200, 3]);
     const lock = { funcionario_id: person.data['id'], data: '2027-03-01' };
     const locked = await measure('POST', '/escalas/2027-03/bloqueio', { cookie, body: lock });
     expect([locked.status, locked.trips]).toEqual([204, 2]);

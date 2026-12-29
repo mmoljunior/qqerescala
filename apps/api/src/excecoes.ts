@@ -1,5 +1,5 @@
 /** Exceções da escala publicada. As rotas entram no mesmo roteador de `/escalas`. */
-import { Reader, type ScheduleData, dayType } from '@qqerescala/regras';
+import { Reader, type ScheduleData, dayType, monthDays } from '@qqerescala/regras';
 import { today } from './auth.ts';
 import { type Row, newId, now } from './db.ts';
 import type { Session } from './env.ts';
@@ -340,4 +340,95 @@ escalas.post('/:mes/fechar', async (c) => {
   ]);
   if (!update.meta.changes) return c.json({ erro: 'O mês já está fechado ou não existe.' }, 409);
   return c.json({ fechada: true });
+});
+
+/** Grava de uma vez o que a cópia, o padrão ou a sugestão propuseram, em setor em rascunho. */
+escalas.post('/:mes/lote', async (c) => {
+  const session = c.get('session');
+  const db = c.env.DB;
+  const month = monthParam(c.req.param('mes'));
+  const r = new Reader(await c.req.json().catch(() => null));
+  const sector = r.text('setor_id', 40);
+  const origin = r.oneOf('origem', ['manual', 'sugerida'] as const);
+  const items = r.list('itens', 2000).map((v) => {
+    const item = (v ?? {}) as { funcionario_id?: unknown; data?: unknown; turno_id?: unknown };
+    return { funcionario_id: String(item.funcionario_id), data: String(item.data), turno_id: String(item.turno_id), setor_id: sector };
+  });
+  if (!items.length) r.fail('itens', 'Nada para gravar.');
+  if (new Set(items.map((i) => `${i.funcionario_id}|${i.data}`)).size !== items.length) r.fail('itens', 'Dia repetido.');
+  r.done();
+
+  const { data } = await load(db, session, month);
+  if (!data.setores_geridos.includes(sector)) throw notFound();
+  if (data.fechada) return c.json({ erro: CLOSED }, 409);
+  if (data.setores_publicados.includes(sector)) return c.json({ erro: 'Setor publicado: ajuste dia a dia.' }, 409);
+  const all = rules(data);
+  const days = new Set(monthDays(month));
+  const shifts = new Set(all.turnos.filter((t) => (t as unknown as { ativo: number }).ativo).map((t) => t.id));
+  const people = new Map(all.pessoas.filter((p) => p.escalavel && p.setores.includes(sector)).map((p) => [p.id, p]));
+  if (items.some((i) => !days.has(i.data) || !shifts.has(i.turno_id) || !people.has(i.funcionario_id))) {
+    r.fail('itens', 'Há pessoa, turno ou data que não vale para este setor.');
+  }
+  r.done();
+  const busy = new Set(all.alocacoes.map((a) => `${a.funcionario_id}|${a.data}`));
+  if (items.some((i) => busy.has(`${i.funcionario_id}|${i.data}`))) {
+    return c.json({ erro: 'A escala mudou. Gere a prévia de novo.' }, 409);
+  }
+  for (const person of new Set(items.map((i) => i.funcionario_id))) {
+    const errors = newErrors(onlyPerson(data, person), items.filter((i) => i.funcionario_id === person));
+    if (errors.length) r.fail('itens', errors.join(' '));
+  }
+  r.done();
+
+  const stamp = now();
+  const rows = items.map((i) => [newId(), i.funcionario_id, i.data, i.turno_id]);
+  return c.json(
+    await write(db, session, month, [
+      db
+        .prepare(
+          `INSERT INTO alocacoes (id, org_id, escala_id, funcionario_id, data, turno_id, setor_id, origem, travada, criado_em, atualizado_em)
+           SELECT json_extract(value, '$[0]'), ?1, ?2, json_extract(value, '$[1]'), json_extract(value, '$[2]'),
+             json_extract(value, '$[3]'), ?3, ?4, ?5, ?6, ?6
+           FROM json_each(?7)
+           WHERE NOT EXISTS (SELECT 1 FROM alocacoes x WHERE x.escala_id = ?2 AND x.funcionario_id = json_extract(value, '$[1]')
+             AND x.data = json_extract(value, '$[2]') AND x.encerrada_por IS NULL)`,
+        )
+        .bind(session.org_id, data.id, sector, origin, origin === 'manual' ? 1 : 0, stamp, JSON.stringify(rows)),
+      bumpCells(db, session.org_id, data.id, items, stamp),
+    ]),
+  );
+});
+
+/** Texto que o Excel não executa como fórmula e que não quebra a linha. */
+const cell = (value: unknown): string => {
+  const text = String(value ?? '').replace(/[\r\n;"]/g, ' ');
+  return /^[=+\-@\t]/.test(text) ? `'${text}` : text;
+};
+
+escalas.get('/:mes/exportar.csv', async (c) => {
+  const session = c.get('session');
+  const month = monthParam(c.req.param('mes'));
+  const wanted = c.req.query('setor');
+  const { data } = await load(c.env.DB, session, month);
+  const managed = new Set(data.setores_geridos);
+  const sectors = new Map((data.setores as { id: string; nome: string }[]).map((s) => [s.id, s.nome]));
+  const shifts = new Map(rules(data).turnos.map((t) => [t.id, t]));
+  const people = new Map(rules(data).pessoas.map((p) => [p.id, p as unknown as { nome: string; matricula: string }]));
+  const rows = rules(data)
+    .alocacoes.filter((a) => managed.has(a.setor_id) && (!wanted || a.setor_id === wanted))
+    .sort((a, b) => a.data.localeCompare(b.data) || (people.get(a.funcionario_id)?.nome ?? '').localeCompare(people.get(b.funcionario_id)?.nome ?? ''))
+    .map((a) => {
+      const shift = shifts.get(a.turno_id)!;
+      const person = people.get(a.funcionario_id);
+      const end = (Number(shift.inicio.slice(0, 2)) * 60 + Number(shift.inicio.slice(3)) + shift.duracao_min) % 1440;
+      const hour = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+      const date = a.data.split('-').reverse().join('/');
+      return [
+        date, person?.matricula, person?.nome, sectors.get(a.setor_id), (shift as unknown as { codigo: string }).codigo,
+        shift.inicio, hour, String(shift.duracao_min / 60).replace('.', ','),
+      ].map(cell).join(';');
+    });
+  const text = ['data;matricula;nome;setor;turno;inicio;fim;horas', ...rows].join('\r\n');
+  c.header('Content-Disposition', `attachment; filename="escala-${month}.csv"`);
+  return c.body(`﻿${text}\r\n`, 200, { 'Content-Type': 'text/csv; charset=utf-8' });
 });
