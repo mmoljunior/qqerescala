@@ -46,6 +46,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Documentação
 - Desenho da segurança antes da homologação: MFA para a gestão, proteção do login e higiene do repositório.
+- Plano de implementação da segurança antes da homologação, em 9 tarefas.
 - Arquitetura, README, pendências e desenho da escala atualizados com as entregas 2.2b a 2.4.
 - Desenhos e planos movidos para `docs/superpowers/`, e o padrão de spec e plano registrado no `CLAUDE.md`.
 - `docs/arquitetura.md`, README e pendências atualizados com a entrega 2.2a.
