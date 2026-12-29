@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "scripts": {
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node scripts/gerar-sw.mjs",
     "test": "ng test --watch=false",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit"
   },
