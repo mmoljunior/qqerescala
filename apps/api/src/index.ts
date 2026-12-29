@@ -6,6 +6,7 @@ import { auth } from './auth.ts';
 import { minhaEscala, publica } from './consulta.ts';
 import { delegacoes } from './delegacoes.ts';
 import { escalas } from './escalas.ts';
+import './excecoes.ts';
 import type { AppContext } from './env.ts';
 import { onError } from './errors.ts';
 import { funcionarios } from './funcionarios.ts';

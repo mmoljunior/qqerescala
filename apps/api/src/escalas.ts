@@ -12,13 +12,13 @@ const DEFAULT_TOLERANCE_H = 6;
 const LOCK_MS = 3 * 60 * 1000;
 const BUSY = 'Outra pessoa está editando este dia.';
 
-function monthParam(value: string | undefined): string {
+export function monthParam(value: string | undefined): string {
   if (!value || !isMonth(value)) throw notFound();
   return value;
 }
 
 /** Instruções de leitura do mês; juntas, num `batch` só. */
-function monthStatements(db: D1Database, session: Session, month: string): D1PreparedStatement[] {
+export function monthStatements(db: D1Database, session: Session, month: string): D1PreparedStatement[] {
   const days = monthDays(month);
   const [first, last] = [days[0], days[days.length - 1]];
   const org = session.org_id;
@@ -36,7 +36,7 @@ function monthStatements(db: D1Database, session: Session, month: string): D1Pre
     ),
     all('SELECT regime_id, turno_id FROM regime_turnos WHERE org_id = ?', org),
     all(
-      `SELECT id, nome, funcao, regime_id, fim_de_semana, max_fds_mes, plantoes_mes, escalavel
+      `SELECT id, nome, matricula, funcao, regime_id, fim_de_semana, max_fds_mes, plantoes_mes, escalavel
        FROM funcionarios WHERE org_id = ? AND ativo = 1 ORDER BY nome`,
       org,
     ),
@@ -60,11 +60,17 @@ function monthStatements(db: D1Database, session: Session, month: string): D1Pre
     ),
     all('SELECT setor_id, turno_id, tipo_dia, funcao, minimo FROM coberturas WHERE org_id = ? AND ativo = 1', org),
     publishedStatement(db, org, month),
+    all(
+      `SELECT a.funcionario_id, a.data, a.turno_id, a.setor_id
+       FROM alocacoes a JOIN excecoes e ON e.id = a.encerrada_por
+       WHERE a.org_id = ? AND a.data BETWEEN ? AND ? AND e.tipo = 'falta' AND e.cancelada_em IS NULL`,
+      org, first, last,
+    ),
   ];
 }
 
 /** Setores já publicados no mês. */
-function publishedStatement(db: D1Database, org: string, month: string): D1PreparedStatement {
+export function publishedStatement(db: D1Database, org: string, month: string): D1PreparedStatement {
   return db
     .prepare(
       `SELECT p.setor_id FROM escala_setores p JOIN escalas s ON s.id = p.escala_id
@@ -74,9 +80,9 @@ function publishedStatement(db: D1Database, org: string, month: string): D1Prepa
 }
 
 /** Monta a resposta do mês a partir do resultado de `monthStatements`. */
-function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
+export function buildMonth(session: Session, month: string, results: D1Result<Row>[], everyone = false) {
   const first = `${month}-01`;
-  const [schedules, sectorsManaged, config, sectors, shifts, regimes, regimeShifts, people, links, allocations, cells, holidays, absences, coverage, published] =
+  const [schedules, sectorsManaged, config, sectors, shifts, regimes, regimeShifts, people, links, allocations, cells, holidays, absences, coverage, published, missed] =
     results.map((r) => r.results);
   const schedule = schedules[0];
   if (!schedule) throw notFound();
@@ -85,10 +91,10 @@ function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
   // Entra quem trabalha num setor gerido ou já está alocado nele neste mês.
   const visible = new Set(
     people
-      .filter((p) => session.perfil === 'admin' || sectorsOf(p['id']).some((s) => managed.has(s)))
+      .filter((p) => everyone || session.perfil === 'admin' || sectorsOf(p['id']).some((s) => managed.has(s)))
       .map((p) => p['id']),
   );
-  for (const a of allocations) if (managed.has(String(a['setor_id']))) visible.add(a['funcionario_id']);
+  for (const a of [...allocations, ...missed]) if (managed.has(String(a['setor_id']))) visible.add(a['funcionario_id']);
   const mine = (rows: Row[]) => rows.filter((r) => visible.has(r['funcionario_id']));
   const allocation = (a: Row) => ({
     funcionario_id: a['funcionario_id'],
@@ -123,10 +129,11 @@ function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
       })),
     alocacoes: mine(allocations).filter((a) => String(a['data']) >= first).map(allocation),
     anteriores: mine(allocations).filter((a) => String(a['data']) < first).map(allocation),
+    faltas: mine(missed),
     celulas: mine(cells),
     indisponibilidades: mine(absences),
     coberturas: coverage
-      .filter((c) => managed.has(String(c['setor_id'])))
+      .filter((c) => everyone || managed.has(String(c['setor_id'])))
       .map((c) => ({ ...c, funcao: c['funcao'] || null })),
   };
 }
@@ -320,7 +327,7 @@ const sameEntry = (a: Entry, b: Row): boolean => a.turno_id === b['turno_id'] &&
  * Erros (R1 a R6) que os turnos acrescentados criam. Compara a pessoa com e sem eles, para um problema
  * que já existia não impedir a correção.
  */
-function newErrors(data: ScheduleData, added: ScheduleData['alocacoes']): string[] {
+export function newErrors(data: ScheduleData, added: ScheduleData['alocacoes']): string[] {
   const errors = (alocacoes: ScheduleData['alocacoes']) =>
     validate({ ...data, alocacoes }).filter((v) => v.severidade === 'erro').map((v) => v.mensagem);
   const before = errors(data.alocacoes);
@@ -352,7 +359,7 @@ escalas.put('/:mes/celula', async (c) => {
   const [first, last] = [days[0], days[days.length - 1]];
   const regimeOf = 'SELECT regime_id FROM funcionarios WHERE id = ? AND org_id = ?';
   const [
-    schedules, people, links, sectors, shifts, published, regimes, regimeShifts, history, holidays, absences, locks, version, current,
+    schedules, people, links, sectors, shifts, published, regimes, regimeShifts, history, holidays, absences, locks, missed, version, current,
   ] = await db.batch<Row>([
     db
       .prepare(
@@ -401,6 +408,12 @@ escalas.put('/:mes/celula', async (c) => {
          WHERE b.org_id = ? AND b.funcionario_id = ? AND b.data = ? AND b.autor_id <> ? AND b.expira_em > ?`,
       )
       .bind(session.org_id, person, date, session.id, Date.now()),
+    db
+      .prepare(
+        `SELECT a.turno_id, a.setor_id FROM alocacoes a JOIN excecoes e ON e.id = a.encerrada_por
+         WHERE a.org_id = ? AND a.data = ? AND e.tipo = 'falta' AND e.cancelada_em IS NULL`,
+      )
+      .bind(session.org_id, date),
     ...cellStatements(db, scheduleOf, person, date),
   ]);
   const schedule = schedules.results[0];
@@ -414,13 +427,16 @@ escalas.put('/:mes/celula', async (c) => {
   const linked = new Set(links.results.map((l) => l['setor_id']));
   const managed = sectors.results.map((s) => String(s['id']));
   // O gestor só mexe em quem trabalha num setor dele.
-  if (session.perfil !== 'admin' && !managed.some((s) => linked.has(s))) throw notFound();
+  const allocatedHere = current.results.some((a) => managed.includes(String(a['setor_id'])));
+  if (session.perfil !== 'admin' && !managed.some((s) => linked.has(s)) && !allocatedHere) throw notFound();
 
   const known = new Set(shifts.results.filter((s) => s['ativo']).map((s) => s['id']));
   if (entries.some((e) => !known.has(e.turno_id))) r.fail('alocacoes', 'Turno inválido.');
   if (entries.some((e) => !managed.includes(e.setor_id))) r.fail('alocacoes', 'Setor fora da sua gestão.');
   // Em rascunho, alocar sem vínculo é remanejamento, que só existe depois de publicada.
-  if (entries.some((e) => !linked.has(e.setor_id))) r.fail('alocacoes', 'A pessoa não tem vínculo com este setor.');
+  if (entries.some((e) => !linked.has(e.setor_id) && !current.results.some((a) => sameEntry(e, a)))) {
+    r.fail('alocacoes', 'A pessoa não tem vínculo com este setor.');
+  }
   if (new Set(entries.map((e) => e.turno_id)).size !== entries.length) r.fail('alocacoes', 'Turno repetido no dia.');
   const elsewhere = current.results.filter((a) => !managed.includes(String(a['setor_id'])));
   if (entries.some((e) => elsewhere.some((o) => o['turno_id'] === e.turno_id))) {
@@ -441,7 +457,11 @@ escalas.put('/:mes/celula', async (c) => {
   const adjusts = [...removed, ...added].some((e) => isPublished.has((e as Row)['setor_id']));
 
   if (adjusts) {
-    if (date < today(String(schedule['fuso']))) r.fail('alocacoes', 'Escala publicada: só muda de hoje em diante.');
+    // Em dia passado só entra a cobertura de quem faltou.
+    const covering = !removed.length && added.every((e) => missed.results.some((m) => sameEntry(e, m)));
+    if (date < today(String(schedule['fuso'])) && !covering) {
+      r.fail('alocacoes', 'Escala publicada: só muda de hoje em diante.');
+    }
     r.done();
     const settings = JSON.parse(String(schedule['config'] ?? '{}')) as { tolerancia_h?: number; feriado_fds?: boolean };
     const kept = history.results.filter(

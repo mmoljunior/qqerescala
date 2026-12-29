@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- API de falta, cobertura de vaga com remanejamento, histórico com desfazer e fechamento do mês.
 - Gestão temporária: delegação de setores com prazo, com a ação registrada em nome do titular.
 - App instalável no celular (PWA), que abre sem conexão.
 - Minha escala no início, com próximo turno e consulta sem conexão; link de leitura para a equipe.
