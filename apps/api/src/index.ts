@@ -10,6 +10,7 @@ import './excecoes.ts';
 import type { AppContext } from './env.ts';
 import { onError } from './errors.ts';
 import { funcionarios } from './funcionarios.ts';
+import { mfa } from './mfa.ts';
 import { indisponibilidades } from './indisponibilidades.ts';
 import { coberturas, feriados, regimes, setores, turnos } from './recursos.ts';
 
@@ -30,6 +31,7 @@ app.use(async (c, next) => {
 });
 
 app.route('/auth', auth);
+app.route('/auth/mfa', mfa);
 app.route('/funcionarios', funcionarios);
 app.route('/setores', setores);
 app.route('/turnos', turnos);

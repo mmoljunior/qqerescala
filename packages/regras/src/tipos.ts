@@ -18,4 +18,9 @@ export interface Me {
   trocar_senha: boolean;
   /** Tem gestão temporária valendo hoje. */
   substitui?: boolean;
+  mfa_ativo?: boolean;
+  /** Perfil ou delegação exige MFA e ele ainda não foi ativado. */
+  ativar_mfa?: boolean;
+  /** Entrou com a senha e falta o código. */
+  mfa_pendente?: boolean;
 }

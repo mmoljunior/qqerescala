@@ -34,7 +34,8 @@ describe('TOTP', () => {
     const stored = await encryptSecret(secret, KEY);
     expect(stored).not.toContain(secret);
     expect(await decryptSecret(stored, KEY)).toBe(secret);
-    await expect(decryptSecret(stored, btoa('x'.repeat(32)))).rejects.toThrow();
+    expect(await encryptSecret(secret, KEY)).not.toBe(stored); // vetor novo a cada gravação
+    await expect(encryptSecret(secret, btoa('curta'))).rejects.toThrow('MFA_KEY');
   });
 
   it('gera 8 códigos de reserva distintos e ignora espaço, hífen e caixa', () => {

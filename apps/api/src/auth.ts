@@ -1,56 +1,26 @@
 import { Reader, type Role } from '@qqerescala/regras';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
+import { attemptStatement, blockIfLimit, checkAttempt } from './attempts.ts';
 import { historyStatement, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { hashPassword, newToken, sha256, verifyPassword } from './security.ts';
 
 const COOKIE = 'sessao';
-const DAYS_30 = 30 * 24 * 60 * 60;
-const WINDOW = 15 * 60 * 1000;
-const MAX_FAILURES = 5;
+export const DAYS_30 = 30 * 24 * 60 * 60;
+const PENDING = 5 * 60;
 const DUMMY_HASH = 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
-interface Attempt {
-  falhas: number;
-  bloqueado_ate: number;
+export function setSessionCookie(c: Context<AppContext>, token: string, seconds = DAYS_30): void {
+  setCookie(c, COOKIE, token, { httpOnly: true, secure: true, sameSite: 'Strict', path: '/', maxAge: seconds });
 }
 
-/**
- * Conta a tentativa antes de conferir a senha, para pedidos paralelos não furarem o limite.
- * Com `unless`, não conta se aquela outra chave já estiver bloqueada.
- */
-function attemptStatement(db: D1Database, key: string, unless = ''): D1PreparedStatement {
-  return db
-    .prepare(
-      `INSERT INTO tentativas_login (chave, falhas, janela_inicio, criado_em, atualizado_em)
-       SELECT ?1, 1, ?2, ?3, ?3
-       WHERE NOT EXISTS (SELECT 1 FROM tentativas_login WHERE chave = ?5 AND (bloqueado_ate > ?2 OR falhas > ?6))
-       ON CONFLICT (chave) DO UPDATE SET
-         falhas = CASE WHEN bloqueado_ate > ?2 THEN falhas WHEN janela_inicio <= ?2 - ?4 THEN 1 ELSE falhas + 1 END,
-         janela_inicio = CASE WHEN bloqueado_ate > ?2 OR janela_inicio > ?2 - ?4 THEN janela_inicio ELSE ?2 END,
-         atualizado_em = ?3
-       RETURNING falhas, bloqueado_ate`,
-    )
-    .bind(key, Date.now(), now(), WINDOW, unless, MAX_FAILURES);
-}
-
-function checkAttempt(result: D1Result<unknown> | undefined): void {
-  const row = result?.results[0] as Attempt | undefined;
-  if (row && (row.bloqueado_ate > Date.now() || row.falhas > MAX_FAILURES)) {
-    throw new HTTPException(429, { message: 'Muitas tentativas. Aguarde 15 minutos.' });
-  }
-}
-
-const blockIfLimit = (db: D1Database, key: string) =>
-  db
-    .prepare('UPDATE tentativas_login SET bloqueado_ate = ?2 WHERE chave = ?1 AND falhas >= ?3')
-    .bind(key, Date.now() + WINDOW, MAX_FAILURES);
-
-type SessionRow = Omit<Session, 'trocar_senha' | 'token_hash' | 'delegados'> & {
+type SessionRow = Omit<Session, 'trocar_senha' | 'token_hash' | 'delegados' | 'mfa_ativo' | 'mfa_pendente'> & {
   trocar_senha: number;
+  mfa_ativo: number;
+  mfa_pendente: number;
   fuso: string;
   delegacoes: string;
 };
@@ -58,12 +28,13 @@ type SessionRow = Omit<Session, 'trocar_senha' | 'token_hash' | 'delegados'> & {
 /** A data de hoje no fuso da organização. */
 export const today = (timeZone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
 
-export const requireSession = createMiddleware<AppContext>(async (c, next) => {
+const sessionGuard = (allowPending: boolean) => createMiddleware<AppContext>(async (c, next) => {
   const token = getCookie(c, COOKIE);
   const hash = token ? await sha256(token) : '';
   // A delegação só vale enquanto o titular ainda gere o setor; quem já gere o setor não age como substituto.
   const row = await c.env.DB.prepare(
-    `SELECT f.id, f.org_id, f.nome, f.matricula, f.perfil, f.trocar_senha, o.fuso,
+    `SELECT f.id, f.org_id, f.nome, f.matricula, f.perfil, f.trocar_senha, o.fuso, s.mfa_pendente,
+       EXISTS (SELECT 1 FROM mfa m WHERE m.funcionario_id = f.id AND m.org_id = f.org_id AND m.ativado_em IS NOT NULL) AS mfa_ativo,
        (SELECT json_group_array(json_object('setor', ds.setor_id, 'titular', d.titular_id, 'inicio', d.inicio, 'fim', d.fim))
         FROM delegacoes d
         JOIN delegacao_setores ds ON ds.delegacao_id = d.id
@@ -81,15 +52,22 @@ export const requireSession = createMiddleware<AppContext>(async (c, next) => {
     .bind(hash, Date.now())
     .first<SessionRow>();
   if (!row) throw new HTTPException(401, { message: 'Entre para continuar.' });
-  const { delegacoes, fuso, trocar_senha, ...user } = row;
+  const { delegacoes, fuso, trocar_senha, mfa_ativo, mfa_pendente, ...user } = row;
+  if (mfa_pendente && !allowPending) throw new HTTPException(401, { message: 'Entre para continuar.' });
   const date = today(fuso);
   const valid = (JSON.parse(delegacoes) as { setor: string; titular: string; inicio: string; fim: string }[]).filter(
     (d) => d.inicio <= date && date <= d.fim,
   );
   const delegados = Object.fromEntries(valid.map((d) => [d.setor, d.titular]));
-  c.set('session', { ...user, trocar_senha: !!trocar_senha, token_hash: hash, delegados });
+  c.set('session', {
+    ...user, trocar_senha: !!trocar_senha, mfa_ativo: !!mfa_ativo, mfa_pendente: !!mfa_pendente, token_hash: hash, delegados,
+  });
   await next();
 });
+
+export const requireSession = sessionGuard(false);
+/** Para quem ainda está com o código por informar: só `eu`, `logout` e a conferência. */
+export const requireAnySession = sessionGuard(true);
 
 /** Telas de escala: administrador, gestor ou quem está substituindo hoje. */
 export const requireManager = createMiddleware<AppContext>(async (c, next) => {
@@ -122,12 +100,18 @@ export const auth = new Hono<AppContext>()
     const ipKey = `ip:${c.req.header('CF-Connecting-IP') ?? 'local'}`;
     const [byUser, byIp, found] = await db.batch([
       attemptStatement(db, userKey),
-      attemptStatement(db, ipKey, userKey),
-      db.prepare('SELECT id, org_id, senha_hash FROM funcionarios WHERE matricula = ? AND ativo = 1').bind(matricula),
+      attemptStatement(db, ipKey, { unless: userKey }),
+      db
+        .prepare(
+          `SELECT f.id, f.org_id, f.senha_hash,
+             EXISTS (SELECT 1 FROM mfa m WHERE m.funcionario_id = f.id AND m.org_id = f.org_id AND m.ativado_em IS NOT NULL) AS mfa
+           FROM funcionarios f WHERE f.matricula = ? AND f.ativo = 1`,
+        )
+        .bind(matricula),
     ]);
     checkAttempt(byUser);
     checkAttempt(byIp);
-    const user = found.results[0] as { id: string; org_id: string; senha_hash: string } | undefined;
+    const user = found.results[0] as { id: string; org_id: string; senha_hash: string; mfa: number } | undefined;
     // Calcula o hash mesmo sem usuário: o tempo de resposta não revela se a matrícula existe.
     const ok = await verifyPassword(senha, user?.senha_hash ?? DUMMY_HASH);
     if (!user || !ok) {
@@ -137,27 +121,30 @@ export const auth = new Hono<AppContext>()
 
     const token = newToken();
     const stamp = now();
+    const seconds = user.mfa ? PENDING : DAYS_30;
     await db.batch([
       db.prepare('DELETE FROM tentativas_login WHERE chave = ?').bind(userKey),
       db.prepare('UPDATE tentativas_login SET falhas = falhas - 1 WHERE chave = ?').bind(ipKey),
       db.prepare('DELETE FROM sessoes WHERE funcionario_id = ? AND expira_em <= ?').bind(user.id, Date.now()),
       db
         .prepare(
-          'INSERT INTO sessoes (token_hash, org_id, funcionario_id, expira_em, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO sessoes (token_hash, org_id, funcionario_id, expira_em, criado_em, atualizado_em, mfa_pendente) VALUES (?, ?, ?, ?, ?, ?, ?)',
         )
-        .bind(await sha256(token), user.org_id, user.id, Date.now() + DAYS_30 * 1000, stamp, stamp),
+        .bind(await sha256(token), user.org_id, user.id, Date.now() + seconds * 1000, stamp, stamp, user.mfa ? 1 : 0),
     ]);
-    setCookie(c, COOKIE, token, { httpOnly: true, secure: true, sameSite: 'Strict', path: '/', maxAge: DAYS_30 });
-    return c.body(null, 204);
+    setSessionCookie(c, token, seconds);
+    return user.mfa ? c.json({ mfa: true }) : c.body(null, 204);
   })
-  .post('/logout', requireSession, async (c) => {
+  .post('/logout', requireAnySession, async (c) => {
     await c.env.DB.prepare('DELETE FROM sessoes WHERE token_hash = ?').bind(c.get('session').token_hash).run();
     deleteCookie(c, COOKIE, { path: '/', secure: true });
     return c.body(null, 204);
   })
-  .get('/eu', requireSession, (c) => {
-    const { id, nome, matricula, perfil, trocar_senha, delegados } = c.get('session');
-    return c.json({ id, nome, matricula, perfil, trocar_senha, substitui: Object.keys(delegados).length > 0 });
+  .get('/eu', requireAnySession, (c) => {
+    const { id, nome, matricula, perfil, trocar_senha, delegados, mfa_ativo, mfa_pendente } = c.get('session');
+    const substitui = Object.keys(delegados).length > 0;
+    const ativar_mfa = !mfa_ativo && (perfil !== 'funcionario' || substitui);
+    return c.json({ id, nome, matricula, perfil, trocar_senha, substitui, mfa_ativo, ativar_mfa, mfa_pendente });
   })
   .post('/senha', requireSession, async (c) => {
     const session = c.get('session');

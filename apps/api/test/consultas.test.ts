@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import app from '../src/index.ts';
-import { PASSWORD, seedOrg, seedSector, seedSession, seedUser } from './helpers.ts';
+import { totpCode, totpStep } from '../src/totp.ts';
+import { MFA_SECRET, PASSWORD, seedOrg, seedSector, seedSession, seedUser } from './helpers.ts';
 
 /** Conta as idas ao D1: cada `first`, `all`, `run` ou `batch` é uma viagem. */
 function counter(real: D1Database) {
@@ -46,11 +47,14 @@ async function measure(method: string, path: string, { cookie = '', body = undef
 }
 
 describe('idas ao banco por requisição', () => {
-  it('login: 2 (tentativas com o usuário, depois a sessão)', async () => {
+  it('login: 2 (tentativas com o usuário, depois a sessão); código do MFA: 3', async () => {
     const { org, ip } = await seedOrg();
     const user = await seedUser(org, 'admin');
     const ok = await measure('POST', '/auth/login', { body: { matricula: user.matricula, senha: PASSWORD }, ip });
-    expect([ok.status, ok.trips]).toEqual([204, 2]);
+    expect([ok.status, ok.trips]).toEqual([200, 2]);
+    const codigo = await totpCode(MFA_SECRET, totpStep());
+    const verified = await measure('POST', '/auth/mfa/verificar', { cookie: ok.cookie, body: { codigo }, ip });
+    expect([verified.status, verified.trips]).toEqual([204, 3]);
     const wrong = await measure('POST', '/auth/login', { body: { matricula: user.matricula, senha: 'x' }, ip });
     expect([wrong.status, wrong.trips]).toEqual([401, 2]);
   });
