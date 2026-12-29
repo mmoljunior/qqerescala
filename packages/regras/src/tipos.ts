@@ -16,4 +16,6 @@ export interface Me {
   matricula: string;
   perfil: Role;
   trocar_senha: boolean;
+  /** Tem gestão temporária valendo hoje. */
+  substitui?: boolean;
 }

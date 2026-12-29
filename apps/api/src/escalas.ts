@@ -1,6 +1,6 @@
 import { Reader, type ScheduleData, addDays, isMonth, monthDays, sectorViolations, validate } from '@qqerescala/regras';
 import { Hono } from 'hono';
-import { requireRole, requireSession } from './auth.ts';
+import { requireManager, requireSession, today } from './auth.ts';
 import { type Row, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { notFound } from './errors.ts';
@@ -132,7 +132,7 @@ function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
 }
 
 export const escalas = new Hono<AppContext>();
-escalas.use(requireSession, requireRole('admin', 'gestor'));
+escalas.use(requireSession, requireManager);
 
 escalas.get('/:mes', async (c) => {
   const session = c.get('session');
@@ -259,7 +259,7 @@ escalas.post('/:mes/bloqueio', async (c) => {
     return c.body(null, 204);
   }
 
-  const visible = visiblePeople(session, 'f.id');
+  const visible = visiblePeople(session, 'f.id', '?4');
   const time = Date.now();
   const stamp = now();
   const [, holder] = await db.batch<Row>([
@@ -275,7 +275,7 @@ escalas.post('/:mes/bloqueio', async (c) => {
       .prepare(
         `SELECT b.autor_id, f.nome FROM bloqueios b JOIN funcionarios f ON f.id = b.autor_id
          JOIN funcionarios p ON p.id = b.funcionario_id
-         WHERE b.org_id = ?1 AND b.funcionario_id = ?3 AND b.data = ?4 AND ${visiblePeople(session, 'p.id').sql}`,
+         WHERE b.org_id = ?1 AND b.funcionario_id = ?3 AND b.data = ?4 AND ${visiblePeople(session, 'p.id', '?4').sql}`,
       )
       .bind(session.org_id, visible.bind, person, date),
   ]);
@@ -312,8 +312,6 @@ const cellBody = (person: string, date: string, version: D1Result<Row>, allocati
 
 const stale = 'Alguém gravou antes. Confira o dia e tente de novo.';
 
-/** A data de hoje no fuso da organização. */
-const today = (timeZone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
 
 type Entry = { turno_id: string; setor_id: string };
 const sameEntry = (a: Entry, b: Row): boolean => a.turno_id === b['turno_id'] && a.setor_id === b['setor_id'];
@@ -467,6 +465,7 @@ escalas.put('/:mes/celula', async (c) => {
     r.done();
   }
   const exception = adjusts ? newId() : null;
+  const onBehalf = [...removed, ...added].map((e) => session.delegados[String((e as Row)['setor_id'])]).find(Boolean) ?? null;
 
   const key = [scheduleId, person, date] as const;
   // A primeira instrução só grava se a célula não mudou; as demais dependem do novo carimbo.
@@ -488,10 +487,10 @@ escalas.put('/:mes/celula', async (c) => {
       ? [
           db
             .prepare(
-              `INSERT INTO excecoes (id, org_id, escala_id, tipo, autor_id, criado_em, atualizado_em)
-               SELECT ?, ?, ?, 'ajuste', ?, ?, ? WHERE ${guard}`,
+              `INSERT INTO excecoes (id, org_id, escala_id, tipo, autor_id, em_nome_de_id, criado_em, atualizado_em)
+               SELECT ?, ?, ?, 'ajuste', ?, ?, ?, ? WHERE ${guard}`,
             )
-            .bind(exception, session.org_id, scheduleId, session.id, stamp, stamp, ...key, stamp),
+            .bind(exception, session.org_id, scheduleId, session.id, onBehalf, stamp, stamp, ...key, stamp),
         ]
       : []),
     // Em setor publicado a alocação é encerrada; em rascunho, apagada.

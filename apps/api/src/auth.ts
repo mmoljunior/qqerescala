@@ -49,18 +49,55 @@ const blockIfLimit = (db: D1Database, key: string) =>
     .prepare('UPDATE tentativas_login SET bloqueado_ate = ?2 WHERE chave = ?1 AND falhas >= ?3')
     .bind(key, Date.now() + WINDOW, MAX_FAILURES);
 
+type SessionRow = Omit<Session, 'trocar_senha' | 'token_hash' | 'delegados'> & {
+  trocar_senha: number;
+  fuso: string;
+  delegacoes: string;
+};
+
+/** A data de hoje no fuso da organização. */
+export const today = (timeZone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
+
 export const requireSession = createMiddleware<AppContext>(async (c, next) => {
   const token = getCookie(c, COOKIE);
   const hash = token ? await sha256(token) : '';
+  // A delegação só vale enquanto o titular ainda gere o setor; quem já gere o setor não age como substituto.
   const row = await c.env.DB.prepare(
-    `SELECT f.id, f.org_id, f.nome, f.matricula, f.perfil, f.trocar_senha
-     FROM sessoes s JOIN funcionarios f ON f.id = s.funcionario_id AND f.org_id = s.org_id
+    `SELECT f.id, f.org_id, f.nome, f.matricula, f.perfil, f.trocar_senha, o.fuso,
+       (SELECT json_group_array(json_object('setor', ds.setor_id, 'titular', d.titular_id, 'inicio', d.inicio, 'fim', d.fim))
+        FROM delegacoes d
+        JOIN delegacao_setores ds ON ds.delegacao_id = d.id
+        JOIN funcionarios t ON t.id = d.titular_id AND t.ativo = 1
+        WHERE d.org_id = f.org_id AND d.substituto_id = f.id AND d.revogada_em IS NULL AND f.perfil <> 'admin'
+          AND (t.perfil = 'admin' OR (t.perfil = 'gestor' AND EXISTS (SELECT 1 FROM gestores_setor g
+                 WHERE g.org_id = f.org_id AND g.funcionario_id = t.id AND g.setor_id = ds.setor_id)))
+          AND NOT (f.perfil = 'gestor' AND EXISTS (SELECT 1 FROM gestores_setor g
+                 WHERE g.org_id = f.org_id AND g.funcionario_id = f.id AND g.setor_id = ds.setor_id))) AS delegacoes
+     FROM sessoes s
+     JOIN funcionarios f ON f.id = s.funcionario_id AND f.org_id = s.org_id
+     JOIN organizacoes o ON o.id = f.org_id
      WHERE s.token_hash = ? AND s.expira_em > ? AND f.ativo = 1`,
   )
     .bind(hash, Date.now())
-    .first<Omit<Session, 'trocar_senha' | 'token_hash'> & { trocar_senha: number }>();
+    .first<SessionRow>();
   if (!row) throw new HTTPException(401, { message: 'Entre para continuar.' });
-  c.set('session', { ...row, trocar_senha: !!row.trocar_senha, token_hash: hash });
+  const { delegacoes, fuso, trocar_senha, ...user } = row;
+  const date = today(fuso);
+  const valid = (JSON.parse(delegacoes) as { setor: string; titular: string; inicio: string; fim: string }[]).filter(
+    (d) => d.inicio <= date && date <= d.fim,
+  );
+  const delegados = Object.fromEntries(valid.map((d) => [d.setor, d.titular]));
+  c.set('session', { ...user, trocar_senha: !!trocar_senha, token_hash: hash, delegados });
+  await next();
+});
+
+/** Telas de escala: administrador, gestor ou quem está substituindo hoje. */
+export const requireManager = createMiddleware<AppContext>(async (c, next) => {
+  const session = c.get('session');
+  if (session.trocar_senha) throw new HTTPException(403, { message: 'Troque a senha inicial para continuar.' });
+  if (session.perfil === 'funcionario' && !Object.keys(session.delegados).length) {
+    throw new HTTPException(403, { message: 'Você não tem permissão.' });
+  }
   await next();
 });
 
@@ -119,8 +156,8 @@ export const auth = new Hono<AppContext>()
     return c.body(null, 204);
   })
   .get('/eu', requireSession, (c) => {
-    const { id, nome, matricula, perfil, trocar_senha } = c.get('session');
-    return c.json({ id, nome, matricula, perfil, trocar_senha });
+    const { id, nome, matricula, perfil, trocar_senha, delegados } = c.get('session');
+    return c.json({ id, nome, matricula, perfil, trocar_senha, substitui: Object.keys(delegados).length > 0 });
   })
   .post('/senha', requireSession, async (c) => {
     const session = c.get('session');

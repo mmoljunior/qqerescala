@@ -4,6 +4,7 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { auth } from './auth.ts';
 import { minhaEscala, publica } from './consulta.ts';
+import { delegacoes } from './delegacoes.ts';
 import { escalas } from './escalas.ts';
 import type { AppContext } from './env.ts';
 import { onError } from './errors.ts';
@@ -35,6 +36,7 @@ app.route('/indisponibilidades', indisponibilidades);
 app.route('/escalas', escalas);
 app.route('/minha-escala', minhaEscala);
 app.route('/publica', publica);
+app.route('/delegacoes', delegacoes);
 app.notFound((c) => c.json({ erro: 'Rota não encontrada.' }, 404));
 app.onError(onError);
 
