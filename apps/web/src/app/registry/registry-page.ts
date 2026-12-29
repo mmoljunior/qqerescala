@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, Session, toFailure } from '../core/session';
-import { type Field, type Option, REGISTRIES, type RegistryName, type Row } from './fields';
+import { type Field, type Option, REGISTRIES, type Registry, type RegistryName, type Row } from './fields';
 import { type Link, emptyModel, fromRow, setPrincipal, toPayload, toggle, toggleLink } from './model';
 
 @Component({
@@ -19,7 +19,11 @@ export class RegistryPage {
 
   readonly registry = computed(() => REGISTRIES[this.name()]);
   readonly fields = computed<readonly Field[]>(() => this.registry().fields);
-  readonly canEdit = computed(() => this.session.me()?.perfil === 'admin');
+  readonly canEdit = computed(() => {
+    const role = this.session.me()?.perfil;
+    const editors: readonly string[] = (this.registry() as Registry).editors ?? ['admin'];
+    return !!role && editors.includes(role);
+  });
   readonly rows = signal<Row[]>([]);
   readonly sources = signal<Record<string, Option[]>>({});
   readonly search = signal('');
@@ -29,7 +33,18 @@ export class RegistryPage {
   readonly secret = signal<{ matricula: string; senha: string } | null>(null);
   readonly filtered = computed(() => {
     const term = this.search().toLowerCase();
-    return this.rows().filter((r) => `${r['nome']} ${r['matricula'] ?? ''}`.toLowerCase().includes(term));
+    return this.items().filter((i) => `${i.title} ${i.detail}`.toLowerCase().includes(term));
+  });
+  private readonly items = computed(() => {
+    const sources = this.sources();
+    const label = (source: string, id: unknown) => sources[source]?.find((o) => o.value === id)?.label ?? '';
+    const item = (this.registry() as Registry).item;
+    return this.rows().map((row) => {
+      const [title, detail] = item
+        ? item(row, label)
+        : [String(row['nome']), String(row['matricula'] ?? row['codigo'] ?? '')];
+      return { row, title, detail };
+    });
   });
 
   constructor() {

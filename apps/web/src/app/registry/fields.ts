@@ -1,4 +1,4 @@
-import { COLORS, REGIME_TYPES, ROLES, WEEKEND } from '@qqerescala/regras';
+import { ABSENCE_STATUS, ABSENCE_TYPES, COLORS, DAY_TYPES, REGIME_TYPES, ROLES, type Role, WEEKEND, shortDate } from '@qqerescala/regras';
 
 export type Row = Record<string, unknown>;
 
@@ -11,10 +11,10 @@ export interface Field {
   key: string;
   label: string;
   /** `hours`: a tela mostra horas e a API recebe minutos. `links`: setores com um principal. */
-  type: 'text' | 'int' | 'hours' | 'time' | 'select' | 'bool' | 'multi' | 'links';
+  type: 'text' | 'int' | 'hours' | 'time' | 'date' | 'select' | 'bool' | 'multi' | 'links';
   options?: readonly Option[];
   /** Nome do cadastro que fornece as opções. */
-  source?: 'setores' | 'turnos' | 'regimes';
+  source?: 'setores' | 'turnos' | 'regimes' | 'funcionarios';
   initial?: unknown;
   when?: (model: Row) => boolean;
 }
@@ -22,6 +22,10 @@ export interface Field {
 export interface Registry {
   title: string;
   fields: readonly Field[];
+  /** Perfis que criam e editam; sem isto, só o administrador. */
+  editors?: readonly Role[];
+  /** Texto e detalhe na lista, para quem não tem nome próprio. */
+  item?: (row: Row, label: (source: string, id: unknown) => string) => [string, string];
 }
 
 const labels: Record<string, string> = {
@@ -29,6 +33,9 @@ const labels: Record<string, string> = {
   admin: 'Administrador', gestor: 'Gestor de setor', funcionario: 'Funcionário',
   nao: 'Não', sim: 'Sim', alternado: 'Alternado',
   jornada: 'Jornada', plantao: 'Plantão',
+  util: 'Dia útil', sabado: 'Sábado', domingo: 'Domingo', feriado: 'Feriado',
+  folga: 'Folga pedida', afastamento: 'Afastamento', ferias: 'Férias', outro: 'Outro',
+  pendente: 'Pendente', aprovada: 'Aprovada', recusada: 'Recusada',
 };
 const options = (values: readonly string[]): Option[] => values.map((value) => ({ value, label: labels[value] }));
 
@@ -80,6 +87,41 @@ export const REGISTRIES = {
         key: 'setores_geridos', label: 'Setores que administra', type: 'multi', source: 'setores',
         when: (m) => m['perfil'] === 'gestor',
       },
+    ],
+  },
+  coberturas: {
+    title: 'Coberturas',
+    fields: [
+      { key: 'setor_id', label: 'Setor', type: 'select', source: 'setores' },
+      { key: 'turno_id', label: 'Turno', type: 'select', source: 'turnos' },
+      { key: 'tipo_dia', label: 'Tipo de dia', type: 'select', options: options(DAY_TYPES), initial: 'util' },
+      { key: 'funcao', label: 'Só a função (opcional)', type: 'text' },
+      { key: 'minimo', label: 'Mínimo de pessoas', type: 'int' },
+    ],
+    item: (row, label) => [
+      `${label('setores', row['setor_id'])}, ${label('turnos', row['turno_id'])}`,
+      `${labels[String(row['tipo_dia'])]}: ${row['minimo']}${row['funcao'] ? ` ${row['funcao']}` : ''}`,
+    ],
+  },
+  feriados: {
+    title: 'Feriados',
+    fields: [{ key: 'data', label: 'Data', type: 'date' }, name],
+    item: (row) => [String(row['nome']), shortDate(String(row['data'])) + `/${String(row['data']).slice(0, 4)}`],
+  },
+  indisponibilidades: {
+    title: 'Indisponibilidades',
+    editors: ['admin', 'gestor'],
+    fields: [
+      { key: 'funcionario_id', label: 'Pessoa', type: 'select', source: 'funcionarios' },
+      { key: 'tipo', label: 'Tipo', type: 'select', options: options(ABSENCE_TYPES), initial: 'folga' },
+      { key: 'data_ini', label: 'De', type: 'date' },
+      { key: 'data_fim', label: 'Até', type: 'date' },
+      { key: 'status', label: 'Situação', type: 'select', options: options(ABSENCE_STATUS), initial: 'aprovada' },
+      { key: 'obs', label: 'Observação (não informe motivo de saúde)', type: 'text' },
+    ],
+    item: (row) => [
+      String(row['nome']),
+      `${labels[String(row['tipo'])]}, ${shortDate(String(row['data_ini']))} a ${shortDate(String(row['data_fim']))}`,
     ],
   },
 } satisfies Record<string, Registry>;

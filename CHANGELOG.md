@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- Tela Escala com a grade mensal em rascunho, erros e avisos, e cadastros de coberturas, feriados e indisponibilidades.
 - API de coberturas, feriados, indisponibilidades e da escala em rascunho.
 - Regras R1 a R10 da escala em `packages/regras`, cada uma com teste.
 - Monorepo e pacote `packages/regras` com validação de entrada, duração de turno e matrícula.

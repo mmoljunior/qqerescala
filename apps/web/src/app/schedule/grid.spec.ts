@@ -1,0 +1,44 @@
+import { validate } from '@qqerescala/regras';
+import { describe, expect, it } from 'vitest';
+import { type Schedule, buildLines, gaps } from './grid';
+
+const person = {
+  id: 'ana', nome: 'Ana', funcao: 'Técnico', regime_id: null, fim_de_semana: 'sim' as const,
+  max_fds_mes: null, plantoes_mes: null, escalavel: 1, setores: ['s1'],
+};
+
+const schedule: Schedule = {
+  id: 'e', fechada: false, ano_mes: '2027-01', tolerancia_h: 6, feriado_fds: false, feriados: [],
+  setores: [{ id: 's1', nome: 'Clínica' }], setores_geridos: ['s1'], celulas: [],
+  turnos: [{ id: 'm', codigo: 'M', inicio: '07:00', duracao_min: 360 }],
+  regimes: [], pessoas: [person, { ...person, id: 'bia', nome: 'Bia', setores: ['s2'] }],
+  alocacoes: [{ funcionario_id: 'ana', data: '2027-01-04', turno_id: 'm', setor_id: 's1' }],
+  anteriores: [],
+  indisponibilidades: [{ funcionario_id: 'ana', tipo: 'ferias', data_ini: '2027-01-05', data_fim: '2027-01-05', status: 'aprovada' }],
+  coberturas: [{ setor_id: 's1', turno_id: 'm', tipo_dia: 'util', funcao: null, minimo: 1 }],
+};
+
+describe('grade', () => {
+  it('mostra turno e indisponibilidade, só com quem é do setor', () => {
+    const lines = buildLines(schedule, validate(schedule), 's1');
+    expect(lines.map((l) => l.nome)).toEqual(['Ana']);
+    expect(lines[0].cells[3]).toMatchObject({ text: 'M', state: 'shift', label: 'Ana, 04/01, turno M' });
+    expect(lines[0].cells[4]).toMatchObject({ text: 'Fé', state: 'absent' });
+  });
+
+  it('marca o erro com texto, não só com cor', () => {
+    const wrong: Schedule = {
+      ...schedule,
+      alocacoes: [{ funcionario_id: 'ana', data: '2027-01-05', turno_id: 'm', setor_id: 's1' }],
+    };
+    expect(buildLines(wrong, validate(wrong), 's1')[0].cells[4]).toMatchObject({
+      text: 'M!', state: 'wrong', label: 'Ana, 05/01, turno M, com erro',
+    });
+  });
+
+  it('conta as faltas de cobertura por dia', () => {
+    const counts = gaps('2027-01', validate(schedule), 's1');
+    expect(counts[3]).toBe(0);
+    expect(counts[4]).toBe(1);
+  });
+});

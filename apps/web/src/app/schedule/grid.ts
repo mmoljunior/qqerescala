@@ -1,0 +1,98 @@
+import { type Allocation, type ScheduleData, type Violation, monthDays, shortDate, weekday } from '@qqerescala/regras';
+
+export interface Sector {
+  id: string;
+  nome: string;
+}
+
+export interface CellVersion {
+  funcionario_id: string;
+  data: string;
+  atualizado_em: string;
+}
+
+/** Resposta de `GET /api/escalas/:mes`. */
+export interface Schedule extends ScheduleData {
+  id: string;
+  fechada: boolean;
+  setores: Sector[];
+  setores_geridos: string[];
+  celulas: CellVersion[];
+}
+
+export interface Cell {
+  date: string;
+  weekend: boolean;
+  text: string;
+  state: '' | 'shift' | 'absent' | 'warned' | 'wrong';
+  label: string;
+}
+
+export interface Line {
+  id: string;
+  nome: string;
+  cells: Cell[];
+}
+
+const ABSENCE = { folga: 'Fo', afastamento: 'Af', ferias: 'Fé', outro: 'Ou' } as const;
+const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+export const key = (person: string, date: string): string => `${person}|${date}`;
+
+/** `weekend` sombreia a coluna: sábado, domingo e feriado. */
+export const columns = (month: string, holidays: readonly string[] = []) =>
+  monthDays(month).map((date) => ({
+    date,
+    day: date.slice(8),
+    name: holidays.includes(date) ? 'fer' : WEEKDAYS[weekday(date)],
+    weekend: weekday(date) % 6 === 0 || holidays.includes(date),
+  }));
+
+/** Monta a grade de um setor (vazio: todos), com o pior problema de cada célula. */
+export function buildLines(schedule: Schedule, violations: readonly Violation[], sector: string): Line[] {
+  const codes = new Map(schedule.turnos.map((t) => [t.id, t.codigo]));
+  const allocations = new Map<string, Allocation[]>();
+  for (const a of schedule.alocacoes) {
+    const k = key(a.funcionario_id, a.data);
+    allocations.set(k, [...(allocations.get(k) ?? []), a]);
+  }
+  const severity = new Map<string, 'erro' | 'aviso'>();
+  for (const v of violations) {
+    if (!v.funcionario_id || !v.data) continue;
+    const k = key(v.funcionario_id, v.data);
+    if (severity.get(k) !== 'erro') severity.set(k, v.severidade);
+  }
+  const days = columns(schedule.ano_mes, schedule.feriados);
+  return schedule.pessoas
+    .filter(
+      (p) =>
+        !sector ||
+        p.setores.includes(sector) ||
+        schedule.alocacoes.some((a) => a.funcionario_id === p.id && a.setor_id === sector),
+    )
+    .map((person) => ({
+      id: person.id,
+      nome: person.nome,
+      cells: days.map(({ date, weekend }) => {
+        const k = key(person.id, date);
+        const shifts = (allocations.get(k) ?? []).map((a) => codes.get(a.turno_id) ?? '?');
+        const absence = schedule.indisponibilidades.find(
+          (i) => i.funcionario_id === person.id && i.status === 'aprovada' && i.data_ini <= date && date <= i.data_fim,
+        );
+        const problem = severity.get(k);
+        const mark = problem === 'erro' ? '!' : problem === 'aviso' ? '?' : '';
+        const text = shifts.join(' ') || (absence ? ABSENCE[absence.tipo] : '');
+        const state = problem === 'erro' ? 'wrong' : problem ? 'warned' : shifts.length ? 'shift' : absence ? 'absent' : '';
+        const what = shifts.length ? `turno ${shifts.join(' e ')}` : absence ? 'indisponível' : 'folga';
+        const flag = problem ? `, com ${problem}` : '';
+        return { date, weekend, text: text + mark, state, label: `${person.nome}, ${shortDate(date)}, ${what}${flag}` };
+      }),
+    }));
+}
+
+/** Quantas faltas de cobertura há em cada dia, no setor escolhido (vazio: todos). */
+export function gaps(month: string, violations: readonly Violation[], sector: string): number[] {
+  return monthDays(month).map(
+    (date) => violations.filter((v) => v.regra === 'R9' && v.data === date && (!sector || v.setor_id === sector)).length,
+  );
+}

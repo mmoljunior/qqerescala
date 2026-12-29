@@ -66,7 +66,7 @@
               @default {
                 <label>{{ field.label }}
                   <input
-                    [type]="field.type === 'time' ? 'time' : field.type === 'text' ? 'text' : 'number'"
+                    [type]="field.type === 'int' || field.type === 'hours' ? 'number' : field.type"
                     [attr.step]="field.type === 'hours' ? '0.5' : null"
                     [value]="m[field.key]"
                     (input)="set(field.key, $any($event.target).value)"
@@ -94,10 +94,10 @@
   } @else {
     <label>Buscar <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" /></label>
     @if (canEdit()) { <button class="primary" type="button" (click)="create()">Novo</button> }
-    @for (row of filtered(); track row['id']) {
-      <button class="item" type="button" (click)="edit(row)">
-        <span>{{ row['nome'] }}</span>
-        <span>{{ row['matricula'] ?? row['codigo'] }} {{ row['ativo'] ? '' : 'inativo' }}</span>
+    @for (item of filtered(); track item.row['id']) {
+      <button class="item" type="button" (click)="edit(item.row)">
+        <span>{{ item.title }}</span>
+        <span>{{ item.detail }} {{ item.row['ativo'] ? '' : 'inativo' }}</span>
       </button>
     } @empty {
       <p>Nenhum registro.</p>

@@ -1,0 +1,128 @@
+<main class="wide">
+  <h1>Escala</h1>
+  <div class="toolbar">
+    <label>Mês <input type="month" [value]="month()" (change)="pickMonth($any($event.target).value)" /></label>
+    @if (schedule(); as s) {
+      <label>Setor
+        <select (change)="sector.set($any($event.target).value)">
+          <option value="" [selected]="!sector()">Todos</option>
+          @for (option of s.setores; track option.id) {
+            @if (s.setores_geridos.includes(option.id)) {
+              <option [value]="option.id" [selected]="sector() === option.id">{{ option.nome }}</option>
+            }
+          }
+        </select>
+      </label>
+      <p role="status">
+        {{ errors() }} {{ errors() === 1 ? 'erro' : 'erros' }},
+        {{ shown().length - errors() }} {{ shown().length - errors() === 1 ? 'aviso' : 'avisos' }}
+      </p>
+    }
+  </div>
+
+  @if (failure(); as f) { <p class="error" role="alert">{{ f.erro }} {{ f.campos['alocacoes'] }} {{ f.campos['funcionario_id'] }}</p> }
+  @if (loading()) { <p role="status">Carregando a escala…</p> }
+  @if (missing()) {
+    <div class="card">
+      <p>Ainda não há escala neste mês.</p>
+      <button class="primary" type="button" [disabled]="busy()" (click)="create()">Criar escala</button>
+    </div>
+  }
+
+  @if (schedule(); as s) {
+    @if (lines().length) {
+      <div class="grid-box">
+        <table class="grid" (keydown)="move($event)">
+          <thead>
+            <tr>
+              <th scope="col">Pessoa</th>
+              @for (day of days(); track day.date) {
+                <th scope="col" [class.weekend]="day.weekend">{{ day.day }}<br />{{ day.name }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of lines(); track line.id; let row = $index) {
+              <tr>
+                <th scope="row">{{ line.nome }}</th>
+                @for (cell of line.cells; track cell.date; let col = $index) {
+                  <td [class.weekend]="cell.weekend">
+                    <button
+                      type="button" [class]="cell.state" [attr.aria-label]="cell.label"
+                      [attr.data-row]="row" [attr.data-col]="col" (click)="open(line.id, cell.date)"
+                    >{{ cell.text }}</button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Faltas de cobertura</th>
+              @for (count of gaps(); track $index) { <td>{{ count || '' }}</td> }
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    } @else {
+      <p>Ninguém vinculado a este setor. Cadastre as pessoas em Cadastros.</p>
+    }
+
+    @if (editor(); as e) {
+      <form class="card editor" (submit)="save($event)" aria-label="Turnos do dia">
+        <b>{{ e.title }}</b>
+        @for (problem of e.problems; track $index) {
+          <p [class]="problem.severidade === 'erro' ? 'error' : 'warn'">{{ problem.mensagem }}</p>
+        }
+        @for (entry of e.entries; track $index; let i = $index) {
+          <div class="toolbar">
+            <label>Turno
+              <select (change)="change(i, 'turno_id', $any($event.target).value)">
+                @for (shift of e.shifts; track shift.id) {
+                  <option [value]="shift.id" [selected]="entry.turno_id === shift.id">{{ shift.codigo }}</option>
+                }
+              </select>
+            </label>
+            <label>Setor
+              <select (change)="change(i, 'setor_id', $any($event.target).value)">
+                @for (option of e.sectors; track option.id) {
+                  <option [value]="option.id" [selected]="entry.setor_id === option.id">{{ option.nome }}</option>
+                }
+              </select>
+            </label>
+            <button type="button" (click)="remove(i)">Remover</button>
+          </div>
+        } @empty {
+          <p>Folga.</p>
+        }
+        <div class="toolbar">
+          <button type="button" (click)="add()">Adicionar turno</button>
+          <button class="primary" type="submit" [disabled]="busy()">Salvar</button>
+          <button type="button" (click)="editing.set(null)">Fechar</button>
+        </div>
+      </form>
+    }
+
+    <section class="card">
+      <b>Erros e avisos</b>
+      <ul class="issues">
+        @for (problem of shown().slice(0, 100); track $index) {
+          <li>
+            @if (problem.funcionario_id && problem.data) {
+              <button type="button" [class]="problem.severidade === 'erro' ? 'error' : 'warn'" (click)="open(problem.funcionario_id, problem.data)">
+                {{ problem.severidade === 'erro' ? 'Erro:' : 'Aviso:' }} {{ problem.mensagem }}
+              </button>
+            } @else {
+              <p [class]="problem.severidade === 'erro' ? 'error' : 'warn'">
+                {{ problem.severidade === 'erro' ? 'Erro:' : 'Aviso:' }} {{ problem.mensagem }}
+              </p>
+            }
+          </li>
+        } @empty {
+          <li>Nenhum problema.</li>
+        }
+      </ul>
+      @if (shown().length > 100) { <p>Mostrando 100 de {{ shown().length }}. Resolva os primeiros para ver os demais.</p> }
+    </section>
+  }
+</main>
