@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, s
 import { type Violation, sectorViolations, shortDate, validate } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, toFailure } from '../core/session';
+import { ReadLink } from './read-link';
 import { type SavedCell, type Schedule, applyCell, buildLines, columns, describeCell, gaps, key, newWarnings } from './grid';
 
 interface Entry {
@@ -23,6 +24,7 @@ const currentMonth = (): string => {
 
 @Component({
   selector: 'app-schedule-page',
+  imports: [ReadLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './schedule-page.html',
 })

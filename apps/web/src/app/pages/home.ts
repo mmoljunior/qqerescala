@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Session } from '../core/session';
+import { MySchedule } from '../my/my-schedule';
 
 @Component({
   selector: 'app-home',
+  imports: [MySchedule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main>
       @if (session.me(); as me) {
         <h1>Olá, {{ me.nome }}</h1>
-        <p class="card">
-          @if (me.perfil === 'funcionario') { Sua escala aparecerá aqui quando for publicada. }
-          @else { Use o menu para os cadastros. A escala do mês chega na próxima etapa. }
-        </p>
+        <app-my-schedule />
       }
     </main>
   `,

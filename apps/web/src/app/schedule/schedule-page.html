@@ -43,6 +43,10 @@
     </div>
   }
 
+  @if (publication()?.published) {
+    <app-read-link [month]="month()" [sector]="sector()" />
+  }
+
   @if (publishing() && publication(); as p) {
     <section class="card" aria-label="Publicar setor">
       <b>Publicar {{ p.name }}</b>

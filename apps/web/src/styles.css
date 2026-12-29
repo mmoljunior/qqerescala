@@ -79,3 +79,12 @@ fieldset.plain { border: 0; padding: 0; margin: 0; gap: 12px; }
   header a, header button { padding: 0 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Calendário do mês no celular. */
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.calendar button { flex-direction: column; min-width: 0; min-height: 52px; padding: 2px; border: 1px solid var(--borda); border-radius: 8px; color: var(--tinta); }
+.calendar button.on { background: var(--ok); }
+.calendar button.today { border: 2px solid var(--dourado); }
+.calendar button.picked { outline: 3px solid var(--azul); }
+.next { border-left: 6px solid var(--azul); gap: 2px; }
+.next b { font-size: 20px; }

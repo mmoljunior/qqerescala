@@ -11,6 +11,7 @@ const cadastro = (name: string) => ({
 
 export const routes: Routes = [
   { path: 'entrar', component: Login },
+  { path: 'publica/:token', loadComponent: () => import('./my/public-page').then((m) => m.PublicPage) },
   { path: 'senha', canActivate: [guard], loadComponent: () => import('./pages/password').then((m) => m.Password) },
   {
     path: '',

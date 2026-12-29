@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import type { Me } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
+import { clearLocal, readLocal, saveLocal } from './offline';
 
 export interface ApiFailure {
   erro: string;
@@ -22,7 +23,14 @@ export class Session {
   async load(): Promise<Me | null> {
     const current = this.me();
     if (current !== undefined) return current;
-    const me = await firstValueFrom(this.http.get<Me>('/api/auth/eu')).catch(() => null);
+    let me: Me | null;
+    try {
+      me = await firstValueFrom(this.http.get<Me>('/api/auth/eu'));
+      saveLocal('eu', me);
+    } catch (error) {
+      // Sem conexão vale quem entrou por último neste aparelho; o Worker continua decidindo o que entrega.
+      me = error instanceof HttpErrorResponse && error.status === 0 ? readLocal<Me>('eu') : null;
+    }
     this.me.set(me);
     return me;
   }
@@ -40,7 +48,8 @@ export class Session {
   }
 
   async logout(): Promise<void> {
-    await firstValueFrom(this.http.post('/api/auth/logout', {}));
+    clearLocal();
+    await firstValueFrom(this.http.post('/api/auth/logout', {})).catch(() => undefined);
     this.me.set(null);
   }
 }
