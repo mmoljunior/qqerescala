@@ -38,7 +38,7 @@ Partes 3, 4 e 5 desenhadas em 29/12/2026 para implementação futura, sem plano 
 
 ## Segurança
 
-- Definir retenção e exclusão de dados de funcionário desligado (LGPD) e se toda troca exige aprovação da gestão.
+- Definir retenção e exclusão de dados de funcionário desligado (LGPD).
 
 ## Produto
 
