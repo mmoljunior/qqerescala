@@ -1,3 +1,5 @@
+import { isDate } from './calendario';
+
 export type FieldErrors = Record<string, string>;
 
 export class ValidationError extends Error {
@@ -57,6 +59,21 @@ export class Reader {
       this.fail(field, 'Use o formato HH:MM.');
     }
     return value as string;
+  }
+
+  date(field: string): string {
+    const value = this.data[field];
+    if (typeof value !== 'string' || !isDate(value)) {
+      this.fail(field, 'Informe uma data válida.');
+      return '';
+    }
+    return value;
+  }
+
+  /** Texto livre que pode ficar vazio. */
+  optionalText(field: string, max: number): string {
+    const value = this.data[field];
+    return value === undefined || value === null || value === '' ? '' : this.text(field, max);
   }
 
   optionalId(field: string): string | null {
