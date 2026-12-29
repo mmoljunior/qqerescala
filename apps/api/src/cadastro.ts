@@ -17,10 +17,13 @@ export interface Link {
 }
 
 export interface Resource {
-  table: 'setores' | 'turnos' | 'regimes';
+  table: 'setores' | 'turnos' | 'regimes' | 'coberturas' | 'feriados';
   columns: readonly string[];
-  /** Coluna que não pode repetir dentro da organização. */
-  unique: string;
+  /** Colunas que, juntas, não repetem dentro da organização; o erro aparece no campo da primeira. */
+  unique: readonly [string, ...string[]];
+  order?: string;
+  /** Colunas que apontam para registros da mesma organização. */
+  refs?: Readonly<Record<string, string>>;
   parse: (r: Reader) => Values;
   link?: Link;
 }
@@ -36,11 +39,11 @@ export async function assertOwned(db: D1Database, table: string, orgId: string, 
   return row?.n === ids.length;
 }
 
-export function cadastro({ table, columns, unique, parse, link }: Resource): Hono<AppContext> {
+export function cadastro({ table, columns, unique, order = 'nome', refs = {}, parse, link }: Resource): Hono<AppContext> {
   const select = `SELECT id, ${columns.join(', ')}, ativo, atualizado_em FROM ${table}`;
 
   async function read(db: D1Database, session: Session, id?: string) {
-    const where = id ? ' WHERE org_id = ? AND id = ?' : ' WHERE org_id = ? ORDER BY nome';
+    const where = id ? ' WHERE org_id = ? AND id = ?' : ` WHERE org_id = ? ORDER BY ${order}`;
     const { results } = await db
       .prepare(select + where)
       .bind(...(id ? [session.org_id, id] : [session.org_id]))
@@ -60,12 +63,15 @@ export function cadastro({ table, columns, unique, parse, link }: Resource): Hon
     const values: Values = { ...parse(r), ativo: r.flag('ativo', true) };
     const targets = link ? [...new Set(r.list(link.field).filter((v): v is string => typeof v === 'string'))] : [];
     if (link && !(await assertOwned(db, link.targetTable, session.org_id, targets))) r.fail(link.field, 'Item inválido.');
+    for (const [column, target] of Object.entries(refs)) {
+      if (!(await assertOwned(db, target, session.org_id, [String(values[column])]))) r.fail(column, 'Item inválido.');
+    }
     // Conferido antes de gravar; a restrição UNIQUE do banco continua valendo para gravações simultâneas.
     const repeated = await db
-      .prepare(`SELECT 1 AS found FROM ${table} WHERE org_id = ? AND ${unique} = ? AND id <> ?`)
-      .bind(session.org_id, values[unique] ?? '', id)
+      .prepare(`SELECT 1 AS found FROM ${table} WHERE org_id = ? AND ${unique.map((u) => `${u} = ?`).join(' AND ')} AND id <> ?`)
+      .bind(session.org_id, ...unique.map((u) => values[u] ?? ''), id)
       .first();
-    if (repeated) r.fail(unique, 'Já existe um cadastro com este valor.');
+    if (repeated) r.fail(unique[0], 'Já existe um cadastro com este valor.');
     r.done();
     return { values, targets };
   }

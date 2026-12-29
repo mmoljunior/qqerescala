@@ -3,10 +3,12 @@ import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { auth } from './auth.ts';
+import { escalas } from './escalas.ts';
 import type { AppContext } from './env.ts';
 import { onError } from './errors.ts';
 import { funcionarios } from './funcionarios.ts';
-import { regimes, setores, turnos } from './recursos.ts';
+import { indisponibilidades } from './indisponibilidades.ts';
+import { coberturas, feriados, regimes, setores, turnos } from './recursos.ts';
 
 const app = new Hono<AppContext>().basePath('/api');
 
@@ -26,6 +28,10 @@ app.route('/funcionarios', funcionarios);
 app.route('/setores', setores);
 app.route('/turnos', turnos);
 app.route('/regimes', regimes);
+app.route('/coberturas', coberturas);
+app.route('/feriados', feriados);
+app.route('/indisponibilidades', indisponibilidades);
+app.route('/escalas', escalas);
 app.notFound((c) => c.json({ erro: 'Rota não encontrada.' }, 404));
 app.onError(onError);
 

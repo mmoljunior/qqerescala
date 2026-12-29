@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- API de coberturas, feriados, indisponibilidades e da escala em rascunho.
 - Regras R1 a R10 da escala em `packages/regras`, cada uma com teste.
 - Monorepo e pacote `packages/regras` com validação de entrada, duração de turno e matrícula.
 - API com login por matrícula e senha, sessão no D1, limite de tentativas e troca de senha.
