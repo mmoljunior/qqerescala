@@ -107,8 +107,8 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - **Ataque:** segredos versionados e vazados pelo repositório ou pelo histórico.
 - **Verificar:** `git ls-files | grep -i env`; `git log --all --diff-filter=A --name-only | grep -iE "\.env|\.pem|\.key"`; `gitleaks detect`.
 - **Defesa:** `.gitignore` com `.env`, limpar histórico e rotacionar chaves vazadas (2, 1).
-- **Neste projeto:** **A verificar.** `.gitignore` com `.env` e `.dev.vars`, `.gitleaks.toml` e hook em `.githooks/`; o `gitleaks` ainda não está instalado e o histórico não foi varrido.
-- [ ] Rodar `gitleaks` antes do primeiro push com código.
+- **Neste projeto:** **OK.** `.gitignore` com `.env` e `.dev.vars`, e hook em `.githooks/`. Em 29/12/2026, `gitleaks git` 8.30.1 sobre 77 commits achou só o segredo dos testes (vetor público da RFC 6238), listado no `.gitleaksignore`.
+- [x] Rodar `gitleaks` no histórico (29/12/2026).
 
 ### 1.14 Consulta no banco
 - **Ataque:** SQL injection: entrada do usuário vira parte da consulta.
@@ -124,7 +124,7 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 | # | Prática | Como verificar | Status | Observação neste projeto |
 | --- | --- | --- | --- | --- |
 | 1 | Esconder as chaves de API | Buscar segredos no código e no build | **OK** | `wrangler secret` e `.dev.vars`; `npm run verificar-build` |
-| 2 | Limpar os segredos do Git | `gitleaks detect`; histórico sem `.env`, `.pem`, `.key` | **A verificar** | Hook pronto; falta instalar o `gitleaks` e varrer o histórico |
+| 2 | Limpar os segredos do Git | `gitleaks git`; histórico sem `.env`, `.pem`, `.key` | **OK** | Histórico varrido em 29/12/2026; hook no commit |
 | 3 | Usar a chave pública do banco de dados | No cliente, só chave pública | **N/A na v1** | O cliente não acessa o D1; tudo passa pela API |
 | 4 | Ativar segurança em nível de linha (RLS) | Com a conta A, tentar ler dados da B | **A implementar** | O D1 não tem RLS: o filtro por `org_id` e por setor é feito em toda consulta, com teste por rota |
 | 5 | Criptografar dados sensíveis | TLS em trânsito; cifrar o que for sensível | **Planejado** | TLS da Cloudflare. Nada de saúde: o app não guarda diagnóstico, e a observação orienta a não informar motivo de saúde |
@@ -174,6 +174,6 @@ Itens que o checklist genérico não cobre, por lidar com dados de pessoas e com
 
 ## 4. Resumo
 
-Estão **OK**: autorização por papel e isolamento (1.1, 1.2), MFA da gestão, limite de tentativas (1.7), campos extras (1.8), consultas parametrizadas (1.14), sessão, hash, validação, cabeçalhos e conferência do build. Falta confirmar no ambiente publicado o Turnstile, o limitador, o HTTPS forçado e os caminhos expostos, e varrer o histórico com o `gitleaks`. Repetir a verificação em cada rota nova.
+Estão **OK**: autorização por papel e isolamento (1.1, 1.2), MFA da gestão, limite de tentativas (1.7), campos extras (1.8), consultas parametrizadas (1.14), sessão, hash, validação, cabeçalhos e conferência do build. Falta confirmar no ambiente publicado o Turnstile, o limitador, o HTTPS forçado e os caminhos expostos. Repetir a verificação em cada rota nova.
 
 **Rotina:** rodar `npm audit` antes de cada deploy e reler este checklist ao mudar a arquitetura.

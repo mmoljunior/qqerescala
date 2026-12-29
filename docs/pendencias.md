@@ -15,7 +15,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Segurança
 
-- Instalar o `gitleaks` e varrer o histórico (`gitleaks git --redact`).
 - Rodar `npm audit --registry=https://registry.npmjs.org` antes do primeiro deploy.
 - No ambiente publicado: Turnstile com as chaves reais, limitador, "Always Use HTTPS" e caminhos expostos.
 - A recuperação de senha é pela gestão (nova senha inicial); confirmar se basta.
