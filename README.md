@@ -27,6 +27,9 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/superpowers/plans/2026-12-29-escala-2.4.md](docs/superpowers/plans/2026-12-29-escala-2.4.md) | Plano: montar o mês mais rápido |
 | [docs/superpowers/specs/2026-12-29-seguranca-pre-homologacao-design.md](docs/superpowers/specs/2026-12-29-seguranca-pre-homologacao-design.md) | Desenho: segurança antes da homologação |
 | [docs/superpowers/plans/2026-12-29-seguranca-pre-homologacao.md](docs/superpowers/plans/2026-12-29-seguranca-pre-homologacao.md) | Plano: segurança antes da homologação |
+| [docs/superpowers/specs/2026-12-29-pedidos-design.md](docs/superpowers/specs/2026-12-29-pedidos-design.md) | Desenho da parte 3, pedidos de folga (em stand by) |
+| [docs/superpowers/specs/2026-12-29-trocas-design.md](docs/superpowers/specs/2026-12-29-trocas-design.md) | Desenho da parte 4, trocas (em stand by) |
+| [docs/superpowers/specs/2026-12-29-ferias-design.md](docs/superpowers/specs/2026-12-29-ferias-design.md) | Desenho da parte 5, férias (em stand by) |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, autenticação, permissões e API |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |

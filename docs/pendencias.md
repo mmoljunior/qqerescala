@@ -24,12 +24,13 @@ O passo a passo está no [README](../README.md#homologação).
 - Medir o tempo de CPU do PBKDF2 (login) no plano da Cloudflare.
 - Conferir o tempo da primeira violação de restrição do D1 (cerca de 40 s no ambiente local).
 
-## Regras a confirmar (marcadas como proposta na [especificação](especificacao-tecnica.md))
+## Desenhos em stand by
 
-- **Trocas:** só entre pessoas da mesma função; toda troca passa pela gestão.
-- **Férias:** 30 dias por período, 12 meses para gozar, períodos de 5 dias ou mais.
-- **R11:** limite de férias simultâneas por setor; a proposta é avisar, não bloquear.
-- **Modelo e API de trocas e férias:** tabelas e rotas propostas, a fechar no desenho de cada parte.
+Partes 3, 4 e 5 desenhadas em 29/12/2026 para implementação futura, sem plano nem código. Antes de implementar, revisar as **escolhas a confirmar** de cada uma:
+
+- [Parte 3: pedidos de folga e indisponibilidade](superpowers/specs/2026-12-29-pedidos-design.md).
+- [Parte 4: trocas, permutas e repasses](superpowers/specs/2026-12-29-trocas-design.md).
+- [Parte 5: férias](superpowers/specs/2026-12-29-ferias-design.md), que depende da parte 3.
 
 ## Regras da escala
 
@@ -71,9 +72,8 @@ O passo a passo está no [README](../README.md#homologação).
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
 1. Usar a escala num mês real no ambiente local e revisar as escolhas das specs.
-2. Confirmar as regras de trocas e férias.
-3. O primeiro deploy em homologação, pelo guia do README.
-4. Parte 3 da v1: pedidos de folga e indisponibilidade pelo funcionário.
+2. O primeiro deploy em homologação, pelo guia do README.
+3. Implementar as partes 3, 4 e 5, hoje em stand by.
 
 ## Checklists
 

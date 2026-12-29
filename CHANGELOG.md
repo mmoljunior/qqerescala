@@ -54,6 +54,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- Desenhos das partes 3 (pedidos), 4 (trocas) e 5 (férias), em stand by para implementação futura.
 - Pendências do deploy em homologação reunidas numa seção própria.
 - Histórico varrido com o `gitleaks`; o segredo de teste da RFC 6238 fica ignorado no `.gitleaksignore`.
 - Arquitetura, README (guia de homologação), checklist de segurança e pendências atualizados com a segurança pré-homologação.
