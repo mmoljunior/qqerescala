@@ -19,6 +19,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Telas de cadastro de funcionários, setores, turnos e regimes.
 
 ### Corrigido
+- Cadastrar uma pessoa não falha mais quando a matrícula sorteada já existe.
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação

@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { call, json, login, seedSector, seedSession, seedUser } from './helpers.ts';
+import { call, json, login, seedOrg, seedSector, seedSession, seedUser } from './helpers.ts';
+import { freeMatricula } from '../src/funcionarios.ts';
 
 interface Person {
   id: string;
@@ -120,5 +121,15 @@ describe('funcionários', () => {
     const body = person({ ativo: false, atualizado_em: current.atualizado_em });
     expect((await call(`/funcionarios/${target.id}`, { method: 'PUT', cookie, body })).status).toBe(200);
     expect((await call('/auth/eu', { cookie: again })).status).toBe(401);
+  });
+});
+
+describe('matrícula', () => {
+  it('sorteia outra quando a primeira já está em uso', async () => {
+    const { org } = await seedOrg();
+    const taken = await seedUser(org, 'funcionario');
+    await env.DB.prepare('UPDATE funcionarios SET matricula = ? WHERE id = ?').bind('ZZ001', taken.id).run();
+    const numbers = [1, 7];
+    expect(await freeMatricula(env.DB, 'ZZ', () => numbers.shift()!)).toBe('ZZ007');
   });
 });

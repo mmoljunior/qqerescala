@@ -115,6 +115,16 @@ function linkStatements(db: D1Database, session: Session, id: string, vinculos: 
   ];
 }
 
+/** Confere antes de gravar: no D1 local a violação de UNIQUE demora e não chega com o nome da coluna. */
+export async function freeMatricula(db: D1Database, prefix: string, random = randomInt): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const matricula = prefix + String(random(1000)).padStart(3, '0');
+    const taken = await db.prepare('SELECT 1 AS found FROM funcionarios WHERE matricula = ?').bind(matricula).first();
+    if (!taken) return matricula;
+  }
+  throw new Error('Sem matrícula livre');
+}
+
 export const funcionarios = new Hono<AppContext>();
 funcionarios.use(requireSession);
 
@@ -138,7 +148,7 @@ funcionarios.post('/', requireRole('admin'), async (c) => {
 
   // A matrícula é única no banco: em caso de colisão, sorteia outra.
   for (let attempt = 0; attempt < 20; attempt++) {
-    const matricula = prefix + String(randomInt(1000)).padStart(3, '0');
+    const matricula = await freeMatricula(db, prefix);
     try {
       await db.batch([
         db
