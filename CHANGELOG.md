@@ -23,6 +23,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Alterado
 - Cada requisição faz no máximo 3 idas ao banco (antes até 10): leituras e gravação em lote, sem reler o que foi gravado.
+- Depois de salvar um cadastro, o app atualiza a lista com a resposta, sem buscá-la de novo.
 
 ### Corrigido
 - Cadastrar uma pessoa não falha mais quando a matrícula sorteada já existe.

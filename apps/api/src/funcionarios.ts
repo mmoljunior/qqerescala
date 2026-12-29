@@ -254,5 +254,5 @@ funcionarios.post('/:id/senha', requireRole('admin'), async (c) => {
     db.prepare('DELETE FROM tentativas_login WHERE chave = ?').bind(`m:${person.matricula}`),
     historyStatement(db, { table: 'funcionarios', id, session, action: 'senha', before: null, after: null, stamp }),
   ]);
-  return c.json({ senha_inicial: senha });
+  return c.json({ senha_inicial: senha, atualizado_em: stamp });
 });

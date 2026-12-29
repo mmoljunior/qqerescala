@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, Session, toFailure } from '../core/session';
 import { type Field, type Option, REGISTRIES, type Registry, type RegistryName, type Row } from './fields';
-import { type Link, emptyModel, fromRow, setPrincipal, toPayload, toggle, toggleLink } from './model';
+import { type Link, emptyModel, fromRow, setPrincipal, toPayload, toggle, toggleLink, upsert } from './model';
 
 @Component({
   selector: 'app-registry-page',
@@ -130,8 +130,9 @@ export class RegistryPage {
         model['id'] ? this.http.put<Row>(`${base}/${model['id']}`, body) : this.http.post<Row>(base, body),
       );
       this.model.set(null);
-      this.rows.set(await this.get(this.name()));
-      this.reveal(saved);
+      const { senha_inicial, ...row } = saved;
+      this.rows.update((rows) => upsert(rows, row));
+      this.reveal({ ...row, senha_inicial });
     } catch (error) {
       this.failure.set(toFailure(error));
     } finally {
@@ -145,7 +146,10 @@ export class RegistryPage {
       const url = `/api/funcionarios/${model['id']}/senha`;
       const result = await firstValueFrom(this.http.post<Row>(url, {}));
       this.model.set(null);
-      this.rows.set(await this.get(this.name()));
+      // A senha nova muda o `atualizado_em`: sem isto, a próxima edição daria conflito.
+      this.rows.update((rows) =>
+        rows.map((r) => (r['id'] === model['id'] ? { ...r, atualizado_em: result['atualizado_em'] } : r)),
+      );
       this.reveal({ ...result, matricula: model['matricula'] });
     } catch (error) {
       this.failure.set(toFailure(error));

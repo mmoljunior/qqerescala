@@ -55,3 +55,15 @@ export function toggleLink(links: readonly Link[], sector: string): Link[] {
 export function setPrincipal(links: readonly Link[], sector: string): Link[] {
   return links.map((l) => ({ ...l, principal: l.setor_id === sector }));
 }
+
+/** Põe o registro gravado na lista sem buscar de novo, na ordem que a API usa. */
+export function upsert(rows: readonly Row[], saved: Row): Row[] {
+  const next = rows.some((r) => r['id'] === saved['id'])
+    ? rows.map((r) => (r['id'] === saved['id'] ? saved : r))
+    : [...rows, saved];
+  const by = (field: string) => (a: Row, b: Row) => String(a[field]).localeCompare(String(b[field]));
+  if ('data_ini' in saved) return next.sort(by('data_ini')).reverse();
+  if ('data' in saved) return next.sort(by('data'));
+  if ('nome' in saved) return next.sort(by('nome'));
+  return next;
+}
