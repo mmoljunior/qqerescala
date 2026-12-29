@@ -18,6 +18,7 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/checklist/ux.md](docs/checklist/ux.md) | Checklist de UX: as 20 leis, adaptadas a funcionário e gestão |
 | [docs/analises/base-plano.md](docs/analises/base-plano.md) | Plano de implementação da base, em 8 tarefas |
 | [docs/analises/escala-2.1-plano.md](docs/analises/escala-2.1-plano.md) | Plano da entrega 2.1: regras, cadastros de apoio e grade em rascunho |
+| [docs/analises/escala-2.2a-plano.md](docs/analises/escala-2.2a-plano.md) | Plano da entrega 2.2a: aviso de edição, publicação e ajuste |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, autenticação, permissões e API |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |

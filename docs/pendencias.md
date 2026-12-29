@@ -48,8 +48,9 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
 1. Confirmar as regras de trocas e férias.
-2. Plano e execução da entrega 2.2 (publicação, Minha escala e offline) do [desenho da escala](analises/escala.md).
-3. Entrega 2.3 (falta, remanejamento e delegação).
+2. Executar o [plano da entrega 2.2a](analises/escala-2.2a-plano.md) (aviso de edição, publicação e ajuste).
+3. Plano e execução da entrega 2.2b (Minha escala, link de leitura e offline) do [desenho da escala](analises/escala.md).
+4. Entrega 2.3 (falta, remanejamento e delegação).
 
 ## Checklists
 

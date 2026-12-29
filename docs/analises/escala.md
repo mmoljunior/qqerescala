@@ -32,6 +32,7 @@ Todas as tabelas têm `org_id`, `criado_em` e `atualizado_em`.
 | `feriados` | data, nome |
 | `indisponibilidades` | funcionario_id, tipo, data_ini, data_fim, status, obs |
 | `celulas` | escala_id, funcionario_id, data: a versão de cada célula |
+| `bloqueios` | funcionario_id, data, autor_id, expira_em: quem está com o dia aberto |
 
 - A grade atual é `encerrada_por IS NULL`; a planejada é `excecao_id IS NULL`.
 - Um índice único parcial impede duas alocações ativas da mesma pessoa no mesmo dia e turno.
@@ -88,11 +89,20 @@ Só o administrador fecha o mês. O acesso do substituto é calculado a cada req
 | # | Entrega | Pronta quando |
 | --- | --- | --- |
 | 2.1 | Regras, cadastros de apoio e grade em rascunho | o mês é montado à mão com validação |
-| 2.2 | Publicação, link de leitura, Minha escala e PWA offline | a equipe consulta no celular |
-| 2.3 | Falta, remanejamento, ajuste, desfazer e delegação | as exceções da semana são registradas |
+| 2.2a | Aviso de dia em edição, publicação por setor e ajuste depois de publicada | a escala é publicada e corrigida |
+| 2.2b | Link de leitura, Minha escala e PWA offline | a equipe consulta no celular |
+| 2.3 | Falta, remanejamento, desfazer e delegação | as exceções da semana são registradas |
 | 2.4 | Sugestão automática, cópia do mês, padrão 12x36, PDF e CSV | o mês é montado mais rápido |
 
 Cada entrega tem plano próprio. A tabela `excecoes` já nasce na 2.1.
+
+## Ajustes na entrega 2.2
+
+Decididos em 29/12/2026.
+
+- O ajuste saiu da 2.3 para a 2.2: sem ele, um setor publicado não poderia ser corrigido.
+- Quem abre o dia de uma pessoa o reserva por 3 minutos, e uma segunda pessoa é avisada ao abrir, em vez de só ao salvar. A conferência de versão (409) continua.
+- A 2.2 foi dividida em 2.2a e 2.2b, cada uma com plano próprio.
 
 ## Ajustes na entrega 2.1
 
