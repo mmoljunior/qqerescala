@@ -24,15 +24,25 @@ O qqerescala **não tem integração, explícita ou implícita, com outros apps 
 - **Regime:** jornada (4h, 6h, 8h) ou plantão (12x36); define turnos permitidos e meta mensal.
 - **Fim de semana:** por funcionário, `não`, `sim` ou `alternado`.
 - **Vínculo a setor:** principal ou apoio.
-- **Escala do mês:** cada setor fica em `rascunho` ou `publicada`, e o administrador fecha o mês. Depois de publicada, a alocação não é alterada: uma exceção a encerra e cria a nova ([desenho da escala](docs/analises/escala.md)). Só publica sem erros (R1 a R6); avisos (R7 a R11) pedem confirmação.
+- **Escala do mês:** cada setor fica em `rascunho` ou `publicada`, e o administrador fecha o mês. Depois de publicada, a alocação não é alterada: uma exceção a encerra e cria a nova ([desenho da escala](docs/superpowers/specs/2026-12-28-escala-design.md)). Só publica sem erros (R1 a R6); avisos (R7 a R11) pedem confirmação.
 - **Sugestão de preenchimento:** algoritmo guloso determinístico (vagas mais escassas primeiro; desempate por matrícula). Nunca cria violação R1 a R6 e o resultado aparece como prévia antes de aplicar.
 - **Matrícula:** iniciais do nome mais 3 dígitos (ex.: `AS482`); login por matrícula e senha, MFA opcional.
 
 ## Documentação
 
-- `README.md`: visão do produto e como rodar. `docs/especificacao-tecnica.md`: especificação inicial. Quando existir, `docs/arquitetura.md` será o **único** documento de arquitetura. `docs/analises/`: análises e decisões (um arquivo por tema). `docs/pendencias.md`: pendências e decisões em aberto, **sempre atualizado**. `docs/prototipo/`: fonte do protótipo de telas. `docs/checklist/seguranca.md`: checklist de segurança (14 ataques e 20 boas práticas), a reler ao mudar login, banco, upload ou hospedagem. `docs/checklist/performance.md`: obrigatório em toda mudança de tela, API ou banco; marcar com evidência medida. `docs/checklist/ux.md`: as 20 leis, obrigatório em toda tela nova ou alterada. `CHANGELOG.md`: histórico.
+- `README.md`: visão do produto e como rodar. `docs/especificacao-tecnica.md`: especificação inicial. Quando existir, `docs/arquitetura.md` será o **único** documento de arquitetura. `docs/analises/`: análises e ADRs (um arquivo por tema). `docs/superpowers/specs/` e `docs/superpowers/plans/`: desenhos e planos (ver **Specs e planos**). `docs/pendencias.md`: pendências e decisões em aberto, **sempre atualizado**. `docs/prototipo/`: fonte do protótipo de telas. `docs/checklist/seguranca.md`: checklist de segurança (14 ataques e 20 boas práticas), a reler ao mudar login, banco, upload ou hospedagem. `docs/checklist/performance.md`: obrigatório em toda mudança de tela, API ou banco; marcar com evidência medida. `docs/checklist/ux.md`: as 20 leis, obrigatório em toda tela nova ou alterada. `CHANGELOG.md`: histórico.
 - Não criar documentos paralelos nem índices duplicados: alterou arquitetura, API ou regras, atualize a documentação correspondente; mudou o que o usuário vê ou como rodar, atualize o `README.md`.
 - Todo pedido concluído entra no `CHANGELOG.md`, na seção **Não lançado** (Adicionado, Alterado, Corrigido, Documentação), no mesmo commit do pedido. A cada deploy, a seção vira uma versão datada (`## [0.2.0] - AAAA-MM-DD`). Versionamento: funcionalidade nova sobe o *minor*; **fix, correção, ajuste e correlatos sobem o *patch***; `0.x.x` vale até o primeiro deploy em homologação, depois `1.x.x`. Ao criar a versão, alinhar o `version` dos `package.json` (e do `package-lock.json`).
+
+## Specs e planos (padrão Superpowers)
+
+Funcionalidade nova, subsistema novo ou mudança de interface segue esta ordem, sem pular etapa:
+
+1. **Spec** com a skill `superpowers:brainstorming`, em `docs/superpowers/specs/AAAA-MM-DD-<tema>-design.md`. Aprovada pelo usuário antes do plano. Mudança de desenho numa entrega também passa por aqui.
+2. **Plano** com a skill `superpowers:writing-plans`, em `docs/superpowers/plans/AAAA-MM-DD-<entrega>.md`, escrito **antes** do código: cabeçalho com objetivo, arquitetura, stack, spec e restrições globais; por tarefa, arquivos, interfaces (o que consome e produz) e passos pequenos com caixas (teste, ver falhar, implementar, ver passar, commit); sem passo vago nem "TBD".
+3. **Execução** com `superpowers:executing-plans` ou `superpowers:subagent-driven-development`.
+
+Ajuste pequeno em fluxo que já existe não pede spec nem plano: o desenho é apresentado na conversa e aprovado antes do código. Os planos anteriores a 29/12/2026 não são reescritos.
 
 ## Comandos
 

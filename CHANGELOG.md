@@ -35,22 +35,23 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- Desenhos e planos movidos para `docs/superpowers/`, e o padrão de spec e plano registrado no `CLAUDE.md`.
 - `docs/arquitetura.md`, README e pendências atualizados com a entrega 2.2a.
-- `docs/analises/escala-2.2a-plano.md`: plano da entrega 2.2a (aviso de dia em edição, publicação por setor e ajuste), com o ajuste trazido para a 2.2.
+- `docs/superpowers/plans/2026-12-29-escala-2.2a.md`: plano da entrega 2.2a (aviso de dia em edição, publicação por setor e ajuste), com o ajuste trazido para a 2.2.
 - `docs/arquitetura.md`, desenho da escala, README e pendências atualizados com a entrega 2.1.
-- `docs/analises/escala-2.1-plano.md`: plano de implementação da entrega 2.1.
-- `docs/analises/escala.md`: desenho da parte de escala, com publicação por setor e exceções registradas.
+- `docs/superpowers/plans/2026-12-28-escala-2.1.md`: plano de implementação da entrega 2.1.
+- `docs/superpowers/specs/2026-12-28-escala-design.md`: desenho da parte de escala, com publicação por setor e exceções registradas.
 - Decidido: remanejamento para setor sem vínculo é uma exceção registrada, autorizada pelo gestor do setor que recebe.
 - Decidido: gestão temporária por delegação com prazo.
 - Decidido: falta lançada pela gestão, inclusive retroativa no mês aberto, sem contar como hora trabalhada.
 - Decidido: troca é no mesmo dia e permuta entre dias diferentes, no mesmo fluxo.
 - Especificação revisada com as decisões de 28/12/2026, o ADR 001 e as regras de trocas, férias e R11 (marcadas como proposta); diagramas refeitos em Mermaid, no próprio texto.
 - `docs/arquitetura.md` criado; README, CLAUDE.md, checklist de segurança e pendências atualizados com a base.
-- `docs/analises/base-plano.md`: plano de implementação da base; `base.md` passa a citar o 429.
+- `docs/superpowers/plans/2026-12-28-base.md`: plano de implementação da base; `base.md` passa a citar o 429.
 - A especificação técnica passou de `.docx` para Markdown (`docs/especificacao-tecnica.md`, diagramas em `docs/imagens/`), sem mudança de conteúdo.
-- `docs/analises/base.md`: como a base se relaciona com o ADR 001.
+- `docs/superpowers/specs/2026-12-28-base-design.md`: como a base se relaciona com o ADR 001.
 - ADR 001: a escala mensal é um plano sujeito a exceções frequentes. Premissa citada no `CLAUDE.md`, pontos em aberto em `docs/pendencias.md`.
-- `docs/analises/base.md`: desenho da primeira parte da v1 (monorepo, login, perfis e cadastros).
+- `docs/superpowers/specs/2026-12-28-base-design.md`: desenho da primeira parte da v1 (monorepo, login, perfis e cadastros).
 - Decisão: a base tem os perfis administrador, gestor de setor e funcionário; o leitor por link entra na parte de escala.
 - Decisão: front em Angular 21 servido pelo mesmo Worker da API. `CLAUDE.md` e `README.md` atualizados.
 - Decisão: a meta mensal do plantão 12x36 é um padrão do regime, com ajuste por funcionário.

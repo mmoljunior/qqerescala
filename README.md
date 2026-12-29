@@ -12,13 +12,13 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/prototipo/](docs/prototipo/) | Fonte do protótipo de telas (15 telas, identidade visual provisória) |
 | [docs/checklist/seguranca.md](docs/checklist/seguranca.md) | Checklist de segurança: 14 ataques e 20 boas práticas, com o status planejado do projeto |
 | [docs/analises/adr-001-escala-sujeita-a-excecoes.md](docs/analises/adr-001-escala-sujeita-a-excecoes.md) | Premissa básica: a escala mensal é um plano sujeito a exceções frequentes |
-| [docs/analises/base.md](docs/analises/base.md) | Desenho da primeira parte da v1: monorepo, login, perfis e cadastros |
-| [docs/analises/escala.md](docs/analises/escala.md) | Desenho da parte de escala: exceções, dados, permissões, telas e entregas |
+| [docs/superpowers/specs/2026-12-28-base-design.md](docs/superpowers/specs/2026-12-28-base-design.md) | Desenho da primeira parte da v1: monorepo, login, perfis e cadastros |
+| [docs/superpowers/specs/2026-12-28-escala-design.md](docs/superpowers/specs/2026-12-28-escala-design.md) | Desenho da parte de escala: exceções, dados, permissões, telas e entregas |
 | [docs/checklist/performance.md](docs/checklist/performance.md) | Checklist de performance: metas, grade 60×31, API, D1 e os 31 pedidos |
 | [docs/checklist/ux.md](docs/checklist/ux.md) | Checklist de UX: as 20 leis, adaptadas a funcionário e gestão |
-| [docs/analises/base-plano.md](docs/analises/base-plano.md) | Plano de implementação da base, em 8 tarefas |
-| [docs/analises/escala-2.1-plano.md](docs/analises/escala-2.1-plano.md) | Plano da entrega 2.1: regras, cadastros de apoio e grade em rascunho |
-| [docs/analises/escala-2.2a-plano.md](docs/analises/escala-2.2a-plano.md) | Plano da entrega 2.2a: aviso de edição, publicação e ajuste |
+| [docs/superpowers/plans/2026-12-28-base.md](docs/superpowers/plans/2026-12-28-base.md) | Plano de implementação da base, em 8 tarefas |
+| [docs/superpowers/plans/2026-12-28-escala-2.1.md](docs/superpowers/plans/2026-12-28-escala-2.1.md) | Plano da entrega 2.1: regras, cadastros de apoio e grade em rascunho |
+| [docs/superpowers/plans/2026-12-29-escala-2.2a.md](docs/superpowers/plans/2026-12-29-escala-2.2a.md) | Plano da entrega 2.2a: aviso de edição, publicação e ajuste |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, autenticação, permissões e API |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |

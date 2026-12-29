@@ -100,7 +100,7 @@ Banco único D1 (SQLite) na v1. O esquema já criado está nas migrations de `pa
 | `indisponibilidades` | id, funcionario_id, tipo (`ferias`/`folga`/`afastamento`/`outro`), data_ini, data_fim, status (`pendente`/`aprovada`/`recusada`), periodo_id (só férias), obs | `obs` não guarda motivo clínico; `afastamento` basta |
 | `feriados` | id, org_id, data, nome | Alimenta meta mensal e tipo de dia |
 | `coberturas` | id, setor_id, turno_id, tipo_dia (`util`/`sabado`/`domingo`/`feriado`), funcao (opcional), minimo | Sem linha = sem exigência |
-| `escalas` | id, org_id, ano_mes, fechada_em | Única por org e mês. A situação é por setor, em `escala_setores` (ver [desenho da escala](analises/escala.md)) |
+| `escalas` | id, org_id, ano_mes, fechada_em | Única por org e mês. A situação é por setor, em `escala_setores` (ver [desenho da escala](superpowers/specs/2026-12-28-escala-design.md)) |
 | `alocacoes` | id, escala_id, funcionario_id, data, turno_id, setor_id, origem (`manual`/`sugerida`), travada | Única por escala + funcionário + data + turno |
 | `historico` | id, org_id, autor_id, entidade, entidade_id, acao, antes, depois (JSON) | Só inclusão. Na escala, registra cada alteração após a publicação |
 | `sessoes` | token_hash, org_id, funcionario_id, expira_em | Sessão revogável, com validade de 30 dias |
@@ -116,7 +116,7 @@ O campo `travada` marca alocações que a sugestão automática não pode mover.
 
 ## Regras da escala
 
-Seis regras são **erros** (a célula fica vermelha e a escala não pode ser publicada) e cinco são **avisos** (a célula fica amarela e a publicação pede confirmação). O administrador pode promover um aviso a erro por organização. O detalhamento da parte de escala está em [analises/escala.md](analises/escala.md).
+Seis regras são **erros** (a célula fica vermelha e a escala não pode ser publicada) e cinco são **avisos** (a célula fica amarela e a publicação pede confirmação). O administrador pode promover um aviso a erro por organização. O detalhamento da parte de escala está em [analises/escala.md](superpowers/specs/2026-12-28-escala-design.md).
 
 | # | Regra | Severidade | Parâmetro |
 | --- | --- | --- | --- |

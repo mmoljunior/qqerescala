@@ -1,6 +1,6 @@
 # Desenho da escala
 
-Segunda das cinco partes da v1: regras, grade mensal, publicação, consulta, exceções e sugestão. Aprovado em 28/12/2026. Parte da [especificação](../especificacao-tecnica.md), do [ADR 001](adr-001-escala-sujeita-a-excecoes.md) e do que a [base](base.md) já entrega.
+Segunda das cinco partes da v1: regras, grade mensal, publicação, consulta, exceções e sugestão. Aprovado em 28/12/2026. Parte da [especificação](../../especificacao-tecnica.md), do [ADR 001](../../analises/adr-001-escala-sujeita-a-excecoes.md) e do que a [base](2026-12-28-base-design.md) já entrega.
 
 ## Decisões sobre as exceções
 
@@ -82,7 +82,7 @@ Só o administrador fecha o mês. O acesso do substituto é calculado a cada req
 - Um teste por regra, R1 a R10.
 - Desfazer exceção, permissão dentro e fora do prazo, gravação concorrente e isolamento entre setores e organizações.
 - Grade com 60 pessoas e 31 dias, medindo o tempo de tela e da API.
-- [Checklists de UX](../checklist/ux.md) e [de performance](../checklist/performance.md) conferidos no navegador, com o resultado no commit.
+- [Checklists de UX](../../checklist/ux.md) e [de performance](../../checklist/performance.md) conferidos no navegador, com o resultado no commit.
 
 ## Entregas
 
