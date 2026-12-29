@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- Cópia do mês anterior, padrão 12x36 e sugestão automática em `packages/regras`.
 - Escala do dia com falta e cobertura em poucos toques, histórico com desfazer, fechamento do mês e tela de gestão temporária.
 - API de falta, cobertura de vaga com remanejamento, histórico com desfazer e fechamento do mês.
 - Gestão temporária: delegação de setores com prazo, com a ação registrada em nome do titular.

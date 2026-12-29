@@ -37,6 +37,9 @@ export interface Person {
   /** 0: aparece nos cálculos, mas não tem meta. */
   escalavel: number;
   setores: string[];
+  /** Desempate da sugestão. */
+  matricula?: string;
+  setor_principal?: string | null;
 }
 
 export interface Allocation {
