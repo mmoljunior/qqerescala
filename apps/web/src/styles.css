@@ -49,6 +49,9 @@ fieldset { border: 1px solid var(--borda); border-radius: 12px; display: grid; g
 .error { background: var(--erro); color: var(--erro-texto); border-radius: 10px; padding: 8px 12px; margin: 0; }
 .ok { background: var(--ok); border-radius: 10px; padding: 8px 12px; margin: 0; }
 .warn { background: var(--aviso); border-radius: 10px; padding: 8px 12px; margin: 0; }
+.qr { justify-self: center; image-rendering: pixelated; }
+.key { font-family: monospace; overflow-wrap: anywhere; user-select: all; margin: 0; }
+.codes { columns: 2; font-family: monospace; font-size: 18px; margin: 0; }
 
 /* Grade mensal: rola dentro da própria caixa, com a coluna de nomes fixa. */
 main.wide { max-width: none; }

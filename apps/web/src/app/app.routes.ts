@@ -13,6 +13,8 @@ export const routes: Routes = [
   { path: 'entrar', component: Login },
   { path: 'publica/:token', loadComponent: () => import('./my/public-page').then((m) => m.PublicPage) },
   { path: 'senha', canActivate: [guard], loadComponent: () => import('./pages/password').then((m) => m.Password) },
+  { path: 'codigo', canActivate: [guard], loadComponent: () => import('./pages/code').then((m) => m.Code) },
+  { path: 'verificacao', canActivate: [guard], loadComponent: () => import('./pages/two-step').then((m) => m.TwoStep) },
   {
     path: '',
     loadComponent: () => import('./pages/shell').then((m) => m.Shell),

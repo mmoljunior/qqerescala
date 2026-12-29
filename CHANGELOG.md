@@ -13,6 +13,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Cálculo do código do autenticador (TOTP), cifra do segredo e códigos de reserva.
 - Login com código do autenticador para quem tem MFA ativo, com código de reserva de uso único.
 - Ativação do MFA, obrigatória para administrador, gestor e substituto; o administrador zera o de outra pessoa, e há o comando zerar-mfa.
+- Telas do código e da ativação da verificação em duas etapas, e a ação de zerar em Funcionários.
 - Preencher o setor com prévia, resumo do mês por pessoa, impressão em PDF e download em CSV.
 - API de preenchimento em lote e exportação da escala em CSV.
 - Cópia do mês anterior, padrão 12x36 e sugestão automática em `packages/regras`.

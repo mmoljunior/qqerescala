@@ -17,6 +17,8 @@ export class RegistryPage {
   private readonly http = inject(HttpClient);
   private readonly session = inject(Session);
 
+  readonly myId = computed(() => this.session.me()?.id);
+  readonly notice = signal('');
   readonly registry = computed(() => REGISTRIES[this.name()]);
   readonly fields = computed<readonly Field[]>(() => this.registry().fields);
   readonly canEdit = computed(() => {
@@ -59,6 +61,7 @@ export class RegistryPage {
   private async load(): Promise<void> {
     this.model.set(null);
     this.secret.set(null);
+    this.notice.set('');
     this.search.set('');
     this.rows.set([]);
     this.failure.set(null);
@@ -155,6 +158,19 @@ export class RegistryPage {
         rows.map((r) => (r['id'] === model['id'] ? { ...r, atualizado_em: result['atualizado_em'] } : r)),
       );
       this.reveal({ ...result, matricula: model['matricula'] });
+    } catch (error) {
+      this.failure.set(toFailure(error));
+    }
+  }
+
+  async resetMfa(model: Row): Promise<void> {
+    if (!confirm(`Zerar a verificação em duas etapas de ${String(model['nome'])}? As sessões dessa pessoa serão encerradas.`)) return;
+    this.failure.set(null);
+    this.notice.set('');
+    try {
+      await firstValueFrom(this.http.post(`/api/funcionarios/${model['id']}/mfa/zerar`, {}));
+      this.model.set(null);
+      this.notice.set('Verificação em duas etapas zerada.');
     } catch (error) {
       this.failure.set(toFailure(error));
     }

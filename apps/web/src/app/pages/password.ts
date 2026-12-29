@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { type ApiFailure, Session, toFailure } from '../core/session';
 
 @Component({
   selector: 'app-password',
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main>
@@ -18,6 +19,7 @@ import { type ApiFailure, Session, toFailure } from '../core/session';
         <button class="primary" type="submit">Salvar senha</button>
         <button type="button" (click)="leave()">Sair</button>
       </form>
+      @if (!session.me()?.trocar_senha) { <a class="item" routerLink="/verificacao">Verificação em duas etapas</a> }
     </main>
   `,
 })

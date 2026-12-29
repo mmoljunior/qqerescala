@@ -1,5 +1,6 @@
 <main>
   <h1>{{ registry().title }}</h1>
+  @if (notice()) { <p class="ok" role="status">{{ notice() }}</p> }
 
   @if (secret(); as s) {
     <div class="card warn" role="alert">
@@ -87,6 +88,7 @@
         <button class="primary" type="submit" [disabled]="busy()">Salvar</button>
         @if (name() === 'funcionarios' && m['id']) {
           <button type="button" (click)="resetPassword(m)">Gerar nova senha</button>
+          @if (m['id'] !== myId()) { <button type="button" (click)="resetMfa(m)">Zerar verificação em duas etapas</button> }
         }
       }
       <button type="button" (click)="model.set(null)">Voltar</button>

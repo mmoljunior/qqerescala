@@ -6,8 +6,14 @@ import { Session } from './session';
 /** Para onde mandar quem não pode ver a rota; `null` libera. A autorização de verdade é do Worker. */
 export function redirectFor(me: Me | null, path: string, roles?: readonly Role[], delegable = false): string | null {
   if (!me) return '/entrar';
+  if (me.mfa_pendente) return path === 'codigo' ? null : '/codigo';
+  if (path === 'codigo') return '/';
   if (me.trocar_senha && path !== 'senha') return '/senha';
-  if (roles && !roles.includes(me.perfil) && !(delegable && me.substitui)) return '/';
+  if (me.ativar_mfa && me.perfil !== 'funcionario' && path !== 'verificacao' && path !== 'senha') return '/verificacao';
+  if (roles && !roles.includes(me.perfil)) {
+    if (!(delegable && me.substitui)) return '/';
+    if (me.ativar_mfa) return '/verificacao';
+  }
   return null;
 }
 

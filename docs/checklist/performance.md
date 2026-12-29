@@ -130,3 +130,10 @@ Celular intermediário, **4G lenta** (Lighthouse «Mobile»); no PC, rede comum.
 ## Como registrar
 
 Na mensagem do commit: `Performance: <o que foi medido e o resultado>; não medido: <o quê>.`
+
+## Verificação em duas etapas (29/12/2026)
+
+- Bundle inicial: 267,54 kB sem compressão e 73,79 kB transferidos (`npm run build`), dentro das metas.
+- Tela de ativação, com a biblioteca do QR code, carregada sob demanda: 25,45 kB (8,35 kB transferidos). Tela do código: 1,74 kB.
+- D1: código do login em 3 idas; iniciar em 2; ativar, desativar e zerar em 3 (`apps/api/test/consultas.test.ts`).
+- Não medido: rede lenta, celular real e tempo de CPU na Cloudflare.

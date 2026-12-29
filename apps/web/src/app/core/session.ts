@@ -39,12 +39,16 @@ export class Session {
     await firstValueFrom(this.http.post('/api/auth/login', { matricula, senha }));
     // Aparelho compartilhado: nada de quem entrou antes fica para a próxima pessoa.
     clearLocal();
-    this.me.set(undefined);
-    await this.load();
+    await this.refresh();
   }
 
   async changePassword(atual: string, nova: string): Promise<void> {
     await firstValueFrom(this.http.post('/api/auth/senha', { atual, nova }));
+    await this.refresh();
+  }
+
+  /** Relê quem está na sessão depois de algo que muda o que ela pode fazer. */
+  async refresh(): Promise<void> {
     this.me.set(undefined);
     await this.load();
   }

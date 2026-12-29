@@ -17,4 +17,21 @@ describe('redirectFor', () => {
     expect(redirectFor(me(), 'cadastros/setores', ['admin', 'gestor'])).toBe('/');
     expect(redirectFor(me({ perfil: 'gestor' }), 'cadastros/setores', ['admin', 'gestor'])).toBeNull();
   });
+  it('prende no código enquanto a sessão está pendente', () => {
+    expect(redirectFor(me({ mfa_pendente: true }), '')).toBe('/codigo');
+    expect(redirectFor(me({ mfa_pendente: true }), 'codigo')).toBeNull();
+    expect(redirectFor(me(), 'codigo')).toBe('/');
+  });
+  it('leva a gestão sem MFA à ativação, depois da troca de senha', () => {
+    const manager = me({ perfil: 'gestor', ativar_mfa: true });
+    expect(redirectFor(manager, '')).toBe('/verificacao');
+    expect(redirectFor(manager, 'verificacao')).toBeNull();
+    expect(redirectFor(manager, 'senha')).toBeNull();
+    expect(redirectFor({ ...manager, trocar_senha: true }, 'verificacao')).toBe('/senha');
+  });
+  it('o substituto sem MFA só é desviado nas telas de gestão', () => {
+    const substitute = me({ substitui: true, ativar_mfa: true });
+    expect(redirectFor(substitute, '')).toBeNull();
+    expect(redirectFor(substitute, 'escala', ['admin', 'gestor'], true)).toBe('/verificacao');
+  });
 });
