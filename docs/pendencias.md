@@ -15,8 +15,11 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Segurança
 
-- Ajustar o [checklist de segurança](checklist/seguranca.md), que fala em dois perfis (são três, mais o leitor por link).
-- Escolher o algoritmo de hash de senha adequado ao Workers e definir a recuperação de senha (ver [checklist](checklist/seguranca.md), item 10 e seção 3).
+- Instalar o `gitleaks` e varrer o histórico (`gitleaks git --redact`).
+- Rodar `npm audit --registry=https://registry.npmjs.org` antes do primeiro deploy.
+- No ambiente publicado: Turnstile com as chaves reais, limitador, "Always Use HTTPS" e caminhos expostos.
+- A recuperação de senha é pela gestão (nova senha inicial); confirmar se basta.
+- Verificação em duas etapas não testada em celular real nem com um autenticador de verdade.
 - Definir retenção e exclusão de dados de funcionário desligado (LGPD) e se toda troca exige aprovação da gestão.
 
 ## Produto
@@ -34,7 +37,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Não há como reabrir um mês fechado, e um setor publicado não volta para rascunho.
 - Quem fecha o navegador sem fechar o editor segura o dia por até 3 minutos.
 - A sugestão dá um turno por dia por pessoa e considera um setor por vez; conferir o resultado num mês real.
-- `/api/publica/:token` não tem limite de taxa próprio (o token tem 256 bits); rever na borda com as demais regras.
 - O link de leitura mostra nomes completos a quem o tiver; confirmar com a equipe antes de usar (LGPD).
 - UX e performance: roteiro no Edge local com 27 itens (telas em 360, 390 e 1440 px, uso sem conexão, impressão). Não verificado: celular real, instalação do PWA, iOS, rede lenta, contraste, Lighthouse e Cloudflare.
 
@@ -50,8 +52,6 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - `GET /api/escalas/:mes` lê as pessoas e os vínculos da organização inteira e filtra no Worker; com o porte-alvo é pouco, rever se crescer.
 
 - Medir o tempo de CPU do PBKDF2 no plano da Cloudflare antes do primeiro deploy.
-- MFA para a gestão, Turnstile e regras de taxa na borda: antes da homologação.
-- O bloqueio por IP com 5 erros pode atingir uma equipe inteira atrás da mesma rede; rever o limite por IP.
 - Conferir em homologação o tempo da primeira violação de restrição do D1 (cerca de 40 s no ambiente local).
 - Criar o banco (`wrangler d1 create qqerescala`) e gravar o `database_id` no `wrangler.jsonc`.
 - Estáticos com nome versionado saem com `max-age=0`: ajustar o cache em `apps/web/public/_headers`.
@@ -60,7 +60,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 1. Usar a escala num mês real no ambiente local e revisar as escolhas das specs.
 2. Confirmar as regras de trocas e férias.
-3. Segurança antes da homologação (MFA, limite por IP) e o primeiro deploy.
+3. O primeiro deploy em homologação, pelo guia do README.
 4. Parte 3 da v1: pedidos de folga e indisponibilidade pelo funcionário.
 
 ## Checklists

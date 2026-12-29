@@ -4,21 +4,31 @@ Um Worker da Cloudflare atende `/api/*` (Hono, em `apps/api`) e serve o PWA (Ang
 
 ## Autenticação
 
-Matrícula e senha (PBKDF2, 100 mil iterações). A sessão é uma linha em `sessoes`; o cookie `sessao` (`HttpOnly`, `Secure`, `SameSite=Strict`, 30 dias) leva o código e o banco guarda o hash. Cinco erros em 15 minutos, por matrícula ou IP, bloqueiam por 15 minutos.
+Matrícula e senha (PBKDF2, 100 mil iterações). A sessão é uma linha em `sessoes`; o cookie `sessao` (`HttpOnly`, `Secure`, `SameSite=Strict`, 30 dias) leva o código e o banco guarda o hash. Cinco erros em 15 minutos por matrícula, ou 50 pelo mesmo IP, bloqueiam por 15 minutos.
+
+- **Verificação em duas etapas:** TOTP de 6 dígitos (`apps/api/src/totp.ts`, só Web Crypto). Com MFA ativo, o login cria uma sessão pendente de 5 minutos, que só alcança `/auth/eu`, `/auth/logout` e `/auth/mfa/verificar`; o código certo a troca por uma sessão de 30 dias. O segredo fica cifrado com AES-GCM (`MFA_KEY`), um passo aceito não vale de novo e há 8 códigos de reserva de uso único, guardados como hash. Cinco códigos errados bloqueiam por 15 minutos.
+- **Obrigatoriedade:** administrador, gestor e funcionário substituindo. Os guardas de `auth.ts` respondem 403 até a ativação; o substituto perde só as telas de gestão.
+- **Turnstile:** ligado quando há `TURNSTILE_SECRET`. O Worker confere o token antes de consultar o banco; sem resposta em 5 s, o login é recusado.
+- **Limite de taxa:** limitador dos Workers, por IP e por datacenter: 30 pedidos por minuto no login e no código, 60 no link de leitura.
 
 ## Consultas ao banco
 
-Cada requisição faz no máximo 3 idas ao D1: a sessão, um `batch` de leituras e um `batch` de gravação (o cadastro de pessoa faz uma a mais, para achar a matrícula livre). `POST` e `PUT` devolvem o registro sem relê-lo, e o conflito (409) da escala devolve a célula atual. `apps/api/test/consultas.test.ts` conta as idas.
+Cada requisição faz no máximo 3 idas ao D1: a sessão, um `batch` de leituras e um `batch` de gravação (o código errado gasta a terceira no bloqueio; o cadastro de pessoa faz uma a mais, para achar a matrícula livre). `POST` e `PUT` devolvem o registro sem relê-lo, e o conflito (409) da escala devolve a célula atual. `apps/api/test/consultas.test.ts` conta as idas.
 
 ## Autorização
 
-O Worker tira `org_id` e perfil da sessão. Quem recebeu uma delegação que vale hoje (`substitui` em `/auth/eu`) usa as rotas de escala só nos setores delegados. Perfis: `admin` (tudo), `gestor` (lê os cadastros; das pessoas, só as dos setores que administra, ou as alocadas neles no mês; lança indisponibilidades e monta a escala desses setores) e `funcionario` (sem acesso aos cadastros). Com senha por trocar, só as rotas de `auth` respondem.
+O Worker tira `org_id` e perfil da sessão. Quem recebeu uma delegação que vale hoje (`substitui` em `/auth/eu`) usa as rotas de escala só nos setores delegados. Perfis: `admin` (tudo), `gestor` (lê os cadastros; das pessoas, só as dos setores que administra, ou as alocadas neles no mês; lança indisponibilidades e monta a escala desses setores) e `funcionario` (sem acesso aos cadastros). Com senha por trocar, ou sem o MFA obrigatório, só as rotas de `auth` respondem. `apps/api/test/rotas.test.ts` exige que toda rota esteja classificada com o seu guarda.
 
 ## API
 
 | Rota | Métodos | Quem |
 | --- | --- | --- |
-| `/api/auth/login` | POST | aberto |
+| `/api/auth/login` | POST `{ matricula, senha, turnstile? }`: 204, ou 200 `{ mfa: true }` | aberto |
+| `/api/auth/configuracao` | GET: `{ turnstile }` (chave pública ou `null`) | aberto |
+| `/api/auth/mfa/verificar` | POST `{ codigo }` | sessão pendente |
+| `/api/auth/mfa/iniciar`, `/api/auth/mfa/ativar` | POST | com sessão, senha já trocada |
+| `/api/auth/mfa/desativar` | POST `{ codigo }` | quem não é obrigado |
+| `/api/funcionarios/:id/mfa/zerar` | POST | admin, sobre outra pessoa |
 | `/api/auth/logout`, `/api/auth/senha` | POST | com sessão |
 | `/api/auth/eu` | GET | com sessão |
 | `/api/setores`, `/api/turnos`, `/api/regimes` | GET; POST e PUT `/:id` | admin grava, gestor lê |
@@ -45,7 +55,7 @@ Gravações exigem `Content-Type: application/json`; o `PUT` envia o `atualizado
 
 ## Dados
 
-Migrations em `packages/db/migrations`. Nada é apagado nos cadastros, só inativado. `historico` aceita apenas inclusão.
+Migrations em `packages/db/migrations`. Nada é apagado nos cadastros, só inativado. `historico` aceita apenas inclusão. `0006_mfa.sql` cria a tabela `mfa` (apagada ao desativar ou zerar) e a coluna `sessoes.mfa_pendente`.
 
 ## Escala
 

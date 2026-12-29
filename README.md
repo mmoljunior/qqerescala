@@ -2,7 +2,7 @@
 
 PWA para montar e consultar a **escala mensal diária de funcionários**, organizada por setor, carga horária e regime. A gestão monta a escala (com sugestão automática e validação de regras); o funcionário consulta, pede trocas, folgas e férias. Funciona no celular e no PC; a consulta funciona offline.
 
-> Status: **base** (login, perfis e cadastros) e **escala** prontas no ambiente local: grade mensal com as regras R1 a R10, cópia, padrão 12x36 e sugestão, publicação por setor, Minha escala com uso sem conexão, link de leitura, falta e remanejamento, gestão temporária, PDF e CSV. Ainda não publicado na Cloudflare. Faltam pedidos, trocas e férias. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
+> Status: **base** (login, perfis e cadastros) e **escala** prontas no ambiente local: grade mensal com as regras R1 a R10, cópia, padrão 12x36 e sugestão, publicação por setor, Minha escala com uso sem conexão, link de leitura, falta e remanejamento, gestão temporária, PDF e CSV. Verificação em duas etapas, Turnstile e limite de taxa prontos. Ainda não publicado na Cloudflare. Faltam pedidos, trocas e férias. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
 
 ## Documentação
 
@@ -25,6 +25,8 @@ PWA para montar e consultar a **escala mensal diária de funcionários**, organi
 | [docs/superpowers/plans/2026-12-29-escala-2.3.md](docs/superpowers/plans/2026-12-29-escala-2.3.md) | Plano: exceções da semana |
 | [docs/superpowers/specs/2026-12-29-escala-2.4-design.md](docs/superpowers/specs/2026-12-29-escala-2.4-design.md) | Desenho: montar o mês mais rápido |
 | [docs/superpowers/plans/2026-12-29-escala-2.4.md](docs/superpowers/plans/2026-12-29-escala-2.4.md) | Plano: montar o mês mais rápido |
+| [docs/superpowers/specs/2026-12-29-seguranca-pre-homologacao-design.md](docs/superpowers/specs/2026-12-29-seguranca-pre-homologacao-design.md) | Desenho: segurança antes da homologação |
+| [docs/superpowers/plans/2026-12-29-seguranca-pre-homologacao.md](docs/superpowers/plans/2026-12-29-seguranca-pre-homologacao.md) | Plano: segurança antes da homologação |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, autenticação, permissões e API |
 | [docs/pendencias.md](docs/pendencias.md) | Pendências e decisões em aberto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
@@ -34,6 +36,7 @@ Versões navegáveis no Claude (a da especificação é anterior à revisão de 
 
 ## O que já dá para fazer
 
+- **Segurança:** verificação em duas etapas com aplicativo autenticador, obrigatória para administrador, gestor e substituto, com códigos de reserva.
 - **Funcionário:** ver o próximo turno e o mês no início do app, quem mais está no dia, imprimir, e consultar sem conexão. O app pode ser instalado no celular.
 - **Gestão:** montar o mês à mão, por cópia, padrão 12x36 ou sugestão; publicar por setor; gerar o link de leitura; na **Escala do dia**, registrar falta e cobrir a vaga; ver e desfazer mudanças; delegar os setores por um período; imprimir, baixar CSV e, o administrador, fechar o mês.
 
@@ -103,6 +106,28 @@ npm run dev:web                       # em outro terminal: front com recarga em 
 Depois de atualizar o código, rode `npm run db:local` de novo para aplicar as migrations novas.
 
 Testes e tipos: `npm test` e `npm run typecheck`.
+
+Antes do primeiro `npm run dev`, crie a chave que cifra o segredo do autenticador (o arquivo `.dev.vars` não vai para o Git):
+
+```bash
+node -e "console.log('MFA_KEY=' + require('crypto').randomBytes(32).toString('base64'))" >> .dev.vars
+```
+
+Administrador e gestor precisam de um aplicativo autenticador no celular, também no ambiente local. Quem ficar sem o celular e sem códigos: o administrador zera em Funcionários, ou `npm run zerar-mfa -- MATRICULA`.
+
+Para conferir segredos a cada commit, instale o [gitleaks](https://github.com/gitleaks/gitleaks) e rode `git config core.hooksPath .githooks`.
+
+## Homologação
+
+1. `npx wrangler d1 create qqerescala` e gravar o `database_id` no `wrangler.jsonc`.
+2. Segredos: `npx wrangler secret put MFA_KEY` (32 bytes em base64; guarde uma cópia, pois sem ela ninguém passa pela verificação) e `npx wrangler secret put TURNSTILE_SECRET`.
+3. Criar o widget no painel do Turnstile e pôr a chave pública em `vars.TURNSTILE_SITE_KEY` no `wrangler.jsonc`. **Sem as duas chaves o login funciona sem proteção contra robôs.**
+4. `npx wrangler d1 migrations apply DB --remote`.
+5. Antes do deploy: `npm test`, `npm run typecheck` e, para auditar as dependências, `npm audit --registry=https://registry.npmjs.org` (envia a lista de pacotes e versões ao npm).
+6. `npm run deploy` (confere o build antes de publicar).
+7. `npm run criar-admin -- "Nome" --remote`.
+8. No painel da Cloudflare, ligar **Always Use HTTPS**.
+9. Conferir: `curl -I` mostra os cabeçalhos; `http://` redireciona; o desafio aparece no login; o link de leitura responde 429 acima de 60 pedidos por minuto; o tempo de CPU do login cabe no plano.
 
 ## Limitações e próximos passos
 

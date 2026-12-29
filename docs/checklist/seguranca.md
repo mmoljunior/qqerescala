@@ -14,7 +14,7 @@ Lista de verificação com **14 ataques comuns** e **20 boas práticas**, no mod
 | **A verificar** | Depende de execução, ambiente ou hospedagem |
 | **OK** | Defesa presente no código e confirmada (nenhum item está assim ainda) |
 
-**Contexto que define os status:** o app tem **vários usuários e papéis** (funcionário e gestão), dados de pessoas (nome, matrícula, turnos, pedidos), login por matrícula e senha com MFA opcional, banco D1 único com `org_id` em toda tabela, Worker em Hono e PWA. Não há pagamentos, upload nem IA na v1.
+**Contexto que define os status:** o app tem **vários usuários e papéis** (administrador, gestor de setor e funcionário, mais o leitor por link, sem conta), dados de pessoas (nome, matrícula, turnos, pedidos), login por matrícula e senha, com MFA obrigatório para a gestão, banco D1 único com `org_id` em toda tabela, Worker em Hono e PWA. Não há pagamentos, upload nem IA na v1.
 
 ---
 
@@ -27,7 +27,7 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - **Verificar:** com a sessão de funcionário, abrir o painel da gestão e chamar `/api/funcionarios`; esperar 403. Sem sessão, esperar 401.
 - **Defesa:** papel checado no servidor em toda rota (6); esconder o menu não conta.
 - **Neste projeto:** **OK.** Três perfis (administrador, gestor de setor e funcionário), com a autorização no Worker; nas rotas da base, sem sessão responde 401 e o funcionário recebe 403.
-- [x] Teste automatizado: cada rota da gestão recusa o funcionário.
+- [x] Teste automatizado: cada rota da gestão recusa o funcionário e a gestão sem MFA, e rota nova sem classificação falha (`apps/api/test/rotas.test.ts`).
 
 ### 1.2 Mudar o ID na URL (IDOR)
 - **Ataque:** trocar o identificador (`/api/trocas/12`, `/api/funcionarios/7`) para ler ou alterar dados de outra pessoa, de outro setor ou de outra organização.
@@ -40,8 +40,8 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - **Ataque:** extrair chaves do JavaScript, do `localStorage` ou da aba Rede.
 - **Verificar:** buscar no build por `key`, `secret`, `token`, `sk_`, `eyJ`; inspecionar o `localStorage` e o cache do service worker.
 - **Defesa:** segredos só no servidor (1).
-- **Neste projeto:** **Planejado.** Segredos por `wrangler secret` e `.dev.vars`; o cliente não recebe chave alguma.
-- [ ] Repetir a busca no build antes de cada deploy.
+- **Neste projeto:** **OK** no build. Segredos por `wrangler secret` e `.dev.vars`; o cliente não recebe chave secreta (a do Turnstile que vai ao navegador é a pública).
+- [x] Busca no build antes de cada deploy: `npm run verificar-build`, chamado pelo `npm run deploy`.
 
 ### 1.4 Alterar o preço (horas, turno, status)
 - **Ataque:** adulterar valores enviados pelo cliente: horas do mês, turno, status de aprovação, `atualizado_em`.
@@ -67,7 +67,7 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - **Ataque:** repetir uma ação limitada: tentar senhas, enumerar matrículas, disparar pedidos em massa.
 - **Verificar:** 100 logins errados seguidos, em várias matrículas; esperar bloqueio. Repetir pedidos de troca.
 - **Defesa:** limite de taxa e bloqueio progressivo no servidor (11, 12).
-- **Neste projeto:** **OK.** No login e na troca de senha: 5 erros em 15 minutos, por matrícula e por IP, com o mesmo erro para matrícula inexistente. O limite por IP pode atingir uma equipe atrás da mesma rede (ver pendências).
+- **Neste projeto:** **OK.** 5 erros em 15 minutos por matrícula (também no código do MFA) e 50 por IP, com o mesmo erro para matrícula inexistente; limitador dos Workers no login, no código e no link de leitura; Turnstile quando configurado.
 - [x] Teste de bloqueio após tentativas erradas.
 
 ### 1.8 Admin pelo login
@@ -81,8 +81,8 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - **Ataque:** ler mapas de depuração, arquivos de configuração ou diretórios expostos.
 - **Verificar:** procurar `.map` no build de produção; tentar `/../`, `/%2e%2e/`, `/.env`, `/wrangler.jsonc`.
 - **Defesa:** não publicar mapas nem segredos (1, 2); servir só a pasta estática.
-- **Neste projeto:** **A verificar.** O código do front é público por natureza; o que importa é não haver segredo nele.
-- [ ] Rodar os comandos no build de produção.
+- **Neste projeto:** **OK** no build local: sem mapas nem segredos (`npm run verificar-build`). As tentativas de caminho no ambiente publicado ficam **A verificar**.
+- [ ] Tentar `/.env`, `/wrangler.jsonc` e `/%2e%2e/` no ambiente publicado.
 
 ### 1.10 IA ignorar instruções
 - **Ataque:** texto de entrada (ex.: observação de um pedido) que instrui um modelo de linguagem a vazar dados ou agir fora do combinado.
@@ -107,7 +107,7 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 - **Ataque:** segredos versionados e vazados pelo repositório ou pelo histórico.
 - **Verificar:** `git ls-files | grep -i env`; `git log --all --diff-filter=A --name-only | grep -iE "\.env|\.pem|\.key"`; `gitleaks detect`.
 - **Defesa:** `.gitignore` com `.env`, limpar histórico e rotacionar chaves vazadas (2, 1).
-- **Neste projeto:** **Planejado.** O `.gitignore` já lista `.env` e `.dev.vars`. O qqercolecao usa `.gitleaks.toml` e hook; copiar esse padrão ao criar o código.
+- **Neste projeto:** **A verificar.** `.gitignore` com `.env` e `.dev.vars`, `.gitleaks.toml` e hook em `.githooks/`; o `gitleaks` ainda não está instalado e o histórico não foi varrido.
 - [ ] Rodar `gitleaks` antes do primeiro push com código.
 
 ### 1.14 Consulta no banco
@@ -123,26 +123,26 @@ Marque cada item ao verificar. Os números entre parênteses apontam para as [bo
 
 | # | Prática | Como verificar | Status | Observação neste projeto |
 | --- | --- | --- | --- | --- |
-| 1 | Esconder as chaves de API | Buscar segredos no código e no build | **Planejado** | `wrangler secret` e `.dev.vars`; nada no cliente |
-| 2 | Limpar os segredos do Git | `gitleaks detect`; histórico sem `.env`, `.pem`, `.key` | **Planejado** | `.gitignore` pronto; falta o `gitleaks` |
+| 1 | Esconder as chaves de API | Buscar segredos no código e no build | **OK** | `wrangler secret` e `.dev.vars`; `npm run verificar-build` |
+| 2 | Limpar os segredos do Git | `gitleaks detect`; histórico sem `.env`, `.pem`, `.key` | **A verificar** | Hook pronto; falta instalar o `gitleaks` e varrer o histórico |
 | 3 | Usar a chave pública do banco de dados | No cliente, só chave pública | **N/A na v1** | O cliente não acessa o D1; tudo passa pela API |
 | 4 | Ativar segurança em nível de linha (RLS) | Com a conta A, tentar ler dados da B | **A implementar** | O D1 não tem RLS: o filtro por `org_id` e por setor é feito em toda consulta, com teste por rota |
 | 5 | Criptografar dados sensíveis | TLS em trânsito; cifrar o que for sensível | **Planejado** | TLS da Cloudflare. Nada de saúde: o app não guarda diagnóstico, e a observação orienta a não informar motivo de saúde |
-| 6 | Aplicar autenticação no servidor | Chamar a API sem credencial e esperar 401 | **OK** | Sessão por cookie; papel e `org_id` vêm da sessão (rotas da base) |
+| 6 | Aplicar autenticação no servidor | Chamar a API sem credencial e esperar 401 | **OK** | Sessão por cookie; papel, `org_id` e MFA vêm da sessão (`rotas.test.ts`) |
 | 7 | Travar o acesso aos registros de log | Logs sem dados pessoais | **A verificar** | Não logar corpos, senhas nem observações; a tabela `historico` é de auditoria e só a gestão lê |
 | 8 | Bloquear a adulteração de campos | Enviar campos extras e valores inválidos | **OK** | Lista fixa de campos por rota (rotas da base) |
 | 9 | Proteger os cookies da sessão | `HttpOnly`, `Secure`, `SameSite` | **OK** | `HttpOnly`, `Secure`, `SameSite=Strict`, 30 dias; trocar a senha ou inativar encerra as sessões |
 | 10 | Fazer o hash das senhas | Nunca texto puro | **OK** | PBKDF2-SHA-256 com 100 mil iterações e sal por usuário; falta medir o tempo de CPU na Cloudflare |
-| 11 | Limitar as tentativas de login | Errar a senha 10 vezes e esperar bloqueio | **Planejado** | Limite por IP e por matrícula pronto (ver 1.7); falta o MFA para a gestão |
-| 12 | Adicionar proteções contra bots | Turnstile e regras de taxa na borda | **A implementar** | Turnstile no login e regras de taxa da Cloudflare |
+| 11 | Limitar as tentativas de login | Errar a senha 10 vezes e esperar bloqueio | **OK** | Por matrícula e IP, e MFA obrigatório para a gestão (`auth.test.ts`, `mfa.test.ts`) |
+| 12 | Adicionar proteções contra bots | Turnstile e regras de taxa na borda | **A verificar** | Turnstile e limitador no código (`turnstile.test.ts`, `limite.test.ts`); confirmar no ambiente publicado |
 | 13 | Parametrizar as queries | Nenhuma consulta por concatenação | **OK** | `prepare().bind()` |
 | 14 | Validar todas as entradas | Fuzz nas rotas | **OK** | Rotas da base validam tipos, horários, tamanhos e referências; corpo limitado a 16 KB. Não houve fuzz |
 | 15 | Escapar conteúdo do usuário | `encodeURIComponent` e escape de HTML | **Planejado** | Angular escapa as interpolações; sem HTML cru |
 | 16 | Restringir o upload de arquivos | Tipo, tamanho, pasta isolada | **N/A na v1** | Sem upload |
 | 17 | Enxugar as respostas de API | Só os campos necessários; erros genéricos | **A implementar** | O funcionário não recebe dados de colegas além do turno e do nome; sem observações, matrículas nem pedidos alheios |
-| 18 | Adicionar headers de segurança | `curl -I` e conferir | **OK** | Estáticos: CSP, nosniff, Referrer-Policy, Permissions-Policy e HSTS (`_headers`); API: nosniff, Referrer-Policy e HSTS. Conferido no servidor local |
+| 18 | Adicionar headers de segurança | `curl -I` e conferir | **OK** | Estáticos: CSP (libera só `challenges.cloudflare.com`), nosniff, Referrer-Policy, Permissions-Policy e HSTS (`_headers`); API: nosniff, Referrer-Policy e HSTS |
 | 19 | Forçar o HTTPS | `http://` redireciona; HSTS | **Planejado** | Cloudflare; ativar "Always Use HTTPS" |
-| 20 | Escanear dependências | `npm audit`; Dependabot | **A implementar** | `npm audit` antes de cada deploy e Dependabot no GitHub |
+| 20 | Escanear dependências | `npm audit`; Dependabot | **A verificar** | Dependabot semanal; `npm audit` no registro público antes do deploy (o registro local não atende) |
 
 ### Cabeçalhos a adicionar (item 18)
 
@@ -174,6 +174,6 @@ Itens que o checklist genérico não cobre, por lidar com dados de pessoas e com
 
 ## 4. Resumo
 
-Estão **OK**, nas rotas da base: autorização por papel e isolamento (1.1, 1.2), limite de tentativas (1.7), campos extras (1.8), consultas parametrizadas (1.14), sessão, hash, validação e cabeçalhos. Repetir a verificação em cada rota das próximas partes.
+Estão **OK**: autorização por papel e isolamento (1.1, 1.2), MFA da gestão, limite de tentativas (1.7), campos extras (1.8), consultas parametrizadas (1.14), sessão, hash, validação, cabeçalhos e conferência do build. Falta confirmar no ambiente publicado o Turnstile, o limitador, o HTTPS forçado e os caminhos expostos, e varrer o histórico com o `gitleaks`. Repetir a verificação em cada rota nova.
 
 **Rotina:** rodar `npm audit` antes de cada deploy e reler este checklist ao mudar a arquitetura.

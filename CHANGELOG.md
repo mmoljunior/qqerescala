@@ -54,6 +54,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- Arquitetura, README (guia de homologação), checklist de segurança e pendências atualizados com a segurança pré-homologação.
 - Desenho da segurança antes da homologação: MFA para a gestão, proteção do login e higiene do repositório.
 - Plano de implementação da segurança antes da homologação, em 9 tarefas.
 - Arquitetura, README, pendências e desenho da escala atualizados com as entregas 2.2b a 2.4.
