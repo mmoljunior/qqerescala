@@ -6,6 +6,7 @@ import { DAYS_30, requireAnySession, requireSession, setSessionCookie } from './
 import { now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { newToken, sha256 } from './security.ts';
+import { rateLimit } from './rate-limit.ts';
 import { decryptSecret, encryptSecret, matchStep, newBackupCodes, newSecret, normalizeCode, otpauthUri } from './totp.ts';
 
 interface MfaRow {
@@ -67,7 +68,7 @@ const historyIfChanged = (db: D1Database, session: Session, action: string, stam
     )
     .bind(crypto.randomUUID(), session.org_id, session.id, action, stamp);
 
-export const mfa = new Hono<AppContext>().post('/verificar', requireAnySession, async (c) => {
+export const mfa = new Hono<AppContext>().post('/verificar', rateLimit('LIMITE_LOGIN'), requireAnySession, async (c) => {
   const session = c.get('session');
   if (!session.mfa_pendente) throw new HTTPException(409, { message: 'Não há código a informar.' });
   const r = new Reader(await c.req.json().catch(() => null));

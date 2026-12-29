@@ -38,8 +38,10 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - Telas de cadastro de funcionários, setores, turnos e regimes.
 
 ### Alterado
+
 - Cada requisição faz no máximo 3 idas ao banco (antes até 10): leituras e gravação em lote, sem reler o que foi gravado.
 - Depois de salvar um cadastro, o app atualiza a lista com a resposta, sem buscá-la de novo.
+- O limite de erros por IP sobe de 5 para 50; o link de leitura, o login e o código ganham limite de pedidos por minuto.
 
 ### Corrigido
 - Entrar num aparelho apaga a escala guardada de quem o usou antes.

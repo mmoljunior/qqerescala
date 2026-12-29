@@ -35,10 +35,18 @@ describe('login', () => {
     expect((await attempt(user.matricula, PASSWORD, `${ip}-outro`)).status).toBe(429);
   });
 
-  it('bloqueia o IP após 5 erros em matrículas diferentes', async () => {
+  it('o IP aguenta 49 erros e bloqueia no 50º', async () => {
     const { org, ip } = await seedOrg();
     const user = await seedUser(org, 'funcionario');
-    for (let i = 0; i < 5; i++) await attempt(`XX00${i}`, 'errada', ip);
+    // Semeia os 48 primeiros: 50 pedidos seguidos esbarrariam no limitador de 30 por minuto.
+    await env.DB.prepare(
+      `INSERT INTO tentativas_login (chave, falhas, janela_inicio, criado_em, atualizado_em) VALUES (?, 48, ?, '', '')`,
+    )
+      .bind(`ip:${ip}`, Date.now())
+      .run();
+    expect((await attempt('XX001', 'errada', ip)).status).toBe(401);
+    expect((await attempt(user.matricula, PASSWORD, ip)).status).toBe(204);
+    expect((await attempt('XX002', 'errada', ip)).status).toBe(401);
     expect((await attempt(user.matricula, PASSWORD, ip)).status).toBe(429);
   });
 

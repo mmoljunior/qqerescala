@@ -4,6 +4,8 @@ export interface Env {
   DB: D1Database;
   /** 32 bytes em base64; cifra o segredo do autenticador. */
   MFA_KEY: string;
+  LIMITE_PUBLICO: RateLimit;
+  LIMITE_LOGIN: RateLimit;
 }
 
 export interface Session extends Me {

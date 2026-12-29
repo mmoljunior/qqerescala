@@ -4,6 +4,7 @@ import { requireRole, requireSession } from './auth.ts';
 import type { Row } from './db.ts';
 import type { AppContext } from './env.ts';
 import { notFound } from './errors.ts';
+import { rateLimit } from './rate-limit.ts';
 import { sha256 } from './security.ts';
 
 /** Por quantos dias o link de leitura ainda abre depois do fim do mês. */
@@ -56,7 +57,7 @@ minhaEscala.get('/', async (c) => {
 });
 
 /** Leitura anônima de um setor publicado. O token não é guardado, só o hash. */
-export const publica = new Hono<AppContext>().get('/:token', async (c) => {
+export const publica = new Hono<AppContext>().get('/:token', rateLimit('LIMITE_PUBLICO'), async (c) => {
   const hash = await sha256(c.req.param('token'));
   const db = c.env.DB;
   const from = `FROM escala_setores p JOIN escalas s ON s.id = p.escala_id

@@ -6,11 +6,14 @@ import { HTTPException } from 'hono/http-exception';
 import { attemptStatement, blockIfLimit, checkAttempt } from './attempts.ts';
 import { historyStatement, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
+import { rateLimit } from './rate-limit.ts';
 import { hashPassword, newToken, sha256, verifyPassword } from './security.ts';
 
 const COOKIE = 'sessao';
 export const DAYS_30 = 30 * 24 * 60 * 60;
 const PENDING = 5 * 60;
+/** Uma equipe inteira pode sair pelo mesmo IP. */
+const MAX_IP_FAILURES = 50;
 const DUMMY_HASH = 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
 export function setSessionCookie(c: Context<AppContext>, token: string, seconds = DAYS_30): void {
@@ -93,7 +96,7 @@ export const requireRole = (...roles: Role[]) =>
   });
 
 export const auth = new Hono<AppContext>()
-  .post('/login', async (c) => {
+  .post('/login', rateLimit('LIMITE_LOGIN'), async (c) => {
     const r = new Reader(await c.req.json().catch(() => null));
     const matricula = r.text('matricula', 10).toUpperCase();
     const senha = r.text('senha', 128);
@@ -114,12 +117,12 @@ export const auth = new Hono<AppContext>()
         .bind(matricula),
     ]);
     checkAttempt(byUser);
-    checkAttempt(byIp);
+    checkAttempt(byIp, MAX_IP_FAILURES);
     const user = found.results[0] as { id: string; org_id: string; senha_hash: string; mfa: number } | undefined;
     // Calcula o hash mesmo sem usuário: o tempo de resposta não revela se a matrícula existe.
     const ok = await verifyPassword(senha, user?.senha_hash ?? DUMMY_HASH);
     if (!user || !ok) {
-      await db.batch([blockIfLimit(db, userKey), blockIfLimit(db, ipKey)]);
+      await db.batch([blockIfLimit(db, userKey), blockIfLimit(db, ipKey, MAX_IP_FAILURES)]);
       throw new HTTPException(401, { message: 'Matrícula ou senha incorretas.' });
     }
 

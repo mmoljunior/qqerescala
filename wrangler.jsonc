@@ -15,5 +15,10 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "packages/db/migrations"
     }
+  ],
+  // Por IP e por datacenter; o bloqueio exato de senha continua no D1.
+  "ratelimits": [
+    { "name": "LIMITE_PUBLICO", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMITE_LOGIN", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
   ]
 }
