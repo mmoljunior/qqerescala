@@ -26,6 +26,7 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 
 ## Base (pendências da primeira parte)
 
+- Cadastrar pessoa pode responder 500 depois de ~38 s quando a matrícula sorteada já existe; a correção é a tarefa 1 do [plano da 2.1](analises/escala-2.1-plano.md).
 - Medir o tempo de CPU do PBKDF2 no plano da Cloudflare antes do primeiro deploy.
 - MFA para a gestão, Turnstile e regras de taxa na borda: antes da homologação.
 - O bloqueio por IP com 5 erros pode atingir uma equipe inteira atrás da mesma rede; rever o limite por IP.
