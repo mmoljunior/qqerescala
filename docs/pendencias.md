@@ -24,9 +24,19 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Porte-alvo: 5 a 60 funcionários e até 8 setores.
 - Nome e identidade visual definitivos: o protótipo usa identidade provisória, sem logo.
 
+## Escala (entrega 2.1)
+
+- Validar no Worker ao publicar (entrega 2.2).
+- Promover aviso a erro, e tela para a tolerância de carga e o feriado como fim de semana.
+- Cobertura: decidir se um turno D (07–19) conta como M e T.
+- Grade sem virtualização de linhas e colunas; com 60 pessoas abre em ~200 ms no ambiente local.
+- Abrir e gravar a escala fazem mais de 5 consultas ao D1 por requisição (meta do checklist de performance).
+- Sem skeleton ao carregar a escala; no conflito (409) a escolha feita no editor se perde.
+- Editor da célula no celular: conferir com a gestora se a grade basta ou se precisa da visão por dia antes da 2.3.
+- Não verificado: contraste, celular real, rede lenta, Lighthouse e `EXPLAIN` das consultas.
+
 ## Base (pendências da primeira parte)
 
-- Cadastrar pessoa pode responder 500 depois de ~38 s quando a matrícula sorteada já existe; a correção é a tarefa 1 do [plano da 2.1](analises/escala-2.1-plano.md).
 - Medir o tempo de CPU do PBKDF2 no plano da Cloudflare antes do primeiro deploy.
 - MFA para a gestão, Turnstile e regras de taxa na borda: antes da homologação.
 - O bloqueio por IP com 5 erros pode atingir uma equipe inteira atrás da mesma rede; rever o limite por IP.
@@ -38,8 +48,8 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 ## Próximos passos sugeridos (do menor para o maior esforço)
 
 1. Confirmar as regras de trocas e férias.
-2. Pacote `packages/regras` com R1 a R11 e testes.
-3. Plano e execução da entrega 2.1 do [desenho da escala](analises/escala.md).
+2. Plano e execução da entrega 2.2 (publicação, Minha escala e offline) do [desenho da escala](analises/escala.md).
+3. Entrega 2.3 (falta, remanejamento e delegação).
 
 ## Checklists
 

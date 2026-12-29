@@ -26,6 +26,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.
 
 ### Documentação
+- `docs/arquitetura.md`, desenho da escala, README e pendências atualizados com a entrega 2.1.
 - `docs/analises/escala-2.1-plano.md`: plano de implementação da entrega 2.1.
 - `docs/analises/escala.md`: desenho da parte de escala, com publicação por setor e exceções registradas.
 - Decidido: remanejamento para setor sem vínculo é uma exceção registrada, autorizada pelo gestor do setor que recebe.

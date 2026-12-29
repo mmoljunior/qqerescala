@@ -31,6 +31,7 @@ Todas as tabelas têm `org_id`, `criado_em` e `atualizado_em`.
 | `coberturas` | setor_id, turno_id, tipo_dia, funcao (opcional), minimo |
 | `feriados` | data, nome |
 | `indisponibilidades` | funcionario_id, tipo, data_ini, data_fim, status, obs |
+| `celulas` | escala_id, funcionario_id, data: a versão de cada célula |
 
 - A grade atual é `encerrada_por IS NULL`; a planejada é `excecao_id IS NULL`.
 - Um índice único parcial impede duas alocações ativas da mesma pessoa no mesmo dia e turno.
@@ -92,3 +93,13 @@ Só o administrador fecha o mês. O acesso do substituto é calculado a cada req
 | 2.4 | Sugestão automática, cópia do mês, padrão 12x36, PDF e CSV | o mês é montado mais rápido |
 
 Cada entrega tem plano próprio. A tabela `excecoes` já nasce na 2.1.
+
+## Ajustes na entrega 2.1
+
+- A tabela `celulas` entrou para a gravação concorrente na mesma célula virar 409.
+- Em rascunho o Worker não recusa erro de regra; ele roda `validate` ao publicar (2.2).
+- A tolerância de carga (R8) começa em 6 horas, em `organizacoes.config`, ainda sem tela.
+- No plantão a meta é uma contagem de plantões, proporcional aos dias disponíveis.
+- A cobertura (R9) casa o turno exato: um turno D não conta como M e T.
+- Pessoa sem regime não passa por R3, R5, R7 nem R8.
+- Promover aviso a erro por organização fica para depois.

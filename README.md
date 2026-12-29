@@ -2,7 +2,7 @@
 
 PWA para montar e consultar a **escala mensal diária de funcionários**, organizada por setor, carga horária e regime. A gestão monta a escala (com sugestão automática e validação de regras); o funcionário consulta, pede trocas, folgas e férias. Funciona no celular e no PC; a consulta funciona offline.
 
-> Status: **base pronta** (login, perfis e cadastros); a escala vem na próxima etapa. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
+> Status: **base pronta** (login, perfis e cadastros) e **escala em rascunho** (grade mensal com as regras R1 a R10); publicação e consulta vêm a seguir. O app é independente: não tem integração com outros apps do grupo qqer e tem banco, login e deploy próprios.
 
 ## Documentação
 
@@ -87,6 +87,8 @@ npm run build
 npm run dev                           # API e app em http://localhost:8787
 npm run dev:web                       # em outro terminal: front com recarga em http://localhost:4200
 ```
+
+Depois de atualizar o código, rode `npm run db:local` de novo para aplicar as migrations novas.
 
 Testes e tipos: `npm test` e `npm run typecheck`.
 
