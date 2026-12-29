@@ -30,12 +30,13 @@ Atualizar a cada tarefa. Itens resolvidos saem daqui e vão para o `CHANGELOG.md
 - Promover aviso a erro, e tela para a tolerância de carga e o feriado como fim de semana.
 - Cobertura: decidir se um turno D (07–19) conta como M e T.
 - Grade sem virtualização de linhas e colunas; com 60 pessoas abre em ~200 ms no ambiente local.
-- Abrir e gravar a escala fazem mais de 5 consultas ao D1 por requisição (meta do checklist de performance).
 - Sem skeleton ao carregar a escala; no conflito (409) a escolha feita no editor se perde.
 - Editor da célula no celular: conferir com a gestora se a grade basta ou se precisa da visão por dia antes da 2.3.
 - Não verificado: contraste, celular real, rede lenta, Lighthouse e `EXPLAIN` das consultas.
 
 ## Base (pendências da primeira parte)
+
+- `GET /api/escalas/:mes` lê as pessoas e os vínculos da organização inteira e filtra no Worker; com o porte-alvo é pouco, rever se crescer.
 
 - Medir o tempo de CPU do PBKDF2 no plano da Cloudflare antes do primeiro deploy.
 - MFA para a gestão, Turnstile e regras de taxa na borda: antes da homologação.

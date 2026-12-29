@@ -4,6 +4,17 @@ export function now(after?: string): string {
   return new Date(time).toISOString();
 }
 
+export type Row = Record<string, unknown>;
+
+/** Quantos destes ids existem na organização; vai junto das outras leituras, num `batch` só. */
+export const countOwned = (db: D1Database, table: string, orgId: string, ids: string[]): D1PreparedStatement =>
+  db
+    .prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE org_id = ? AND id IN (${ids.map(() => '?').join(',') || 'NULL'})`)
+    .bind(orgId, ...ids);
+
+/** Falso se algum id não existe ou veio repetido. */
+export const allOwned = (result: D1Result<Row> | undefined, ids: string[]): boolean => result?.results[0]?.['n'] === ids.length;
+
 export const newId = (): string => crypto.randomUUID();
 
 export interface Change {

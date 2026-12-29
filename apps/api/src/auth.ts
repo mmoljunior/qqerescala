@@ -13,22 +13,33 @@ const WINDOW = 15 * 60 * 1000;
 const MAX_FAILURES = 5;
 const DUMMY_HASH = 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
-/** Conta a tentativa antes de conferir a senha, para pedidos paralelos não furarem o limite. */
-async function reserveAttempt(db: D1Database, key: string): Promise<void> {
-  const time = Date.now();
-  const row = await db
+interface Attempt {
+  falhas: number;
+  bloqueado_ate: number;
+}
+
+/**
+ * Conta a tentativa antes de conferir a senha, para pedidos paralelos não furarem o limite.
+ * Com `unless`, não conta se aquela outra chave já estiver bloqueada.
+ */
+function attemptStatement(db: D1Database, key: string, unless = ''): D1PreparedStatement {
+  return db
     .prepare(
       `INSERT INTO tentativas_login (chave, falhas, janela_inicio, criado_em, atualizado_em)
-       VALUES (?1, 1, ?2, ?3, ?3)
+       SELECT ?1, 1, ?2, ?3, ?3
+       WHERE NOT EXISTS (SELECT 1 FROM tentativas_login WHERE chave = ?5 AND (bloqueado_ate > ?2 OR falhas > ?6))
        ON CONFLICT (chave) DO UPDATE SET
          falhas = CASE WHEN bloqueado_ate > ?2 THEN falhas WHEN janela_inicio <= ?2 - ?4 THEN 1 ELSE falhas + 1 END,
          janela_inicio = CASE WHEN bloqueado_ate > ?2 OR janela_inicio > ?2 - ?4 THEN janela_inicio ELSE ?2 END,
          atualizado_em = ?3
        RETURNING falhas, bloqueado_ate`,
     )
-    .bind(key, time, now(), WINDOW)
-    .first<{ falhas: number; bloqueado_ate: number }>();
-  if (row && (row.bloqueado_ate > time || row.falhas > MAX_FAILURES)) {
+    .bind(key, Date.now(), now(), WINDOW, unless, MAX_FAILURES);
+}
+
+function checkAttempt(result: D1Result<unknown> | undefined): void {
+  const row = result?.results[0] as Attempt | undefined;
+  if (row && (row.bloqueado_ate > Date.now() || row.falhas > MAX_FAILURES)) {
     throw new HTTPException(429, { message: 'Muitas tentativas. Aguarde 15 minutos.' });
   }
 }
@@ -72,13 +83,14 @@ export const auth = new Hono<AppContext>()
     const db = c.env.DB;
     const userKey = `m:${matricula}`;
     const ipKey = `ip:${c.req.header('CF-Connecting-IP') ?? 'local'}`;
-    await reserveAttempt(db, userKey);
-    await reserveAttempt(db, ipKey);
-
-    const user = await db
-      .prepare('SELECT id, org_id, senha_hash FROM funcionarios WHERE matricula = ? AND ativo = 1')
-      .bind(matricula)
-      .first<{ id: string; org_id: string; senha_hash: string }>();
+    const [byUser, byIp, found] = await db.batch([
+      attemptStatement(db, userKey),
+      attemptStatement(db, ipKey, userKey),
+      db.prepare('SELECT id, org_id, senha_hash FROM funcionarios WHERE matricula = ? AND ativo = 1').bind(matricula),
+    ]);
+    checkAttempt(byUser);
+    checkAttempt(byIp);
+    const user = found.results[0] as { id: string; org_id: string; senha_hash: string } | undefined;
     // Calcula o hash mesmo sem usuário: o tempo de resposta não revela se a matrícula existe.
     const ok = await verifyPassword(senha, user?.senha_hash ?? DUMMY_HASH);
     if (!user || !ok) {
@@ -121,11 +133,12 @@ export const auth = new Hono<AppContext>()
 
     const db = c.env.DB;
     const key = `m:${session.matricula}`;
-    await reserveAttempt(db, key);
-    const user = await db
-      .prepare('SELECT senha_hash, atualizado_em FROM funcionarios WHERE id = ? AND org_id = ?')
-      .bind(session.id, session.org_id)
-      .first<{ senha_hash: string; atualizado_em: string }>();
+    const [attempt, found] = await db.batch([
+      attemptStatement(db, key),
+      db.prepare('SELECT senha_hash, atualizado_em FROM funcionarios WHERE id = ? AND org_id = ?').bind(session.id, session.org_id),
+    ]);
+    checkAttempt(attempt);
+    const user = found.results[0] as { senha_hash: string; atualizado_em: string } | undefined;
     if (!user || !(await verifyPassword(atual, user.senha_hash))) {
       await blockIfLimit(db, key).run();
       r.fail('atual', 'Senha atual incorreta.');

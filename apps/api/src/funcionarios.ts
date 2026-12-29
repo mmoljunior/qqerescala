@@ -1,8 +1,7 @@
 import { Reader, ROLES, WEEKEND, initials } from '@qqerescala/regras';
 import { Hono } from 'hono';
 import { requireRole, requireSession } from './auth.ts';
-import { assertOwned } from './cadastro.ts';
-import { historyStatement, newId, now } from './db.ts';
+import { type Row, allOwned, countOwned, historyStatement, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { conflict, notFound } from './errors.ts';
 import { hashPassword, randomInt, randomPassword } from './security.ts';
@@ -26,7 +25,7 @@ interface Funcionario {
 }
 
 /** O gestor só enxerga quem tem vínculo com um setor que ele administra. */
-async function read(db: D1Database, session: Session, id?: string): Promise<Funcionario[]> {
+function readStatements(db: D1Database, session: Session, id?: string): D1PreparedStatement[] {
   const where = ['f.org_id = ?1'];
   const binds: string[] = [session.org_id];
   if (session.perfil !== 'admin') {
@@ -38,16 +37,22 @@ async function read(db: D1Database, session: Session, id?: string): Promise<Func
     binds.push(id);
     where.push(`f.id = ?${binds.length}`);
   }
-  const [people, links, managed] = await db.batch<Record<string, unknown>>([
+  // De uma pessoa só, lê só as ligações dela.
+  const links = (sql: string) =>
+    db.prepare(`${sql} WHERE org_id = ?${id ? ' AND funcionario_id = ?' : ''}`).bind(session.org_id, ...(id ? [id] : []));
+  return [
     db
       .prepare(
         `SELECT f.id, f.matricula, ${COLUMNS.map((c) => `f.${c}`).join(', ')}, f.atualizado_em
          FROM funcionarios f WHERE ${where.join(' AND ')} ORDER BY f.nome`,
       )
       .bind(...binds),
-    db.prepare('SELECT funcionario_id, setor_id, principal FROM vinculos WHERE org_id = ?').bind(session.org_id),
-    db.prepare('SELECT funcionario_id, setor_id FROM gestores_setor WHERE org_id = ?').bind(session.org_id),
-  ]);
+    links('SELECT funcionario_id, setor_id, principal FROM vinculos'),
+    links('SELECT funcionario_id, setor_id FROM gestores_setor'),
+  ];
+}
+
+function assemble([people, links, managed]: D1Result<Row>[]): Funcionario[] {
   return people.results.map((p) => ({
     ...(p as unknown as Funcionario),
     vinculos: links.results
@@ -57,7 +62,11 @@ async function read(db: D1Database, session: Session, id?: string): Promise<Func
   }));
 }
 
-async function input(db: D1Database, session: Session, body: unknown) {
+const read = async (db: D1Database, session: Session, id?: string): Promise<Funcionario[]> =>
+  assemble(await db.batch<Row>(readStatements(db, session, id)));
+
+/** Lê o corpo e faz as conferências num `batch` só; no `PUT`, lê junto a pessoa atual. */
+async function input(db: D1Database, session: Session, body: unknown, id?: string) {
   const r = new Reader(body);
   const values = {
     nome: r.text('nome'),
@@ -81,13 +90,21 @@ async function input(db: D1Database, session: Session, body: unknown) {
 
   if (vinculos.length && vinculos.filter((v) => v.principal).length !== 1) r.fail('vinculos', 'Marque um setor principal.');
   const sectors = vinculos.map((v) => v.setor_id);
-  if (!(await assertOwned(db, 'setores', session.org_id, sectors))) r.fail('vinculos', 'Setor inválido ou repetido.');
-  if (!(await assertOwned(db, 'setores', session.org_id, managed))) r.fail('setores_geridos', 'Setor inválido.');
-  if (values.regime_id && !(await assertOwned(db, 'regimes', session.org_id, [values.regime_id]))) {
-    r.fail('regime_id', 'Regime inválido.');
-  }
+  const regimes = values.regime_id ? [values.regime_id] : [];
+  const current = id ? readStatements(db, session, id) : [];
+  const results = await db.batch<Row>([
+    ...current,
+    countOwned(db, 'setores', session.org_id, sectors),
+    countOwned(db, 'setores', session.org_id, managed),
+    countOwned(db, 'regimes', session.org_id, regimes),
+  ]);
+  const before = current.length ? assemble(results.slice(0, current.length))[0] : undefined;
+  if (id && !before) throw notFound();
+  if (!allOwned(results[current.length], sectors)) r.fail('vinculos', 'Setor inválido ou repetido.');
+  if (!allOwned(results[current.length + 1], managed)) r.fail('setores_geridos', 'Setor inválido.');
+  if (!allOwned(results[current.length + 2], regimes)) r.fail('regime_id', 'Regime inválido.');
   r.done();
-  return { values, vinculos, managed };
+  return { values, vinculos, managed, before };
 }
 
 function linkStatements(db: D1Database, session: Session, id: string, vinculos: Vinculo[], managed: string[], stamp: string) {
@@ -163,7 +180,10 @@ funcionarios.post('/', requireRole('admin'), async (c) => {
           after: { matricula, ...values, vinculos, setores_geridos: managed }, stamp,
         }),
       ]);
-      return c.json({ ...(await read(db, session, id))[0], senha_inicial: senha }, 201);
+      return c.json(
+        { id, matricula, ...values, atualizado_em: stamp, vinculos, setores_geridos: managed, senha_inicial: senha },
+        201,
+      );
     } catch (error) {
       if (!String(error).includes('funcionarios.matricula')) throw error;
     }
@@ -175,10 +195,9 @@ funcionarios.put('/:id', requireRole('admin'), async (c) => {
   const session = c.get('session');
   const db = c.env.DB;
   const id = c.req.param('id') ?? '';
-  const [before] = await read(db, session, id);
-  if (!before) throw notFound();
   const body = (await c.req.json().catch(() => null)) as { atualizado_em?: unknown } | null;
-  const { values, vinculos, managed } = await input(db, session, body);
+  const { values, vinculos, managed, before: found } = await input(db, session, body, id);
+  const before = found!;
   if (body?.atualizado_em !== before.atualizado_em) throw conflict();
   const stamp = now(before.atualizado_em);
   const keepsAdmin = values.perfil === 'admin' && values.ativo === 1;
@@ -216,7 +235,7 @@ funcionarios.put('/:id', requireRole('admin'), async (c) => {
     r.fail('perfil', 'Este é o último administrador ativo.');
     r.done();
   }
-  return c.json((await read(db, session, id))[0]);
+  return c.json({ id, matricula: before.matricula, ...values, atualizado_em: stamp, vinculos, setores_geridos: managed });
 });
 
 funcionarios.post('/:id/senha', requireRole('admin'), async (c) => {

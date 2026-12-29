@@ -21,6 +21,9 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 - App em Angular com login, troca de senha e navegação por perfil.
 - Telas de cadastro de funcionários, setores, turnos e regimes.
 
+### Alterado
+- Cada requisição faz no máximo 3 idas ao banco (antes até 10): leituras e gravação em lote, sem reler o que foi gravado.
+
 ### Corrigido
 - Cadastrar uma pessoa não falha mais quando a matrícula sorteada já existe.
 - No celular, o menu cabe em uma linha (os cadastros ficam no item "Cadastros") e a marca "principal" fica ao lado do setor.

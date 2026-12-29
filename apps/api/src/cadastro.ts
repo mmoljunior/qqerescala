@@ -1,7 +1,7 @@
 import { Reader } from '@qqerescala/regras';
 import { Hono } from 'hono';
 import { requireRole, requireSession } from './auth.ts';
-import { historyStatement, newId, now } from './db.ts';
+import { type Row, allOwned, countOwned, historyStatement, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { conflict, notFound } from './errors.ts';
 
@@ -28,53 +28,66 @@ export interface Resource {
   link?: Link;
 }
 
-/** Todos os ids, sem repetição, existem nesta organização. */
-export async function assertOwned(db: D1Database, table: string, orgId: string, ids: string[]): Promise<boolean> {
-  if (!ids.length) return true;
-  const marks = ids.map(() => '?').join(',');
-  const row = await db
-    .prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE org_id = ? AND id IN (${marks})`)
-    .bind(orgId, ...ids)
-    .first<{ n: number }>();
-  return row?.n === ids.length;
-}
-
 export function cadastro({ table, columns, unique, order = 'nome', refs = {}, parse, link }: Resource): Hono<AppContext> {
   const select = `SELECT id, ${columns.join(', ')}, ativo, atualizado_em FROM ${table}`;
 
-  async function read(db: D1Database, session: Session, id?: string) {
+  function readStatements(db: D1Database, session: Session, id?: string): D1PreparedStatement[] {
     const where = id ? ' WHERE org_id = ? AND id = ?' : ` WHERE org_id = ? ORDER BY ${order}`;
-    const { results } = await db
-      .prepare(select + where)
-      .bind(...(id ? [session.org_id, id] : [session.org_id]))
-      .all<Record<string, unknown>>();
+    const statements = [db.prepare(select + where).bind(...(id ? [session.org_id, id] : [session.org_id]))];
     if (link) {
-      const links = await db
-        .prepare(`SELECT ${link.owner} AS owner, ${link.target} AS target FROM ${link.table} WHERE org_id = ?`)
-        .bind(session.org_id)
-        .all<{ owner: string; target: string }>();
-      for (const row of results) row[link.field] = links.results.filter((l) => l.owner === row['id']).map((l) => l.target);
+      const one = id ? ` AND ${link.owner} = ?` : '';
+      statements.push(
+        db
+          .prepare(`SELECT ${link.owner} AS owner, ${link.target} AS target FROM ${link.table} WHERE org_id = ?${one}`)
+          .bind(...(id ? [session.org_id, id] : [session.org_id])),
+      );
     }
-    return results;
+    return statements;
   }
 
-  async function input(db: D1Database, session: Session, body: unknown, id = '') {
+  function assemble([rows, links]: D1Result<Row>[]): Row[] {
+    if (link) {
+      for (const row of rows.results) {
+        row[link.field] = links.results.filter((l) => l['owner'] === row['id']).map((l) => l['target']);
+      }
+    }
+    return rows.results;
+  }
+
+  /** Lê o corpo e faz todas as conferências num `batch` só; no `PUT`, lê junto o registro atual. */
+  async function input(db: D1Database, session: Session, body: unknown, id?: string) {
     const r = new Reader(body);
     const values: Values = { ...parse(r), ativo: r.flag('ativo', true) };
     const targets = link ? [...new Set(r.list(link.field).filter((v): v is string => typeof v === 'string'))] : [];
-    if (link && !(await assertOwned(db, link.targetTable, session.org_id, targets))) r.fail(link.field, 'Item inválido.');
-    for (const [column, target] of Object.entries(refs)) {
-      if (!(await assertOwned(db, target, session.org_id, [String(values[column])]))) r.fail(column, 'Item inválido.');
-    }
+    const current = id ? readStatements(db, session, id) : [];
+    const references = Object.entries(refs).map(([column, table]) => ({ column, table, ids: [String(values[column])] }));
+    if (link) references.push({ column: link.field, table: link.targetTable, ids: targets });
     // Conferido antes de gravar; a restrição UNIQUE do banco continua valendo para gravações simultâneas.
-    const repeated = await db
+    const repeated = db
       .prepare(`SELECT 1 AS found FROM ${table} WHERE org_id = ? AND ${unique.map((u) => `${u} = ?`).join(' AND ')} AND id <> ?`)
-      .bind(session.org_id, ...unique.map((u) => values[u] ?? ''), id)
-      .first();
-    if (repeated) r.fail(unique[0], 'Já existe um cadastro com este valor.');
+      .bind(session.org_id, ...unique.map((u) => values[u] ?? ''), id ?? '');
+    const results = await db.batch<Row>([
+      ...current,
+      ...references.map((ref) => countOwned(db, ref.table, session.org_id, ref.ids)),
+      repeated,
+    ]);
+    const before = current.length ? assemble(results.slice(0, current.length))[0] : undefined;
+    if (id && !before) throw notFound();
+    references.forEach((ref, i) => {
+      if (!allOwned(results[current.length + i], ref.ids)) r.fail(ref.column, 'Item inválido.');
+    });
+    if (results[results.length - 1].results.length) r.fail(unique[0], 'Já existe um cadastro com este valor.');
     r.done();
-    return { values, targets };
+    return { values, targets, before };
   }
+
+  /** O registro como a leitura o devolveria, sem voltar ao banco. */
+  const saved = (id: string, values: Values, targets: string[], stamp: string): Row => ({
+    id,
+    ...values,
+    atualizado_em: stamp,
+    ...(link ? { [link.field]: targets } : {}),
+  });
 
   /** As linhas ligadas só mudam se o registro principal foi gravado com este `stamp`. */
   function linkStatements(db: D1Database, session: Session, id: string, targets: string[], stamp: string) {
@@ -96,7 +109,10 @@ export function cadastro({ table, columns, unique, order = 'nome', refs = {}, pa
   const app = new Hono<AppContext>();
   app.use(requireSession);
 
-  app.get('/', requireRole('admin', 'gestor'), async (c) => c.json(await read(c.env.DB, c.get('session'))));
+  app.get('/', requireRole('admin', 'gestor'), async (c) => {
+    const db = c.env.DB;
+    return c.json(assemble(await db.batch<Row>(readStatements(db, c.get('session')))));
+  });
 
   app.post('/', requireRole('admin'), async (c) => {
     const session = c.get('session');
@@ -118,19 +134,17 @@ export function cadastro({ table, columns, unique, order = 'nome', refs = {}, pa
         after: link ? { ...values, [link.field]: targets } : values, stamp,
       }),
     ]);
-    return c.json((await read(db, session, id))[0], 201);
+    return c.json(saved(id, values, targets, stamp), 201);
   });
 
   app.put('/:id', requireRole('admin'), async (c) => {
     const session = c.get('session');
     const db = c.env.DB;
     const id = c.req.param('id') ?? '';
-    const [before] = await read(db, session, id);
-    if (!before) throw notFound();
     const body = (await c.req.json().catch(() => null)) as { atualizado_em?: unknown } | null;
-    const { values, targets } = await input(db, session, body, id);
+    const { values, targets, before } = await input(db, session, body, id);
     const seen = String(body?.atualizado_em);
-    if (seen !== before['atualizado_em']) throw conflict();
+    if (seen !== before!['atualizado_em']) throw conflict();
     const stamp = now(seen);
     const names = Object.keys(values);
     const [update] = await db.batch([
@@ -147,7 +161,7 @@ export function cadastro({ table, columns, unique, order = 'nome', refs = {}, pa
       }),
     ]);
     if (!update.meta.changes) throw conflict();
-    return c.json((await read(db, session, id))[0]);
+    return c.json(saved(id, values, targets, stamp));
   });
 
   return app;

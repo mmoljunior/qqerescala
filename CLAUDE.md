@@ -86,6 +86,7 @@ Usada só até o manual de identidade visual e o padrão de layout do qqerescala
 - Fontes próprias e poucas; estáticos com cache correto (service worker).
 - Sem re-render desnecessário (`OnPush`, `track` estável em listas); a grade mensal deve continuar fluida com 60 funcionários e 31 dias.
 - Backend: timeout em chamadas externas, sem consultas redundantes; só `/api/*` passa pelo Worker (`run_worker_first`).
+- **Mínimo de consultas e de dados, sempre:** as leituras de uma rota vão num único `db.batch` e a gravação em outro; a resposta é montada sem reler o que se acabou de gravar; lê-se só as linhas e colunas usadas. No máximo 3 idas ao D1 por requisição, sessão incluída, conferidas em `apps/api/test/consultas.test.ts` (toda rota nova entra lá). No app, não buscar de novo o que a resposta já trouxe.
 - Remover dependências não usadas.
 
 ## Não fazer

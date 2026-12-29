@@ -11,12 +11,9 @@ export function visiblePeople(session: Session, column: string): { sql: string; 
   return { sql, bind: session.perfil === 'admin' ? '' : session.id };
 }
 
-/** Setores que a pessoa pode editar. */
-export async function managedSectors(db: D1Database, session: Session): Promise<string[]> {
-  const query =
-    session.perfil === 'admin'
-      ? db.prepare('SELECT id FROM setores WHERE org_id = ? AND ativo = 1').bind(session.org_id)
-      : db.prepare('SELECT setor_id AS id FROM gestores_setor WHERE org_id = ? AND funcionario_id = ?').bind(session.org_id, session.id);
-  const { results } = await query.all<{ id: string }>();
-  return results.map((r) => r.id);
+/** Setores que a pessoa pode editar, na coluna `id`; vai no mesmo `batch` das outras leituras. */
+export function managedSectorsStatement(db: D1Database, session: Session): D1PreparedStatement {
+  return session.perfil === 'admin'
+    ? db.prepare('SELECT id FROM setores WHERE org_id = ? AND ativo = 1').bind(session.org_id)
+    : db.prepare('SELECT setor_id AS id FROM gestores_setor WHERE org_id = ? AND funcionario_id = ?').bind(session.org_id, session.id);
 }

@@ -6,6 +6,10 @@ Um Worker da Cloudflare atende `/api/*` (Hono, em `apps/api`) e serve o PWA (Ang
 
 Matrícula e senha (PBKDF2, 100 mil iterações). A sessão é uma linha em `sessoes`; o cookie `sessao` (`HttpOnly`, `Secure`, `SameSite=Strict`, 30 dias) leva o código e o banco guarda o hash. Cinco erros em 15 minutos, por matrícula ou IP, bloqueiam por 15 minutos.
 
+## Consultas ao banco
+
+Cada requisição faz no máximo 3 idas ao D1: a sessão, um `batch` de leituras e um `batch` de gravação (o cadastro de pessoa faz uma a mais, para achar a matrícula livre). `POST` e `PUT` devolvem o registro sem relê-lo, e o conflito (409) da escala devolve a célula atual. `apps/api/test/consultas.test.ts` conta as idas.
+
 ## Autorização
 
 O Worker tira `org_id` e perfil da sessão. Perfis: `admin` (tudo), `gestor` (lê os cadastros; das pessoas, só as dos setores que administra, ou as alocadas neles no mês; lança indisponibilidades e monta a escala desses setores) e `funcionario` (sem acesso aos cadastros). Com senha por trocar, só as rotas de `auth` respondem.

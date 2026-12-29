@@ -1,12 +1,10 @@
 import { Reader, addDays, isMonth, monthDays } from '@qqerescala/regras';
 import { Hono } from 'hono';
 import { requireRole, requireSession } from './auth.ts';
-import { newId, now } from './db.ts';
+import { type Row, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
-import { conflict, notFound } from './errors.ts';
-import { managedSectors } from './visibilidade.ts';
-
-type Row = Record<string, unknown>;
+import { notFound } from './errors.ts';
+import { managedSectorsStatement } from './visibilidade.ts';
 
 const DEFAULT_TOLERANCE_H = 6;
 
@@ -15,60 +13,59 @@ function monthParam(value: string | undefined): string {
   return value;
 }
 
-const findSchedule = (db: D1Database, session: Session, month: string) =>
-  db
-    .prepare('SELECT id, fechada_em FROM escalas WHERE org_id = ? AND ano_mes = ?')
-    .bind(session.org_id, month)
-    .first<{ id: string; fechada_em: string | null }>();
-
-/** Tudo o que a grade e as regras precisam para o mês. */
-async function load(db: D1Database, session: Session, month: string) {
-  const schedule = await findSchedule(db, session, month);
-  if (!schedule) throw notFound();
+/** Instruções de leitura do mês; juntas, num `batch` só. */
+function monthStatements(db: D1Database, session: Session, month: string): D1PreparedStatement[] {
   const days = monthDays(month);
   const [first, last] = [days[0], days[days.length - 1]];
   const org = session.org_id;
   const all = (sql: string, ...binds: (string | number)[]) => db.prepare(sql).bind(...binds);
+  return [
+    all('SELECT id, fechada_em FROM escalas WHERE org_id = ? AND ano_mes = ?', org, month),
+    managedSectorsStatement(db, session),
+    all('SELECT config FROM organizacoes WHERE id = ?', org),
+    all('SELECT id, nome FROM setores WHERE org_id = ? AND ativo = 1 ORDER BY nome', org),
+    all('SELECT id, codigo, nome, inicio, duracao_min, cor, ativo FROM turnos WHERE org_id = ? ORDER BY inicio', org),
+    all(
+      `SELECT id, tipo, horas_dia_min, max_dia_min, plantoes_mes, descanso_min_h, max_dias_seguidos
+       FROM regimes WHERE org_id = ?`,
+      org,
+    ),
+    all('SELECT regime_id, turno_id FROM regime_turnos WHERE org_id = ?', org),
+    all(
+      `SELECT id, nome, funcao, regime_id, fim_de_semana, max_fds_mes, plantoes_mes, escalavel
+       FROM funcionarios WHERE org_id = ? AND ativo = 1 ORDER BY nome`,
+      org,
+    ),
+    all('SELECT funcionario_id, setor_id, principal FROM vinculos WHERE org_id = ?', org),
+    all(
+      `SELECT a.funcionario_id, a.data, a.turno_id, a.setor_id, e.tipo AS excecao
+       FROM alocacoes a LEFT JOIN excecoes e ON e.id = a.excecao_id
+       WHERE a.org_id = ? AND a.data BETWEEN ? AND ? AND a.encerrada_por IS NULL`,
+      org, addDays(first, -31), last,
+    ),
+    all(
+      `SELECT c.funcionario_id, c.data, c.atualizado_em FROM celulas c JOIN escalas s ON s.id = c.escala_id
+       WHERE s.org_id = ? AND s.ano_mes = ?`,
+      org, month,
+    ),
+    all('SELECT data FROM feriados WHERE org_id = ? AND ativo = 1 AND data BETWEEN ? AND ?', org, first, last),
+    all(
+      `SELECT funcionario_id, tipo, data_ini, data_fim, status FROM indisponibilidades
+       WHERE org_id = ? AND ativo = 1 AND status <> 'recusada' AND data_fim >= ? AND data_ini <= ?`,
+      org, first, last,
+    ),
+    all('SELECT setor_id, turno_id, tipo_dia, funcao, minimo FROM coberturas WHERE org_id = ? AND ativo = 1', org),
+  ];
+}
 
-  const [config, sectors, shifts, regimes, regimeShifts, people, links, allocations, cells, holidays, absences, coverage] =
-    (
-      await db.batch<Row>([
-        all('SELECT config FROM organizacoes WHERE id = ?', org),
-        all('SELECT id, nome FROM setores WHERE org_id = ? AND ativo = 1 ORDER BY nome', org),
-        all('SELECT id, codigo, nome, inicio, duracao_min, cor, ativo FROM turnos WHERE org_id = ? ORDER BY inicio', org),
-        all(
-          `SELECT id, tipo, horas_dia_min, max_dia_min, plantoes_mes, descanso_min_h, max_dias_seguidos
-           FROM regimes WHERE org_id = ?`,
-          org,
-        ),
-        all('SELECT regime_id, turno_id FROM regime_turnos WHERE org_id = ?', org),
-        all(
-          `SELECT id, nome, funcao, regime_id, fim_de_semana, max_fds_mes, plantoes_mes, escalavel
-           FROM funcionarios WHERE org_id = ? AND ativo = 1 ORDER BY nome`,
-          org,
-        ),
-        all('SELECT funcionario_id, setor_id, principal FROM vinculos WHERE org_id = ?', org),
-        all(
-          `SELECT a.funcionario_id, a.data, a.turno_id, a.setor_id, e.tipo AS excecao
-           FROM alocacoes a LEFT JOIN excecoes e ON e.id = a.excecao_id
-           WHERE a.org_id = ? AND a.data BETWEEN ? AND ? AND a.encerrada_por IS NULL`,
-          org, addDays(first, -31), last,
-        ),
-        all('SELECT funcionario_id, data, atualizado_em FROM celulas WHERE org_id = ? AND escala_id = ?', org, schedule.id),
-        all('SELECT data FROM feriados WHERE org_id = ? AND ativo = 1 AND data BETWEEN ? AND ?', org, first, last),
-        all(
-          `SELECT funcionario_id, tipo, data_ini, data_fim, status FROM indisponibilidades
-           WHERE org_id = ? AND ativo = 1 AND status <> 'recusada' AND data_fim >= ? AND data_ini <= ?`,
-          org, first, last,
-        ),
-        all(
-          'SELECT setor_id, turno_id, tipo_dia, funcao, minimo FROM coberturas WHERE org_id = ? AND ativo = 1',
-          org,
-        ),
-      ])
-    ).map((r) => r.results);
-
-  const managed = new Set(await managedSectors(db, session));
+/** Monta a resposta do mês a partir do resultado de `monthStatements`. */
+function buildMonth(session: Session, month: string, results: D1Result<Row>[]) {
+  const first = `${month}-01`;
+  const [schedules, sectorsManaged, config, sectors, shifts, regimes, regimeShifts, people, links, allocations, cells, holidays, absences, coverage] =
+    results.map((r) => r.results);
+  const schedule = schedules[0];
+  if (!schedule) throw notFound();
+  const managed = new Set(sectorsManaged.map((s) => String(s['id'])));
   const sectorsOf = (id: unknown) => links.filter((l) => l['funcionario_id'] === id).map((l) => String(l['setor_id']));
   // Entra quem trabalha num setor gerido ou já está alocado nele neste mês.
   const visible = new Set(
@@ -88,8 +85,8 @@ async function load(db: D1Database, session: Session, month: string) {
   const settings = JSON.parse(String(config[0]?.['config'] ?? '{}')) as { tolerancia_h?: number; feriado_fds?: boolean };
 
   return {
-    id: schedule.id,
-    fechada: !!schedule.fechada_em,
+    id: schedule['id'],
+    fechada: !!schedule['fechada_em'],
     ano_mes: month,
     tolerancia_h: settings.tolerancia_h ?? DEFAULT_TOLERANCE_H,
     feriado_fds: settings.feriado_fds ?? false,
@@ -121,7 +118,12 @@ async function load(db: D1Database, session: Session, month: string) {
 export const escalas = new Hono<AppContext>();
 escalas.use(requireSession, requireRole('admin', 'gestor'));
 
-escalas.get('/:mes', async (c) => c.json(await load(c.env.DB, c.get('session'), monthParam(c.req.param('mes')))));
+escalas.get('/:mes', async (c) => {
+  const session = c.get('session');
+  const db = c.env.DB;
+  const month = monthParam(c.req.param('mes'));
+  return c.json(buildMonth(session, month, await db.batch<Row>(monthStatements(db, session, month))));
+});
 
 escalas.post('/', async (c) => {
   const session = c.get('session');
@@ -132,23 +134,50 @@ escalas.post('/', async (c) => {
   r.done();
   const stamp = now();
   // Dois gestores criando o mesmo mês ao mesmo tempo recebem a mesma escala.
-  await db
-    .prepare(
-      `INSERT INTO escalas (id, org_id, ano_mes, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (org_id, ano_mes) DO NOTHING`,
-    )
-    .bind(newId(), session.org_id, month, stamp, stamp)
-    .run();
-  return c.json(await load(db, session, month), 201);
+  const [, ...results] = await db.batch<Row>([
+    db
+      .prepare(
+        `INSERT INTO escalas (id, org_id, ano_mes, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (org_id, ano_mes) DO NOTHING`,
+      )
+      .bind(newId(), session.org_id, month, stamp, stamp),
+    ...monthStatements(db, session, month),
+  ]);
+  return c.json(buildMonth(session, month, results), 201);
 });
+
+/** Versão e turnos atuais de uma célula, para a resposta e para o conflito. */
+function cellStatements(db: D1Database, scheduleOf: readonly string[], person: string, date: string): D1PreparedStatement[] {
+  return [
+    db
+      .prepare(
+        `SELECT c.atualizado_em FROM celulas c JOIN escalas s ON s.id = c.escala_id
+         WHERE s.org_id = ? AND s.ano_mes = ? AND c.funcionario_id = ? AND c.data = ?`,
+      )
+      .bind(...scheduleOf, person, date),
+    db
+      .prepare(
+        `SELECT a.funcionario_id, a.data, a.turno_id, a.setor_id FROM alocacoes a JOIN escalas s ON s.id = a.escala_id
+         WHERE s.org_id = ? AND s.ano_mes = ? AND a.funcionario_id = ? AND a.data = ? AND a.encerrada_por IS NULL`,
+      )
+      .bind(...scheduleOf, person, date),
+  ];
+}
+
+const cellBody = (person: string, date: string, version: D1Result<Row>, allocations: D1Result<Row>) => ({
+  funcionario_id: person,
+  data: date,
+  atualizado_em: (version.results[0]?.['atualizado_em'] as string | undefined) ?? null,
+  alocacoes: allocations.results,
+});
+
+const stale = 'Alguém gravou antes. Confira o dia e tente de novo.';
 
 /** Substitui os turnos de uma pessoa num dia, só nos setores que quem grava administra. */
 escalas.put('/:mes/celula', async (c) => {
   const session = c.get('session');
   const db = c.env.DB;
   const month = monthParam(c.req.param('mes'));
-  const schedule = await findSchedule(db, session, month);
-  if (!schedule) throw notFound();
   const body = await c.req.json().catch(() => null);
   const r = new Reader(body);
   const person = r.text('funcionario_id', 40);
@@ -160,67 +189,57 @@ escalas.put('/:mes/celula', async (c) => {
     return { turno_id: String(entry.turno_id), setor_id: String(entry.setor_id) };
   });
 
-  const managed = await managedSectors(db, session);
-  const found = await db
-    .prepare('SELECT escalavel FROM funcionarios WHERE id = ? AND org_id = ? AND ativo = 1')
-    .bind(person, session.org_id)
-    .first<{ escalavel: number }>();
-  if (!found) r.fail('funcionario_id', 'Pessoa inválida.');
-  else if (!found.escalavel && entries.length) r.fail('funcionario_id', 'Esta pessoa não entra na escala.');
+  const scheduleOf = [session.org_id, month] as const;
+  const [schedules, people, links, sectors, shifts, version, current] = await db.batch<Row>([
+    db.prepare('SELECT id FROM escalas WHERE org_id = ? AND ano_mes = ?').bind(...scheduleOf),
+    db.prepare('SELECT escalavel FROM funcionarios WHERE id = ? AND org_id = ? AND ativo = 1').bind(person, session.org_id),
+    db.prepare('SELECT setor_id FROM vinculos WHERE funcionario_id = ? AND org_id = ?').bind(person, session.org_id),
+    managedSectorsStatement(db, session),
+    db.prepare('SELECT id FROM turnos WHERE org_id = ? AND ativo = 1').bind(session.org_id),
+    ...cellStatements(db, scheduleOf, person, date),
+  ]);
+  const scheduleId = schedules.results[0]?.['id'] as string | undefined;
+  if (!scheduleId) throw notFound();
 
-  const links = await db
-    .prepare('SELECT setor_id FROM vinculos WHERE funcionario_id = ? AND org_id = ?')
-    .bind(person, session.org_id)
-    .all<{ setor_id: string }>();
-  const linked = new Set(links.results.map((l) => l.setor_id));
+  const found = people.results[0];
+  if (!found) r.fail('funcionario_id', 'Pessoa inválida.');
+  else if (!found['escalavel'] && entries.length) r.fail('funcionario_id', 'Esta pessoa não entra na escala.');
+  const linked = new Set(links.results.map((l) => l['setor_id']));
+  const managed = sectors.results.map((s) => String(s['id']));
   // O gestor só mexe em quem trabalha num setor dele.
   if (session.perfil !== 'admin' && !managed.some((s) => linked.has(s))) throw notFound();
 
-  const shifts = await db
-    .prepare('SELECT id FROM turnos WHERE org_id = ? AND ativo = 1')
-    .bind(session.org_id)
-    .all<{ id: string }>();
-  const known = new Set(shifts.results.map((s) => s.id));
+  const known = new Set(shifts.results.map((s) => s['id']));
   if (entries.some((e) => !known.has(e.turno_id))) r.fail('alocacoes', 'Turno inválido.');
   if (entries.some((e) => !managed.includes(e.setor_id))) r.fail('alocacoes', 'Setor fora da sua gestão.');
   // Em rascunho, alocar sem vínculo é remanejamento, que só existe depois de publicada.
   if (entries.some((e) => !linked.has(e.setor_id))) r.fail('alocacoes', 'A pessoa não tem vínculo com este setor.');
   if (new Set(entries.map((e) => e.turno_id)).size !== entries.length) r.fail('alocacoes', 'Turno repetido no dia.');
-
-  const marks = managed.map(() => '?').join(',') || 'NULL';
-  const key = [schedule.id, person, date] as const;
-  const other = await db
-    .prepare(
-      `SELECT turno_id FROM alocacoes WHERE escala_id = ? AND funcionario_id = ? AND data = ?
-       AND encerrada_por IS NULL AND setor_id NOT IN (${marks})`,
-    )
-    .bind(...key, ...managed)
-    .all<{ turno_id: string }>();
-  if (entries.some((e) => other.results.some((o) => o.turno_id === e.turno_id))) {
+  const elsewhere = current.results.filter((a) => !managed.includes(String(a['setor_id'])));
+  if (entries.some((e) => elsewhere.some((o) => o['turno_id'] === e.turno_id))) {
     r.fail('alocacoes', 'A pessoa já tem este turno em outro setor.');
   }
   r.done();
 
-  const cell = await db
-    .prepare('SELECT atualizado_em FROM celulas WHERE escala_id = ? AND funcionario_id = ? AND data = ?')
-    .bind(...key)
-    .first<{ atualizado_em: string }>();
-  if ((cell?.atualizado_em ?? null) !== seen) throw conflict();
-  const stamp = now(cell?.atualizado_em);
+  const previous = (version.results[0]?.['atualizado_em'] as string | undefined) ?? null;
+  if (previous !== seen) return c.json({ erro: stale, celula: cellBody(person, date, version, current) }, 409);
+  const stamp = now(previous ?? undefined);
 
+  const marks = managed.map(() => '?').join(',') || 'NULL';
+  const key = [scheduleId, person, date] as const;
   // A primeira instrução só grava se a célula não mudou; as demais dependem do novo carimbo.
   const guard = 'EXISTS (SELECT 1 FROM celulas WHERE escala_id = ? AND funcionario_id = ? AND data = ? AND atualizado_em = ?)';
-  const claim = cell
+  const claim = previous
     ? db
         .prepare('UPDATE celulas SET atualizado_em = ? WHERE escala_id = ? AND funcionario_id = ? AND data = ? AND atualizado_em = ?')
-        .bind(stamp, ...key, cell.atualizado_em)
+        .bind(stamp, ...key, previous)
     : db
         .prepare(
           `INSERT INTO celulas (org_id, escala_id, funcionario_id, data, criado_em, atualizado_em)
            VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
         )
         .bind(session.org_id, ...key, stamp, stamp);
-  const [claimed] = await db.batch([
+  const results = await db.batch<Row>([
     claim,
     db
       .prepare(
@@ -236,15 +255,10 @@ escalas.put('/:mes/celula', async (c) => {
         )
         .bind(newId(), session.org_id, ...key, e.turno_id, e.setor_id, stamp, stamp, ...key, stamp),
     ),
+    ...cellStatements(db, scheduleOf, person, date),
   ]);
-  if (!claimed.meta.changes) throw conflict();
-
-  const saved = await db
-    .prepare(
-      `SELECT funcionario_id, data, turno_id, setor_id FROM alocacoes
-       WHERE escala_id = ? AND funcionario_id = ? AND data = ? AND encerrada_por IS NULL`,
-    )
-    .bind(...key)
-    .all<Row>();
-  return c.json({ funcionario_id: person, data: date, atualizado_em: stamp, alocacoes: saved.results });
+  const [after, allocations] = results.slice(-2);
+  const cell = cellBody(person, date, after, allocations);
+  if (!results[0].meta.changes) return c.json({ erro: stale, celula: cell }, 409);
+  return c.json(cell);
 });
