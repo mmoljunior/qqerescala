@@ -10,6 +10,7 @@ Atualize este arquivo a cada tarefa concluída, na seção **Não lançado**; a 
 
 ### Adicionado
 
+- Cálculo do código do autenticador (TOTP), cifra do segredo e códigos de reserva.
 - Preencher o setor com prévia, resumo do mês por pessoa, impressão em PDF e download em CSV.
 - API de preenchimento em lote e exportação da escala em CSV.
 - Cópia do mês anterior, padrão 12x36 e sugestão automática em `packages/regras`.
