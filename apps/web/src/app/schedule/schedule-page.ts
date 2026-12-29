@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, signal } from '@angular/core';
 import { type Violation, shortDate, validate } from '@qqerescala/regras';
 import { firstValueFrom } from 'rxjs';
 import { type ApiFailure, toFailure } from '../core/session';
@@ -26,7 +26,7 @@ const currentMonth = (): string => {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './schedule-page.html',
 })
-export class SchedulePage {
+export class SchedulePage implements OnDestroy {
   private readonly http = inject(HttpClient);
 
   readonly month = signal(currentMonth());
@@ -39,6 +39,8 @@ export class SchedulePage {
   readonly editing = signal<Editing | null>(null);
   /** O que outra pessoa gravou na célula aberta; a escolha de quem edita continua no formulário. */
   readonly conflict = signal('');
+  /** Nome de quem está editando o dia aberto; enquanto houver, o formulário fica travado. */
+  readonly lockedBy = signal('');
   readonly placeholders = [0, 1, 2, 3, 4, 5];
 
   readonly violations = computed<Violation[]>(() => {
@@ -81,6 +83,10 @@ export class SchedulePage {
     void this.load();
   }
 
+  ngOnDestroy(): void {
+    this.release();
+  }
+
   async load(): Promise<void> {
     const month = this.month();
     this.loading.set(true);
@@ -107,6 +113,8 @@ export class SchedulePage {
 
   pickMonth(value: string): void {
     if (!value) return;
+    this.release();
+    this.editing.set(null);
     this.month.set(value);
     void this.load();
   }
@@ -128,10 +136,44 @@ export class SchedulePage {
     if (!data || !this.editable()) return;
     this.failure.set(null);
     this.conflict.set('');
+    this.release();
+    this.lockedBy.set('');
     const entries = data.alocacoes
       .filter((a) => a.funcionario_id === person && a.data === date && data.setores_geridos.includes(a.setor_id))
       .map((a) => ({ turno_id: a.turno_id, setor_id: a.setor_id }));
     this.editing.set({ person, date, entries });
+    void this.claim(person, date);
+  }
+
+  /** Reserva o dia; se outra pessoa já o abriu, avisa e trava o formulário. */
+  async claim(person: string, date: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`/api/escalas/${this.month()}/bloqueio`, { funcionario_id: person, data: date }));
+      if (this.isOpen(person, date)) this.lockedBy.set('');
+    } catch (error) {
+      if (!this.isOpen(person, date)) return;
+      if (error instanceof HttpErrorResponse && error.status === 423) this.lockedBy.set(String(error.error?.por));
+      else this.failure.set(toFailure(error));
+    }
+  }
+
+  close(): void {
+    this.release();
+    this.lockedBy.set('');
+    this.editing.set(null);
+  }
+
+  /** Libera o dia reservado. Se o pedido falhar, a reserva vence sozinha. */
+  private release(): void {
+    const open = this.editing();
+    if (!open || this.lockedBy()) return;
+    const body = { funcionario_id: open.person, data: open.date, soltar: true };
+    this.http.post(`/api/escalas/${this.month()}/bloqueio`, body).subscribe({ error: () => undefined });
+  }
+
+  private isOpen(person: string, date: string): boolean {
+    const open = this.editing();
+    return open?.person === person && open.date === date;
   }
 
   add(): void {
@@ -174,6 +216,10 @@ export class SchedulePage {
       this.schedule.update((s) => s && applyCell(s, saved));
       this.editing.set(null);
     } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 423) {
+        this.lockedBy.set(String(error.error?.por));
+        return;
+      }
       const current = error instanceof HttpErrorResponse && error.status === 409 ? (error.error?.celula as SavedCell) : null;
       if (current) {
         this.schedule.update((s) => s && applyCell(s, current));

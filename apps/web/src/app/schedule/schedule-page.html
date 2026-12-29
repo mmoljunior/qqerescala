@@ -75,6 +75,10 @@
     @if (editor(); as e) {
       <form class="card editor" (submit)="save($event)" aria-label="Turnos do dia">
         <b>{{ e.title }}</b>
+        @if (lockedBy()) {
+          <p class="warn" role="alert"><b>{{ lockedBy() }}</b> está editando este dia.</p>
+          <button type="button" (click)="claim(e.person, e.date)">Tentar de novo</button>
+        }
         @if (conflict()) {
           <p class="warn" role="alert">
             Outra pessoa alterou este dia. Agora está: <b>{{ conflict() }}</b>.
@@ -84,6 +88,7 @@
         @for (problem of e.problems; track $index) {
           <p [class]="problem.severidade === 'erro' ? 'error' : 'warn'">{{ problem.mensagem }}</p>
         }
+        <fieldset class="plain" [disabled]="!!lockedBy()">
         @for (entry of e.entries; track $index; let i = $index) {
           <div class="toolbar">
             <label>Turno
@@ -108,8 +113,9 @@
         <div class="toolbar">
           <button type="button" (click)="add()">Adicionar turno</button>
           <button class="primary" type="submit" [disabled]="busy()">Salvar</button>
-          <button type="button" (click)="editing.set(null)">Fechar</button>
         </div>
+        </fieldset>
+        <button type="button" (click)="close()">Fechar</button>
       </form>
     }
 

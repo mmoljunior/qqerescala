@@ -4,9 +4,12 @@ import { requireRole, requireSession } from './auth.ts';
 import { type Row, newId, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { notFound } from './errors.ts';
-import { managedSectorsStatement } from './visibilidade.ts';
+import { managedSectorsStatement, visiblePeople } from './visibilidade.ts';
 
 const DEFAULT_TOLERANCE_H = 6;
+/** Quanto tempo um dia fica reservado para quem o abriu. */
+const LOCK_MS = 3 * 60 * 1000;
+const BUSY = 'Outra pessoa está editando este dia.';
 
 function monthParam(value: string | undefined): string {
   if (!value || !isMonth(value)) throw notFound();
@@ -146,6 +149,53 @@ escalas.post('/', async (c) => {
   return c.json(buildMonth(session, month, results), 201);
 });
 
+/** Reserva o dia para quem abriu o editor, ou o libera com `soltar`. */
+escalas.post('/:mes/bloqueio', async (c) => {
+  const session = c.get('session');
+  const db = c.env.DB;
+  const month = monthParam(c.req.param('mes'));
+  const body = (await c.req.json().catch(() => null)) as { soltar?: unknown } | null;
+  const r = new Reader(body);
+  const person = r.text('funcionario_id', 40);
+  const date = r.date('data');
+  if (!date.startsWith(`${month}-`)) r.fail('data', 'Data fora do mês.');
+  r.done();
+  const where = [session.org_id, person, date] as const;
+
+  if (body?.soltar === true) {
+    await db
+      .prepare('DELETE FROM bloqueios WHERE org_id = ? AND funcionario_id = ? AND data = ? AND autor_id = ?')
+      .bind(...where, session.id)
+      .run();
+    return c.body(null, 204);
+  }
+
+  const visible = visiblePeople(session, 'f.id');
+  const time = Date.now();
+  const stamp = now();
+  const [, holder] = await db.batch<Row>([
+    db
+      .prepare(
+        `INSERT INTO bloqueios (org_id, funcionario_id, data, autor_id, expira_em, criado_em, atualizado_em)
+         SELECT ?1, f.id, ?4, ?5, ?6, ?7, ?7 FROM funcionarios f WHERE f.org_id = ?1 AND f.id = ?3 AND ${visible.sql}
+         ON CONFLICT (org_id, funcionario_id, data) DO UPDATE SET autor_id = ?5, expira_em = ?6, atualizado_em = ?7
+         WHERE bloqueios.expira_em <= ?8 OR bloqueios.autor_id = ?5`,
+      )
+      .bind(session.org_id, visible.bind, person, date, session.id, time + LOCK_MS, stamp, time),
+    db
+      .prepare(
+        `SELECT b.autor_id, f.nome FROM bloqueios b JOIN funcionarios f ON f.id = b.autor_id
+         JOIN funcionarios p ON p.id = b.funcionario_id
+         WHERE b.org_id = ?1 AND b.funcionario_id = ?3 AND b.data = ?4 AND ${visiblePeople(session, 'p.id').sql}`,
+      )
+      .bind(session.org_id, visible.bind, person, date),
+  ]);
+  const current = holder.results[0];
+  if (!current) throw notFound();
+  if (current['autor_id'] !== session.id) return c.json({ erro: BUSY, por: current['nome'] }, 423);
+  return c.body(null, 204);
+});
+
 /** Versão e turnos atuais de uma célula, para a resposta e para o conflito. */
 function cellStatements(db: D1Database, scheduleOf: readonly string[], person: string, date: string): D1PreparedStatement[] {
   return [
@@ -190,12 +240,18 @@ escalas.put('/:mes/celula', async (c) => {
   });
 
   const scheduleOf = [session.org_id, month] as const;
-  const [schedules, people, links, sectors, shifts, version, current] = await db.batch<Row>([
+  const [schedules, people, links, sectors, shifts, locks, version, current] = await db.batch<Row>([
     db.prepare('SELECT id FROM escalas WHERE org_id = ? AND ano_mes = ?').bind(...scheduleOf),
     db.prepare('SELECT escalavel FROM funcionarios WHERE id = ? AND org_id = ? AND ativo = 1').bind(person, session.org_id),
     db.prepare('SELECT setor_id FROM vinculos WHERE funcionario_id = ? AND org_id = ?').bind(person, session.org_id),
     managedSectorsStatement(db, session),
     db.prepare('SELECT id FROM turnos WHERE org_id = ? AND ativo = 1').bind(session.org_id),
+    db
+      .prepare(
+        `SELECT f.nome FROM bloqueios b JOIN funcionarios f ON f.id = b.autor_id
+         WHERE b.org_id = ? AND b.funcionario_id = ? AND b.data = ? AND b.autor_id <> ? AND b.expira_em > ?`,
+      )
+      .bind(session.org_id, person, date, session.id, Date.now()),
     ...cellStatements(db, scheduleOf, person, date),
   ]);
   const scheduleId = schedules.results[0]?.['id'] as string | undefined;
@@ -220,6 +276,7 @@ escalas.put('/:mes/celula', async (c) => {
     r.fail('alocacoes', 'A pessoa já tem este turno em outro setor.');
   }
   r.done();
+  if (locks.results[0]) return c.json({ erro: BUSY, por: locks.results[0]['nome'] }, 423);
 
   const previous = (version.results[0]?.['atualizado_em'] as string | undefined) ?? null;
   if (previous !== seen) return c.json({ erro: stale, celula: cellBody(person, date, version, current) }, 409);
@@ -255,6 +312,9 @@ escalas.put('/:mes/celula', async (c) => {
         )
         .bind(newId(), session.org_id, ...key, e.turno_id, e.setor_id, stamp, stamp, ...key, stamp),
     ),
+    db
+      .prepare('DELETE FROM bloqueios WHERE org_id = ? AND funcionario_id = ? AND data = ? AND autor_id = ?')
+      .bind(session.org_id, person, date, session.id),
     ...cellStatements(db, scheduleOf, person, date),
   ]);
   const [after, allocations] = results.slice(-2);
