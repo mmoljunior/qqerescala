@@ -97,3 +97,4 @@ Erro de UX que escapou e foi corrigido entra na tabela abaixo.
 - Edge headless, com o Worker local: trocar a senha inicial, ativar, entrar com o código e com um código de reserva, errar o código e zerar outra pessoa.
 - Ativação em 360, 390 e 1440 px, códigos de reserva e tela do código em 390 px: sem rolagem lateral e sem alvo abaixo de 44 px.
 - Não verificado: celular real, leitura do QR code por um autenticador de verdade, iOS, contraste e leitor de tela.
+- Login com o Turnstile (chaves de teste) em 360 px: o desafio carrega sob a CSP, sem rolagem lateral.

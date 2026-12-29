@@ -8,6 +8,7 @@ import { historyStatement, now } from './db.ts';
 import type { AppContext, Session } from './env.ts';
 import { rateLimit } from './rate-limit.ts';
 import { hashPassword, newToken, sha256, verifyPassword } from './security.ts';
+import { checkTurnstile } from './turnstile.ts';
 
 const COOKIE = 'sessao';
 export const DAYS_30 = 30 * 24 * 60 * 60;
@@ -96,15 +97,21 @@ export const requireRole = (...roles: Role[]) =>
   });
 
 export const auth = new Hono<AppContext>()
+  .get('/configuracao', (c) =>
+    c.json({ turnstile: c.env.TURNSTILE_SECRET ? (c.env.TURNSTILE_SITE_KEY ?? null) : null }),
+  )
   .post('/login', rateLimit('LIMITE_LOGIN'), async (c) => {
-    const r = new Reader(await c.req.json().catch(() => null));
+    const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+    const r = new Reader(body);
     const matricula = r.text('matricula', 10).toUpperCase();
     const senha = r.text('senha', 128);
     r.done();
+    const ip = c.req.header('CF-Connecting-IP') ?? 'local';
+    await checkTurnstile(c.env, typeof body?.['turnstile'] === 'string' ? body['turnstile'] : '', ip);
 
     const db = c.env.DB;
     const userKey = `m:${matricula}`;
-    const ipKey = `ip:${c.req.header('CF-Connecting-IP') ?? 'local'}`;
+    const ipKey = `ip:${ip}`;
     const [byUser, byIp, found] = await db.batch([
       attemptStatement(db, userKey),
       attemptStatement(db, ipKey, { unless: userKey }),

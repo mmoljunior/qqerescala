@@ -35,8 +35,9 @@ export class Session {
     return me;
   }
 
-  async login(matricula: string, senha: string): Promise<void> {
-    await firstValueFrom(this.http.post('/api/auth/login', { matricula, senha }));
+  async login(matricula: string, senha: string, turnstile = ''): Promise<void> {
+    const body = { matricula, senha, ...(turnstile ? { turnstile } : {}) };
+    await firstValueFrom(this.http.post('/api/auth/login', body));
     // Aparelho compartilhado: nada de quem entrou antes fica para a próxima pessoa.
     clearLocal();
     await this.refresh();

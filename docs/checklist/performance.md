@@ -137,3 +137,4 @@ Na mensagem do commit: `Performance: <o que foi medido e o resultado>; não medi
 - Tela de ativação, com a biblioteca do QR code, carregada sob demanda: 25,45 kB (8,35 kB transferidos). Tela do código: 1,74 kB.
 - D1: código do login em 3 idas; iniciar em 2; ativar, desativar e zerar em 3 (`apps/api/test/consultas.test.ts`).
 - Não medido: rede lenta, celular real e tempo de CPU na Cloudflare.
+- Com o Turnstile no login: bundle inicial de 271,89 kB (75,13 kB transferidos). O script dele só é baixado na tela de login e quando há chave.

@@ -6,6 +6,9 @@ export interface Env {
   MFA_KEY: string;
   LIMITE_PUBLICO: RateLimit;
   LIMITE_LOGIN: RateLimit;
+  /** Sem o segredo, o login não pede o desafio. */
+  TURNSTILE_SECRET?: string;
+  TURNSTILE_SITE_KEY?: string;
 }
 
 export interface Session extends Me {
